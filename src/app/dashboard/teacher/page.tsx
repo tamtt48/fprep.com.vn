@@ -18,6 +18,7 @@ import {
   resolveElectiveSubjectIds,
 } from '@/lib/electiveUtils';
 import TeacherProfileHero, { TierStudentItem } from '@/components/teacher/TeacherProfileHero';
+import AdminElectiveStatsSection from '@/components/admin/AdminElectiveStatsSection';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,7 +64,7 @@ export default async function TeacherDashboardPage() {
       .limit(1),
     supabase
       .from('audit_logs')
-      .select('target_id, new_values, created_at')
+      .select('target_id, target_table, action, new_values, created_at')
       .eq('target_table', 'student_details')
       .eq('action', 'UPDATE_STUDENT_PROFILE_SETTINGS')
       .order('created_at', { ascending: false }),
@@ -92,6 +93,13 @@ export default async function TeacherDashboardPage() {
   const allSubjects = allSubjectsRes.data || [];
 
   const classIds = Array.from(new Set(assignments.map((a: any) => a.class_id).filter(Boolean)));
+  const teacherClassesMap = new Map<string, any>();
+  assignments.forEach((a: any) => {
+    if (a.classes?.id && !teacherClassesMap.has(a.classes.id)) {
+      teacherClassesMap.set(a.classes.id, a.classes);
+    }
+  });
+  const teacherClasses = Array.from(teacherClassesMap.values());
   const subjectIds = Array.from(new Set(assignments.map((a: any) => a.subject_id).filter(Boolean)));
   const assignedSubjects: string[] = Array.from(new Set(assignments.map((a: any) => a.subjects?.name).filter(Boolean)));
   const assignedClasses: string[] = Array.from(new Set(assignments.map((a: any) => a.classes?.name).filter(Boolean)));
@@ -775,6 +783,20 @@ export default async function TeacherDashboardPage() {
         </div>
 
       </div>
+
+      {/* ==================================================== */}
+      {/* 5. THỐNG KÊ DANH SÁCH HỌC SINH CHỌN TỔ HỢP MÔN TỰ CHỌN */}
+      {/* ==================================================== */}
+      <AdminElectiveStatsSection
+        studentDetails={students}
+        classes={teacherClasses}
+        subjects={allSubjects}
+        auditLogs={studentSettingsLogsRes.data || []}
+        exams={exams}
+        examResults={examResults}
+        studyLogs={studyLogs}
+        studyProgress={allStudyProgress}
+      />
 
     </div>
   );
