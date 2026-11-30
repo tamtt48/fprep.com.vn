@@ -12,6 +12,11 @@ import { cookies } from 'next/headers';
 import AnnouncementManager from './AnnouncementManager';
 import { getExamMetadataStore } from '@/lib/examAssignmentsStore';
 import { getTeacherDisplayName } from '@/lib/schoolUtils';
+import {
+  buildElectiveCatalog,
+  pickElectiveIdsWithDefaults,
+  resolveElectiveSubjectIds,
+} from '@/lib/electiveUtils';
 import TeacherProfileHero, { TierStudentItem } from '@/components/teacher/TeacherProfileHero';
 
 export const dynamic = 'force-dynamic';
@@ -176,55 +181,34 @@ export default async function TeacherDashboardPage() {
     return n.includes('toán') || n.includes('ngữ văn') || n === 'văn' || n.includes('văn học');
   });
 
-  // Bản đồ lựa chọn 2 môn tự chọn tốt nghiệp của từng học sinh (lấy bản ghi mới nhất từ audit_logs)
+  // Bản đồ lựa chọn 2 môn tự chọn tốt nghiệp của từng học sinh (lấy bản ghi mới nhất từ audit_logs, tự động ánh xạ GDKT & PL -> Giáo dục kinh tế & phát luật)
+  const { electivePool, subjectById, aliasToCanonicalId } = buildElectiveCatalog(allSubjects);
+  const canonicalTeacherSubjectIds = subjectIds.map((id) => aliasToCanonicalId.get(id) || id);
+
   const studentElectivesMap = new Map<string, string[]>();
   (studentSettingsLogsRes.data || []).forEach((log: any) => {
     if (!log.target_id || studentElectivesMap.has(log.target_id)) return;
-    const ids = log.new_values?.elective_subject_ids;
-    if (Array.isArray(ids) && ids.length > 0) {
-      studentElectivesMap.set(
-        log.target_id,
-        ids.filter((x: unknown): x is string => typeof x === 'string' && x.trim() !== '')
-      );
+    const resolvedIds = resolveElectiveSubjectIds(log.new_values?.elective_subject_ids, subjectById);
+    if (resolvedIds.length > 0) {
+      studentElectivesMap.set(log.target_id, resolvedIds);
     }
   });
-
-  // Hàm xác định 2 môn tự chọn mặc định theo phân ban lớp (khớp với StudentProfileHero khi HS chưa đổi)
-  const electivePool = allSubjects.filter((s: any) => {
-    const n = (s.name || '').toLowerCase();
-    return !n.includes('toán') && !n.includes('ngữ văn') && n !== 'văn' && !n.includes('văn học');
-  });
-
-  const getDefaultElectiveIdsForGroup = (grp: string): string[] => {
-    const preferred = grp === 'X' ? ['tiếng anh', 'lịch sử', 'địa', 'gdkt'] : ['vật l', 'hóa', 'tiếng anh', 'sinh', 'tin'];
-    const picked: string[] = [];
-    for (const kw of preferred) {
-      if (picked.length >= 2) break;
-      const found = electivePool.find((s: any) => (s.name || '').toLowerCase().includes(kw) && !picked.includes(s.id));
-      if (found) picked.push(found.id);
-    }
-    for (const s of electivePool) {
-      if (picked.length >= 2) break;
-      if (!picked.includes(s.id)) picked.push(s.id);
-    }
-    return picked.slice(0, 2);
-  };
 
   const doesStudentChooseTeacherSubject = (st: any): { chosen: boolean; explicit: boolean } => {
-    if (subjectIds.length === 0) return { chosen: false, explicit: false };
+    if (canonicalTeacherSubjectIds.length === 0) return { chosen: false, explicit: false };
     if (isMandatoryGraduationSubject) return { chosen: true, explicit: true };
 
     const explicitIds = studentElectivesMap.get(st.student_id);
     if (explicitIds && explicitIds.length > 0) {
-      const matched = explicitIds.some((id) => subjectIds.includes(id));
+      const matched = explicitIds.some((id) => canonicalTeacherSubjectIds.includes(id));
       return { chosen: matched, explicit: matched };
     }
 
     const clsObj = Array.isArray(st.classes) ? st.classes[0] : st.classes;
     const grp = clsObj?.group_type || 'T';
-    const defaultIds = getDefaultElectiveIdsForGroup(grp);
+    const defaultIds = pickElectiveIdsWithDefaults([], electivePool, grp);
     return {
-      chosen: defaultIds.some((id) => subjectIds.includes(id)),
+      chosen: defaultIds.some((id) => canonicalTeacherSubjectIds.includes(id)),
       explicit: false
     };
   };
