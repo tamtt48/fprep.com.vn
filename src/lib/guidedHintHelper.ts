@@ -59,9 +59,9 @@ const KNOWLEDGE_BANK: KnowledgeRule[] = [
     topicLabel: 'Đường tiệm cận của đồ thị',
     keywords: ['tiệm cận', 'tiệm cận đứng', 'tiệm cận ngang', 'tiệm cận xiên'],
     formulas: [
-      'Tiệm cận ngang: $y = y_0$ nếu $\\lim_{x \\to +\\infty} y = y_0$ hoặc $\\lim_{x \\to -\\infty} y = y_0$.',
-      'Tiệm cận đứng: $x = x_0$ nếu $\\lim_{x \\to x_0^+} y = \\pm\\infty$ hoặc $\\lim_{x \\to x_0^-} y = \\pm\\infty$.',
-      'Tiệm cận xiên $y = ax + b$: $a = \\lim_{x \\to \\pm\\infty} \\dfrac{f(x)}{x}$, $b = \\lim_{x \\to \\pm\\infty} [f(x) - ax]$.'
+      'Tiệm cận ngang: $y = y_0$ nếu $\\lim\\limits_{x \\to +\\infty} y = y_0$ hoặc $\\lim\\limits_{x \\to -\\infty} y = y_0$.',
+      'Tiệm cận đứng: $x = x_0$ nếu $\\lim\\limits_{x \\to x_0^+} y = \\pm\\infty$ hoặc $\\lim\\limits_{x \\to x_0^-} y = \\pm\\infty$.',
+      'Tiệm cận xiên $y = ax + b$: $a = \\lim\\limits_{x \\to \\pm\\infty} \\dfrac{f(x)}{x}$, $b = \\lim\\limits_{x \\to \\pm\\infty} [f(x) - ax]$.'
     ],
     hints: [
       'Kiểm tra tập xác định của mẫu số để khoanh vùng ứng viên tiệm cận đứng (lưu ý rút gọn nghiệm trùng với tử số nếu có).',
