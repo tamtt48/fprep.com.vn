@@ -79,7 +79,7 @@ export default async function TeacherDashboardPage() {
       (from, to) =>
         supabase
           .from('student_details')
-          .select('student_id, full_name, mshs, class_id, graduation_subjects, classes(id, name, group_type, academic_year)', { count: 'exact' })
+          .select('student_id, full_name, mshs, class_id, classes(id, name, group_type, academic_year)', { count: 'exact' })
           .order('student_id', { ascending: true })
           .range(from, to),
       1000,
@@ -128,7 +128,7 @@ export default async function TeacherDashboardPage() {
       (chunk, from, to) =>
         supabase
           .from('student_details')
-          .select('student_id, full_name, mshs, class_id, graduation_subjects, classes(id, name, group_type, academic_year)', { count: 'exact' })
+          .select('student_id, full_name, mshs, class_id, classes(id, name, group_type, academic_year)', { count: 'exact' })
           .in('class_id', chunk)
           .order('student_id', { ascending: true })
           .range(from, to)

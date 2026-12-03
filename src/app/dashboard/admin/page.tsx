@@ -95,14 +95,14 @@ export default async function AdminDashboardPage() {
       (from, to) =>
         supabase
           .from('student_details')
-          .select('student_id, mshs, full_name, class_id, graduation_subjects', { count: 'exact' })
+          .select('student_id, mshs, full_name, class_id', { count: 'exact' })
           .order('student_id', { ascending: true })
           .range(from, to),
       1000,
       10000
     ),
     supabase.from('lessons').select('id, title, chapter_id'),
-    supabase.from('classes').select('id, name, group_type, academic_year, background_url').order('name', { ascending: true }),
+    supabase.from('classes').select('id, name, group_type, academic_year').order('name', { ascending: true }),
     supabase.from('subjects').select('id, name, group_type').order('name', { ascending: true }),
     supabase.from('teacher_classes').select('id, teacher_id, class_id, subject_id'),
     supabase.from('exams').select('id, title, subject_id, exam_type, duration_minutes, created_at'),
