@@ -56,23 +56,16 @@ export async function getSupabaseServerClient() {
 export const JWT_SECRET = process.env.SUPABASE_JWT_SECRET || 'fprep-lms-jwt-secret-secure-2026';
 
 /**
- * Xác thực token session một cách an toàn và nhất quán trên toàn bộ Server Components & API
+ * Xác thực token session một cách an toàn và nhất quán trên toàn bộ Server Components & API.
+ * Luôn yêu cầu chữ ký JWT hợp lệ — tuyệt đối không fallback sang jwt.decode() không kiểm chứng.
  */
 export function verifySessionToken(token: string): { sub: string; email?: string; role?: string; [key: string]: any } | null {
   if (!token) return null;
   try {
     const jwt = require('jsonwebtoken');
-    try {
-      return jwt.verify(token, JWT_SECRET) as any;
-    } catch {
-      try {
-        return jwt.verify(token, 'demo-jwt-secret-key-12345') as any;
-      } catch {
-        const decoded = jwt.decode(token) as any;
-        return decoded && decoded.sub ? decoded : null;
-      }
-    }
-  } catch (e) {
+    const decoded = jwt.verify(token, JWT_SECRET) as any;
+    return decoded && decoded.sub ? decoded : null;
+  } catch {
     return null;
   }
 }

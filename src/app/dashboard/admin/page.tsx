@@ -18,6 +18,9 @@ export default async function AdminDashboardPage() {
   if (!payload || !payload.sub) {
     redirect('/');
   }
+  if (payload.role !== 'admin') {
+    redirect('/dashboard');
+  }
   const currentUserId = payload.sub;
   const adminEmail = payload.email || 'Admin';
 
