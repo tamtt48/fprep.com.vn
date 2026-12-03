@@ -473,3 +473,35 @@ export function getClassBackgroundUrl(classInfo?: any, auditLogs?: any[]): strin
 
   return '';
 }
+
+/**
+ * Xác định năm học vận hành hiện tại (chuẩn niên khóa 1 năm, ví dụ: "2026 – 2027").
+ * Dựa theo thời gian thực (từ tháng 8 trở đi là năm học mới) và ưu tiên niên khóa mới nhất trong danh sách lớp nếu có.
+ */
+export function getOperatingAcademicYear(
+  classes?: Array<{ academic_year?: string | null }> | null,
+  referenceDate: Date = new Date()
+): string {
+  const year = referenceDate.getFullYear();
+  const month = referenceDate.getMonth(); // 0-indexed: 7 = tháng 8
+  const currentStartYear = month >= 7 ? year : year - 1;
+  const fallbackYear = `${currentStartYear} – ${currentStartYear + 1}`;
+
+  if (!classes || classes.length === 0) {
+    return fallbackYear;
+  }
+
+  let bestStartYear = currentStartYear;
+  for (const cls of classes) {
+    const raw = String(cls?.academic_year || '').trim();
+    const match = raw.match(/^(\d{4})\s*[-–]\s*(\d{4})$/);
+    if (!match) continue;
+    const start = parseInt(match[1], 10);
+    const end = parseInt(match[2], 10);
+    if (end - start === 1 && start >= bestStartYear) {
+      bestStartYear = start;
+    }
+  }
+
+  return `${bestStartYear} – ${bestStartYear + 1}`;
+}
