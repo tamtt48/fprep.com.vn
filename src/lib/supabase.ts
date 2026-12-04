@@ -18,13 +18,15 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 /**
- * Khởi tạo Supabase Client cho trình duyệt hoặc Client Components (dùng singleton trên browser để tránh tạo nhiều GoTrueClient)
+ * Khởi tạo Supabase Client cho trình duyệt hoặc Client Components (dùng singleton trên globalThis để tránh tạo nhiều GoTrueClient giữa các chunk/HMR)
  */
-let browserSupabaseInstance: SupabaseClient | null = null;
+const globalForSupabase = globalThis as unknown as {
+  __fprepBrowserSupabase?: SupabaseClient;
+};
 
 export const createSupabaseClient = (_token?: string): SupabaseClient => {
-  if (typeof window !== 'undefined' && browserSupabaseInstance) {
-    return browserSupabaseInstance;
+  if (typeof window !== 'undefined' && globalForSupabase.__fprepBrowserSupabase) {
+    return globalForSupabase.__fprepBrowserSupabase;
   }
   const client = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
@@ -33,7 +35,7 @@ export const createSupabaseClient = (_token?: string): SupabaseClient => {
     }
   });
   if (typeof window !== 'undefined') {
-    browserSupabaseInstance = client;
+    globalForSupabase.__fprepBrowserSupabase = client;
   }
   return client;
 };
