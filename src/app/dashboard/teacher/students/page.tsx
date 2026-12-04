@@ -60,7 +60,7 @@ export default async function TeacherStudentsPage() {
     supabase.from('classes').select('id, name, group_type, academic_year').order('name'),
     supabase.from('profiles').select('id, email, role').in('role', ['teacher', 'head_of_department']),
     supabase.from('chapters').select('id, title, subject_id, order_index, lessons(id, title, chapter_id, order_index)'),
-    supabase.from('exams').select('id, title, subject_id, exam_type, exam_category, duration_minutes, created_at, subjects(id, name)').order('created_at', { ascending: false }),
+    supabase.from('exams').select('id, title, subject_id, exam_type, duration_minutes, created_at, subjects(id, name)').order('created_at', { ascending: false }),
     supabase.from('exam_assignments').select('id, exam_id, class_id, teacher_id, due_date, start_date, note, score_weight, created_at, classes(id, name)')
   ]);
 
@@ -127,7 +127,7 @@ export default async function TeacherStudentsPage() {
       (chunk, from, to) =>
         supabase
           .from('exam_results')
-          .select('id, exam_id, student_id, score, correct_answers, total_questions, time_spent_seconds, created_at, exams(id, title, subject_id, exam_type, exam_category, duration_minutes, subjects(id, name))', { count: 'exact' })
+          .select('id, exam_id, student_id, score, correct_answers, total_questions, time_spent_seconds, created_at, exams(id, title, subject_id, exam_type, duration_minutes, subjects(id, name))', { count: 'exact' })
           .in('student_id', chunk)
           .order('created_at', { ascending: false })
           .order('id', { ascending: true })
