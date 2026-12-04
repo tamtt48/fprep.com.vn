@@ -18,15 +18,24 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 /**
- * Khởi tạo Supabase Client cho trình duyệt hoặc Client Components
+ * Khởi tạo Supabase Client cho trình duyệt hoặc Client Components (dùng singleton trên browser để tránh tạo nhiều GoTrueClient)
  */
+let browserSupabaseInstance: SupabaseClient | null = null;
+
 export const createSupabaseClient = (_token?: string): SupabaseClient => {
-  return createClient(supabaseUrl, supabaseAnonKey, {
+  if (typeof window !== 'undefined' && browserSupabaseInstance) {
+    return browserSupabaseInstance;
+  }
+  const client = createClient(supabaseUrl, supabaseAnonKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
     }
   });
+  if (typeof window !== 'undefined') {
+    browserSupabaseInstance = client;
+  }
+  return client;
 };
 
 // Supabase client dùng chung
