@@ -293,6 +293,9 @@ export default async function StudentDashboardPage() {
         xp={xp}
         nextLevelProgress={nextLevelProgress}
         streakDays={gamification.streakDays}
+        initialTargetScore={typeof savedProfileSettings.target_score === 'string' ? savedProfileSettings.target_score : ''}
+        initialTargetMajor={typeof savedProfileSettings.target_major === 'string' ? savedProfileSettings.target_major : ''}
+        initialTargetUniversity={typeof savedProfileSettings.target_university === 'string' ? savedProfileSettings.target_university : ''}
         allSubjects={allSubjects}
         subjectStatsMap={subjectStatsMap}
         initialAvatarUrl={initialAvatarUrl}
