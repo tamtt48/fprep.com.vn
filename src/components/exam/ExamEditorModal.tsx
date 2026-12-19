@@ -451,6 +451,12 @@ export default function ExamEditorModal({
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (examType === 'vsat' || (examTitle || '').toLowerCase().includes('vsat') || (examTitle || '').toLowerCase().includes('v-sat')) {
+      setPromptMode('vsat');
+    }
+  }, [examType, examTitle]);
+
   if (!isOpen || !mounted) return null;
 
   const currentQ = questions[activeQuestionIdx] || questions[0];
@@ -480,7 +486,7 @@ export default function ExamEditorModal({
       id: `temp-${Date.now()}`,
       type: 'mcq',
       level: 'Nhận biết',
-      points: 0.25,
+      points: examType === 'vsat' ? 6 : 0.25,
       content: '',
       options: [
         { id: 'A', text: '' },
@@ -1117,7 +1123,12 @@ export default function ExamEditorModal({
             </button>
 
             <button
-              onClick={() => setShowAiModal(true)}
+              onClick={() => {
+                if (examType === 'vsat' || (examTitle || '').toLowerCase().includes('vsat') || (examTitle || '').toLowerCase().includes('v-sat')) {
+                  setPromptMode('vsat');
+                }
+                setShowAiModal(true);
+              }}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs hover:opacity-90 transition-opacity shadow-xs"
             >
               <Sparkles className="h-3.5 w-3.5" />
