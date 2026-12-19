@@ -504,12 +504,12 @@ export default function TeacherDashboardClient({
           exam_id: savedExamId,
           content: q.content,
           question_type: q.type,
-          options: q.type === 'mcq' ? q.options.map(o => o.text) : q.options,
+          options: q.type === 'mcq' && Array.isArray(q.options) ? q.options.map((o: any) => o.text) : q.options,
           correct_option_index: q.type === 'mcq' ? (['A', 'B', 'C', 'D'].indexOf(String(q.correct_answer).toUpperCase()) !== -1 ? ['A', 'B', 'C', 'D'].indexOf(String(q.correct_answer).toUpperCase()) : 0) : 0,
           correct_answer: q.correct_answer,
           explanation: q.explanation,
           level: q.level,
-          points: q.points !== undefined && !isNaN(Number(q.points)) ? Number(q.points) : (q.type === 'tf' ? 1.0 : q.type === 'saq' ? 0.5 : 0.25),
+          points: q.points !== undefined && !isNaN(Number(q.points)) ? Number(q.points) : (q.type === 'tf' || q.type === 'matching' ? 1.0 : q.type === 'saq' ? 0.5 : 0.25),
           order_index: idx + 1
         }));
 
@@ -522,7 +522,7 @@ export default function TeacherDashboardClient({
           const fallbackQs = questionsData.map((q, idx) => ({
             exam_id: savedExamId,
             content: q.content,
-            options: q.type === 'mcq' ? q.options.map(o => o.text) : q.options.map((o: any) => o.text || o),
+            options: Array.isArray(q.options) ? q.options.map((o: any) => o.text ?? o) : q.options,
             correct_option_index: ['A', 'B', 'C', 'D'].indexOf(String(q.correct_answer).toUpperCase()) !== -1 ? ['A', 'B', 'C', 'D'].indexOf(String(q.correct_answer).toUpperCase()) : 0,
             order_index: idx + 1
           }));
@@ -574,12 +574,12 @@ export default function TeacherDashboardClient({
           exam_id: savedExamId,
           content: q.content,
           question_type: q.type,
-          options: q.type === 'mcq' ? q.options.map(o => o.text) : q.options,
+          options: q.type === 'mcq' && Array.isArray(q.options) ? q.options.map((o: any) => o.text) : q.options,
           correct_option_index: q.type === 'mcq' ? (['A', 'B', 'C', 'D'].indexOf(String(q.correct_answer).toUpperCase()) !== -1 ? ['A', 'B', 'C', 'D'].indexOf(String(q.correct_answer).toUpperCase()) : 0) : 0,
           correct_answer: q.correct_answer,
           explanation: q.explanation,
           level: q.level,
-          points: q.points !== undefined && !isNaN(Number(q.points)) ? Number(q.points) : (q.type === 'tf' ? 1.0 : q.type === 'saq' ? 0.5 : 0.25),
+          points: q.points !== undefined && !isNaN(Number(q.points)) ? Number(q.points) : (q.type === 'tf' || q.type === 'matching' ? 1.0 : q.type === 'saq' ? 0.5 : 0.25),
           order_index: idx + 1
         }));
 
@@ -592,7 +592,7 @@ export default function TeacherDashboardClient({
           const fallbackQs = questionsData.map((q, idx) => ({
             exam_id: savedExamId,
             content: q.content,
-            options: q.type === 'mcq' ? q.options.map(o => o.text) : q.options.map((o: any) => o.text || o),
+            options: Array.isArray(q.options) ? q.options.map((o: any) => o.text ?? o) : q.options,
             correct_option_index: ['A', 'B', 'C', 'D'].indexOf(String(q.correct_answer).toUpperCase()) !== -1 ? ['A', 'B', 'C', 'D'].indexOf(String(q.correct_answer).toUpperCase()) : 0,
             order_index: idx + 1
           }));

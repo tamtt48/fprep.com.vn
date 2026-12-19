@@ -10,13 +10,14 @@ import {
 import MathRenderer from '@/components/MathRenderer';
 import { parseAndRepairJson } from '@/lib/jsonRepair';
 import { createSupabaseClient } from '@/lib/supabase';
+import { QuestionType, parseMatchingOptions, parseMatchingAnswer } from '@/lib/examUtils';
 
 export interface QuestionDetail {
   id: string;
   exam_id?: string;
   content: string;
-  question_type?: 'mcq' | 'tf' | 'saq';
-  type?: 'mcq' | 'tf' | 'saq';
+  question_type?: QuestionType;
+  type?: QuestionType;
   options: any;
   correct_answer?: any;
   correct_option_index?: number;
@@ -80,8 +81,18 @@ export function cleanOptionText(raw: any): string {
 }
 
 // Helpers
-const getQuestionType = (q: QuestionDetail): 'mcq' | 'tf' | 'saq' => {
+const getQuestionType = (q: QuestionDetail): QuestionType => {
   const declaredType = q.question_type || q.type;
+  if (declaredType === 'matching') return 'matching';
+
+  let rawOpts: any = q.options;
+  if (typeof rawOpts === 'string') {
+    try { rawOpts = parseAndRepairJson(rawOpts); } catch (e) {}
+  }
+  if (rawOpts && typeof rawOpts === 'object' && !Array.isArray(rawOpts) && (Array.isArray(rawOpts.left) || Array.isArray(rawOpts.right))) {
+    return 'matching';
+  }
+
   if (declaredType === 'tf' || declaredType === 'saq') return declaredType;
   if (declaredType === 'mcq') {
     const opts = parseOptions(q.options, 'mcq');
@@ -128,8 +139,8 @@ const getQuestionType = (q: QuestionDetail): 'mcq' | 'tf' | 'saq' => {
   return 'mcq';
 };
 
-const parseOptions = (rawOptions: any, type?: 'mcq' | 'tf' | 'saq'): { id: string; text: string }[] => {
-  if (!rawOptions) return [];
+const parseOptions = (rawOptions: any, type?: QuestionType): { id: string; text: string }[] => {
+  if (!rawOptions || type === 'matching') return [];
   let list: any[] = [];
   if (Array.isArray(rawOptions)) {
     list = rawOptions;
@@ -264,6 +275,25 @@ export default function StudentSubmissionDetailModal({
 
       if (matchingSubs === subKeys.length && subKeys.length > 0) return 'correct';
       if (matchingSubs > 0) return 'partial';
+      return 'wrong';
+    }
+
+    if (qType === 'matching') {
+      const mOpts = parseMatchingOptions(q.options);
+      const correctTarget = parseMatchingAnswer(q.correct_answer);
+      const userAnsObj: Record<string, any> = (typeof userAns === 'object' && userAns !== null) ? userAns : {};
+      const totalPairs = mOpts.left.length || Object.keys(correctTarget).length;
+      if (totalPairs === 0) return 'wrong';
+
+      let matchedPairs = 0;
+      mOpts.left.forEach(item => {
+        if (String(userAnsObj[item.id] || '').toUpperCase().trim() === (correctTarget[item.id] || '')) {
+          matchedPairs++;
+        }
+      });
+
+      if (matchedPairs === totalPairs) return 'correct';
+      if (matchedPairs > 0) return 'partial';
       return 'wrong';
     }
 
@@ -569,6 +599,61 @@ export default function StudentSubmissionDetailModal({
                       })}
                     </div>
                   )}
+
+                  {qType === 'matching' && (() => {
+                    const mOpts = parseMatchingOptions(q.options);
+                    const correctTarget = parseMatchingAnswer(q.correct_answer);
+                    const userAnsObj: Record<string, any> = (typeof userAns === 'object' && userAns !== null) ? userAns : {};
+                    return (
+                      <div className="space-y-2.5 pt-1 text-xs">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 rounded-xl border border-border p-3 bg-muted/10">
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-black uppercase text-sky-600 block">Cột trái</span>
+                            {mOpts.left.map(it => (
+                              <div key={it.id} className="flex gap-1.5">
+                                <span className="font-black text-sky-600 shrink-0">{it.id}.</span>
+                                <div className="min-w-0 flex-1"><MathRenderer content={it.text} /></div>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="space-y-1">
+                            <span className="text-[10px] font-black uppercase text-indigo-600 block">Cột phải</span>
+                            {mOpts.right.map(it => (
+                              <div key={it.id} className="flex gap-1.5">
+                                <span className="font-black text-indigo-600 shrink-0">{it.id}.</span>
+                                <div className="min-w-0 flex-1"><MathRenderer content={it.text} /></div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {mOpts.left.map(it => {
+                            const uVal = String(userAnsObj[it.id] || '').toUpperCase().trim();
+                            const cVal = correctTarget[it.id] || '';
+                            const isPairMatch = Boolean(uVal) && uVal === cVal;
+                            return (
+                              <div
+                                key={it.id}
+                                className={`p-2 rounded-xl border flex items-center justify-between gap-2 ${
+                                  isPairMatch ? 'bg-green-500/10 border-green-500/30' : 'bg-red-500/10 border-red-500/30'
+                                }`}
+                              >
+                                <span className="font-black">Ý {it.id}:</span>
+                                <div className="flex items-center gap-2 font-bold">
+                                  <span className={isPairMatch ? 'text-green-600' : 'text-red-600'}>
+                                    HS: {uVal || 'Chưa chọn'}
+                                  </span>
+                                  <span>&bull;</span>
+                                  <span className="text-green-600">ĐA: {cVal || '—'}</span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {qType === 'tf' && (
                     <div className="space-y-2 pt-1">
