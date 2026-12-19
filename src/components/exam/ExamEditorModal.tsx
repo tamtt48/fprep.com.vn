@@ -13,7 +13,7 @@ import {
 import MathRenderer, { cleanMathContent, fixDoubleEscapedLatex } from '@/components/MathRenderer';
 import { uploadImageToCloudinary, getImageFromClipboardEvent } from '@/lib/cloudinary';
 import { parseAndRepairJson } from '@/lib/jsonRepair';
-import { QuestionType, parseMatchingOptions, parseMatchingAnswer, isMatchingOptionsData } from '@/lib/examUtils';
+import { QuestionType, parseMatchingOptions, parseMatchingAnswer, isMatchingOptionsData, isMatchingAnswerData } from '@/lib/examUtils';
 
 const AI_PROMPT_FPREP = `Bạn là một chuyên gia giáo dục và kỹ sư dữ liệu khảo thí cấp cao của hệ thống FPREP LMS. 
 Nhiệm vụ: Chuyển đổi chính xác 100% đề thi dưới đây sang định dạng mảng JSON chuẩn khảo thí 2026 của Bộ GD&ĐT.
@@ -271,10 +271,11 @@ export default function ExamEditorModal({
           try { rawOpts = parseAndRepairJson(rawOpts); } catch (e) {}
         }
 
-        // Nhận diện dạng matching nếu options có { left, right } hoặc mảng có side
+        // Nhận diện dạng matching nếu options có { left, right }, mảng có side, hoặc correct_answer dạng {"1":"A",...}
         if (
           qType === 'matching' ||
-          isMatchingOptionsData(rawOpts)
+          isMatchingOptionsData(rawOpts) ||
+          isMatchingAnswerData(q.correct_answer)
         ) {
           qType = 'matching';
           const mOpts = parseMatchingOptions(rawOpts);
@@ -880,13 +881,16 @@ export default function ExamEditorModal({
         const rawOptionsObj = item.options;
         const isMatchingShape =
           qType === 'matching' ||
-          (rawOptionsObj && typeof rawOptionsObj === 'object' && !Array.isArray(rawOptionsObj) && (Array.isArray(rawOptionsObj.left) || Array.isArray(rawOptionsObj.right))) ||
+          isMatchingOptionsData(rawOptionsObj) ||
+          isMatchingAnswerData(item.correct_answer) ||
           (Array.isArray(item.left) && Array.isArray(item.right));
 
         if (isMatchingShape) {
-          const sourceMatching = (rawOptionsObj && typeof rawOptionsObj === 'object' && !Array.isArray(rawOptionsObj))
+          const sourceMatching = isMatchingOptionsData(rawOptionsObj)
             ? rawOptionsObj
-            : { left: item.left || [], right: item.right || [] };
+            : (rawOptionsObj && typeof rawOptionsObj === 'object' && !Array.isArray(rawOptionsObj))
+              ? rawOptionsObj
+              : { left: item.left || [], right: item.right || [] };
           const mOpts = parseMatchingOptions(sourceMatching);
           const cleanLeft = mOpts.left.map(o => ({
             id: o.id,

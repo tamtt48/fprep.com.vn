@@ -187,6 +187,16 @@ export function serializeMatchingOptionsToArray(
 }
 
 /**
+ * Kiểm tra correct_answer có dạng ghép cặp { "1": "A", "2": "B", ... } hay không.
+ */
+export function isMatchingAnswerData(rawAnswer: any): boolean {
+  const parsed = parseMatchingAnswer(rawAnswer);
+  const entries = Object.entries(parsed);
+  if (entries.length === 0) return false;
+  return entries.every(([k, v]) => /^\d+$/.test(k) && /^[A-Z]$/.test(v));
+}
+
+/**
  * Chuẩn hóa đáp án ghép nối về dạng { "1": "A", "2": "B", ... }.
  */
 export function parseMatchingAnswer(rawAnswer: any): Record<string, string> {
@@ -207,9 +217,10 @@ export function parseMatchingAnswer(rawAnswer: any): Record<string, string> {
 
   const normalized: Record<string, string> = {};
   Object.entries(obj).forEach(([k, v]) => {
+    if (typeof v === 'boolean') return;
     const cleanKey = String(k).trim();
     const cleanVal = String(v ?? '').trim().toUpperCase();
-    if (cleanKey && cleanVal) {
+    if (cleanKey && cleanVal && cleanVal !== 'TRUE' && cleanVal !== 'FALSE') {
       normalized[cleanKey] = cleanVal;
     }
   });

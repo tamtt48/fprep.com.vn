@@ -10,7 +10,7 @@ import {
 import MathRenderer from '@/components/MathRenderer';
 import { parseAndRepairJson } from '@/lib/jsonRepair';
 import { createSupabaseClient } from '@/lib/supabase';
-import { QuestionType, parseMatchingOptions, parseMatchingAnswer, isMatchingOptionsData } from '@/lib/examUtils';
+import { QuestionType, parseMatchingOptions, parseMatchingAnswer, isMatchingOptionsData, isMatchingAnswerData } from '@/lib/examUtils';
 
 export interface QuestionDetail {
   id: string;
@@ -89,7 +89,7 @@ const getQuestionType = (q: QuestionDetail): QuestionType => {
   if (typeof rawOpts === 'string') {
     try { rawOpts = parseAndRepairJson(rawOpts); } catch (e) {}
   }
-  if (isMatchingOptionsData(rawOpts)) {
+  if (isMatchingOptionsData(rawOpts) || isMatchingAnswerData(q.correct_answer)) {
     return 'matching';
   }
 

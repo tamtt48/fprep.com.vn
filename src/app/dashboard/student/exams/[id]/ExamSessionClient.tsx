@@ -22,6 +22,7 @@ import {
   parseMatchingOptions,
   parseMatchingAnswer,
   isMatchingOptionsData,
+  isMatchingAnswerData,
   cleanOptionText
 } from '@/lib/examUtils';
 
@@ -66,7 +67,7 @@ const getQuestionType = (q: Question): QuestionType => {
   if (typeof rawOpts === 'string') {
     try { rawOpts = parseAndRepairJson(rawOpts); } catch (e) {}
   }
-  if (isMatchingOptionsData(rawOpts)) {
+  if (isMatchingOptionsData(rawOpts) || isMatchingAnswerData(q.correct_answer)) {
     return 'matching';
   }
 
@@ -569,19 +570,26 @@ const QuestionCard = React.memo(function QuestionCard({
         {/* PHẦN III (V-SAT): GHÉP CẶP / GHÉP NỐI 2 CỘT */}
         {qType === 'matching' && (() => {
           const rowCount = Math.max(matchingOpts.left.length, matchingOpts.right.length);
+          if (rowCount === 0) {
+            return (
+              <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300 font-semibold">
+                Câu hỏi ghép cặp này chưa có dữ liệu Cột trái / Cột phải trong CSDL. Giáo viên vui lòng mở trình soạn đề, nhập lại JSON chuẩn V-SAT (hoặc bổ sung cột trái/phải) và bấm Lưu Đề Thi.
+              </div>
+            );
+          }
           return (
             <div className="space-y-4">
-              {/* Bảng ghép cặp 2 cột thẳng hàng chuẩn V-SAT ĐH Cần Thơ */}
-              <div className="rounded-xl border border-border overflow-hidden divide-y divide-border/60">
+              {/* Bảng ghép cặp 2 cột chuẩn V-SAT ĐH Cần Thơ (cột trái rộng ~72%, cột phải ~28%) */}
+              <div className="rounded-xl border border-border/80 overflow-hidden divide-y divide-border/50">
                 {Array.from({ length: rowCount }).map((_, rowIdx) => {
                   const leftItem = matchingOpts.left[rowIdx];
                   const rightItem = matchingOpts.right[rowIdx];
                   return (
                     <div
                       key={rowIdx}
-                      className={`grid grid-cols-1 md:grid-cols-2 ${rowIdx % 2 === 0 ? 'bg-background' : 'bg-muted/30'}`}
+                      className={`grid grid-cols-1 md:grid-cols-12 items-center ${rowIdx % 2 === 0 ? 'bg-muted/35' : 'bg-background'}`}
                     >
-                      <div className="px-4 py-3 flex items-start gap-2.5 md:border-r md:border-border/50">
+                      <div className="md:col-span-8 lg:col-span-9 px-4 py-3 flex items-start gap-3">
                         {leftItem ? (
                           <>
                             <span className="font-black text-xs text-foreground shrink-0 pt-0.5 w-5">
@@ -591,9 +599,11 @@ const QuestionCard = React.memo(function QuestionCard({
                               <MathRenderer content={leftItem.text} />
                             </div>
                           </>
-                        ) : null}
+                        ) : (
+                          <span className="hidden md:block">&nbsp;</span>
+                        )}
                       </div>
-                      <div className="px-4 py-3 flex items-start gap-2.5 border-t border-border/40 md:border-t-0">
+                      <div className="md:col-span-4 lg:col-span-3 px-4 py-3 flex items-start gap-2.5 border-t border-border/40 md:border-t-0 md:border-l md:border-border/40">
                         {rightItem ? (
                           <>
                             <span className="font-black text-xs text-foreground shrink-0 pt-0.5 w-5">
@@ -611,25 +621,25 @@ const QuestionCard = React.memo(function QuestionCard({
               </div>
 
               {/* Hàng chọn đáp án ghép nối chuẩn V-SAT ĐH Cần Thơ */}
-              <div className="p-3.5 rounded-xl bg-muted/20 border border-border flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
-                <span className="text-xs font-black text-foreground shrink-0">Trả lời:</span>
-                <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="pt-1 space-y-2.5">
+                <span className="text-xs font-black text-foreground block">Trả lời:</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {matchingOpts.left.map((leftItem) => {
                     const selectedVal = userAns && typeof userAns === 'object' ? (userAns[leftItem.id] || '') : '';
                     return (
                       <div
                         key={leftItem.id}
-                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-colors ${
-                          selectedVal
-                            ? 'bg-sky-500/10 border-sky-500/40'
-                            : 'bg-background border-border'
-                        }`}
+                        className="flex items-center gap-2.5"
                       >
                         <span className="text-xs font-bold text-muted-foreground shrink-0">Ý {leftItem.id}:</span>
                         <select
                           value={selectedVal}
                           onChange={(e) => onSelectMatching(q.id, leftItem.id, e.target.value)}
-                          className="flex-1 min-w-0 rounded-lg border border-border bg-card px-2 py-1 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/30 cursor-pointer"
+                          className={`flex-1 min-w-0 rounded-xl border px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500/30 cursor-pointer transition-colors ${
+                            selectedVal
+                              ? 'bg-sky-500/10 border-sky-500/50 text-sky-700 dark:text-sky-300 font-bold'
+                              : 'bg-background border-border text-foreground'
+                          }`}
                         >
                           <option value="">Chọn phương án</option>
                           {matchingOpts.right.map((r) => (
@@ -1550,17 +1560,19 @@ export default function ExamSessionClient({
                             return (
                               <div
                                 key={rowIdx}
-                                className={`grid grid-cols-1 md:grid-cols-2 ${rowIdx % 2 === 0 ? 'bg-background' : 'bg-muted/25'}`}
+                                className={`grid grid-cols-1 md:grid-cols-12 items-center ${rowIdx % 2 === 0 ? 'bg-muted/35' : 'bg-background'}`}
                               >
-                                <div className="px-3.5 py-2.5 flex items-start gap-2 md:border-r md:border-border/50">
+                                <div className="md:col-span-8 lg:col-span-9 px-3.5 py-2.5 flex items-start gap-2.5">
                                   {leftItem ? (
                                     <>
                                       <span className="font-black text-foreground shrink-0 w-5">{leftItem.id}.</span>
                                       <div className="min-w-0 flex-1"><MathRenderer content={leftItem.text} /></div>
                                     </>
-                                  ) : null}
+                                  ) : (
+                                    <span className="hidden md:block">&nbsp;</span>
+                                  )}
                                 </div>
-                                <div className="px-3.5 py-2.5 flex items-start gap-2 border-t border-border/40 md:border-t-0">
+                                <div className="md:col-span-4 lg:col-span-3 px-3.5 py-2.5 flex items-start gap-2 border-t border-border/40 md:border-t-0 md:border-l md:border-border/40">
                                   {rightItem ? (
                                     <>
                                       <span className="font-black text-foreground shrink-0 w-5">{rightItem.id}.</span>
@@ -1909,38 +1921,46 @@ export default function ExamSessionClient({
                     {
                       key: 'part1',
                       label: 'PHẦN I. CÂU HỎI ĐÚNG – SAI',
-                      desc: 'Thí sinh hãy cho biết các phát biểu sau đúng hay sai. Tích vào ô tương ứng.',
+                      desc: part1Questions.length > 0
+                        ? `Từ câu hỏi 01 đến ${String(part1Questions.length).padStart(2, '0')}, thí sinh hãy cho biết các phát biểu sau đúng hay sai. Tích vào ô tương ứng.`
+                        : 'Thí sinh hãy cho biết các phát biểu sau đúng hay sai. Tích vào ô tương ứng.',
                       items: part1Questions,
                       offset: 0,
-                      bannerClass: 'bg-sky-500/10 border-sky-500/30',
+                      bannerClass: 'bg-sky-500/15 border-sky-400/40',
                       tagClass: 'text-sky-700 dark:text-sky-300'
                     },
                     {
                       key: 'part2',
                       label: 'PHẦN II. CÂU HỎI TRẮC NGHIỆM 4 LỰA CHỌN',
-                      desc: 'Thí sinh chọn phương án đúng trong 4 phương án A, B, C, D đã cho.',
+                      desc: part2Questions.length > 0
+                        ? `Từ câu hỏi ${part1Questions.length + 1} đến ${part1Questions.length + part2Questions.length}, thí sinh chọn phương án đúng trong 4 phương án A, B, C, D đã cho.`
+                        : 'Thí sinh chọn phương án đúng trong 4 phương án A, B, C, D đã cho.',
                       items: part2Questions,
                       offset: part1Questions.length,
-                      bannerClass: 'bg-blue-500/10 border-blue-500/30',
-                      tagClass: 'text-blue-700 dark:text-blue-300'
+                      bannerClass: 'bg-sky-500/15 border-sky-400/40',
+                      tagClass: 'text-sky-700 dark:text-sky-300'
                     },
                     {
                       key: 'part3',
                       label: 'PHẦN III. CÂU HỎI GHÉP CẶP',
-                      desc: 'Thí sinh ghép mỗi nội dung ở cột bên trái với một nội dung ở cột bên phải thành nội dung đúng.',
+                      desc: part3Questions.length > 0
+                        ? `Từ câu hỏi ${part1Questions.length + part2Questions.length + 1} đến ${part1Questions.length + part2Questions.length + part3Questions.length}, thí sinh ghép mỗi nội dung ở cột bên trái với một nội dung ở cột bên phải thành nội dung đúng.`
+                        : 'Thí sinh ghép mỗi nội dung ở cột bên trái với một nội dung ở cột bên phải thành nội dung đúng.',
                       items: part3Questions,
                       offset: part1Questions.length + part2Questions.length,
-                      bannerClass: 'bg-indigo-500/10 border-indigo-500/30',
-                      tagClass: 'text-indigo-700 dark:text-indigo-300'
+                      bannerClass: 'bg-sky-500/15 border-sky-400/40',
+                      tagClass: 'text-sky-700 dark:text-sky-300'
                     },
                     {
                       key: 'part4',
                       label: 'PHẦN IV. CÂU HỎI MỞ TRẢ LỜI NGẮN',
-                      desc: 'Thí sinh điền đáp án tương ứng với câu hỏi vào ô trả lời.',
+                      desc: part4Questions.length > 0
+                        ? `Từ câu hỏi ${part1Questions.length + part2Questions.length + part3Questions.length + 1} đến ${part1Questions.length + part2Questions.length + part3Questions.length + part4Questions.length}, thí sinh điền đáp án tương ứng với câu hỏi.`
+                        : 'Thí sinh điền đáp án tương ứng với câu hỏi vào ô trả lời.',
                       items: part4Questions,
                       offset: part1Questions.length + part2Questions.length + part3Questions.length,
-                      bannerClass: 'bg-purple-500/10 border-purple-500/30',
-                      tagClass: 'text-purple-700 dark:text-purple-300'
+                      bannerClass: 'bg-sky-500/15 border-sky-400/40',
+                      tagClass: 'text-sky-700 dark:text-sky-300'
                     }
                   ]
                 : [
