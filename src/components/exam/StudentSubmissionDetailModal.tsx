@@ -327,6 +327,11 @@ export default function StudentSubmissionDetailModal({
     return `${mins} phút ${secs} giây`;
   };
 
+  const isVsatSubmission =
+    Number(submission.score) > 10 ||
+    sortedQuestions.some(q => getQuestionType(q) === 'matching' || Number(q.points) === 6);
+  const maxScoreScale = isVsatSubmission ? 150 : 10;
+
   return createPortal(
     <div 
       className="fixed inset-0 z-[999999] bg-black/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-fade-in"
@@ -373,11 +378,13 @@ export default function StudentSubmissionDetailModal({
             <span className="block text-[10px] font-bold text-muted-foreground uppercase">Điểm số đạt được</span>
             <div className="flex items-baseline gap-1 mt-0.5">
               <span className={`text-2xl font-black ${
-                submission.score >= 8 ? 'text-green-500' : submission.score >= 5 ? 'text-blue-500' : 'text-orange-500'
+                isVsatSubmission
+                  ? (submission.score >= 120 ? 'text-green-500' : submission.score >= 75 ? 'text-blue-500' : 'text-orange-500')
+                  : (submission.score >= 8 ? 'text-green-500' : submission.score >= 5 ? 'text-blue-500' : 'text-orange-500')
               }`}>
                 {submission.score}
               </span>
-              <span className="text-xs text-muted-foreground font-bold">/ 10</span>
+              <span className="text-xs text-muted-foreground font-bold">/ {maxScoreScale}</span>
             </div>
           </div>
 

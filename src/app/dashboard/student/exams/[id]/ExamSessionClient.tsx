@@ -567,89 +567,85 @@ const QuestionCard = React.memo(function QuestionCard({
         )}
 
         {/* PHẦN III (V-SAT): GHÉP CẶP / GHÉP NỐI 2 CỘT */}
-        {qType === 'matching' && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rounded-xl border border-border p-3.5 bg-muted/15">
-              {/* Cột trái: 1, 2, 3, 4 */}
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300 px-2 pb-1 border-b border-border">
-                  Nội dung cột trái
-                </div>
-                <div className="divide-y divide-border/60 rounded-lg border border-border/70 bg-background overflow-hidden">
-                  {matchingOpts.left.map((item, lIdx) => (
-                    <div
-                      key={item.id}
-                      className={`px-3 py-2.5 flex items-start gap-2.5 ${lIdx % 2 === 1 ? 'bg-muted/25' : ''}`}
-                    >
-                      <span className="font-black text-xs text-sky-700 dark:text-sky-400 shrink-0 pt-0.5">
-                        {item.id}.
-                      </span>
-                      <div className={`min-w-0 flex-1 font-medium text-foreground ${fontSizeClass}`}>
-                        <MathRenderer content={item.text} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Cột phải: A, B, C, D, E, F... */}
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 px-2 pb-1 border-b border-border">
-                  Phương án cột phải
-                </div>
-                <div className="divide-y divide-border/60 rounded-lg border border-border/70 bg-background overflow-hidden">
-                  {matchingOpts.right.map((item, rIdx) => (
-                    <div
-                      key={item.id}
-                      className={`px-3 py-2.5 flex items-start gap-2.5 ${rIdx % 2 === 1 ? 'bg-muted/25' : ''}`}
-                    >
-                      <span className="font-black text-xs text-indigo-700 dark:text-indigo-400 shrink-0 pt-0.5">
-                        {item.id}.
-                      </span>
-                      <div className={`min-w-0 flex-1 font-medium text-foreground ${fontSizeClass}`}>
-                        <MathRenderer content={item.text} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Hàng chọn đáp án ghép nối chuẩn V-SAT ĐH Cần Thơ */}
-            <div className="p-3.5 rounded-xl bg-muted/25 border border-border space-y-2.5">
-              <span className="text-xs font-black text-foreground block">Trả lời:</span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                {matchingOpts.left.map((leftItem) => {
-                  const selectedVal = userAns && typeof userAns === 'object' ? (userAns[leftItem.id] || '') : '';
+        {qType === 'matching' && (() => {
+          const rowCount = Math.max(matchingOpts.left.length, matchingOpts.right.length);
+          return (
+            <div className="space-y-4">
+              {/* Bảng ghép cặp 2 cột thẳng hàng chuẩn V-SAT ĐH Cần Thơ */}
+              <div className="rounded-xl border border-border overflow-hidden divide-y divide-border/60">
+                {Array.from({ length: rowCount }).map((_, rowIdx) => {
+                  const leftItem = matchingOpts.left[rowIdx];
+                  const rightItem = matchingOpts.right[rowIdx];
                   return (
                     <div
-                      key={leftItem.id}
-                      className={`flex items-center gap-2 p-2 rounded-xl border transition-colors ${
-                        selectedVal
-                          ? 'bg-sky-500/10 border-sky-500/40'
-                          : 'bg-background border-border'
-                      }`}
+                      key={rowIdx}
+                      className={`grid grid-cols-1 md:grid-cols-2 ${rowIdx % 2 === 0 ? 'bg-background' : 'bg-muted/30'}`}
                     >
-                      <span className="text-xs font-black text-foreground shrink-0">Ý {leftItem.id}:</span>
-                      <select
-                        value={selectedVal}
-                        onChange={(e) => onSelectMatching(q.id, leftItem.id, e.target.value)}
-                        className="flex-1 min-w-0 rounded-lg border border-border bg-card px-2 py-1.5 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/30 cursor-pointer"
-                      >
-                        <option value="">Chọn phương án</option>
-                        {matchingOpts.right.map((r) => (
-                          <option key={r.id} value={r.id}>
-                            {r.id}
-                          </option>
-                        ))}
-                      </select>
+                      <div className="px-4 py-3 flex items-start gap-2.5 md:border-r md:border-border/50">
+                        {leftItem ? (
+                          <>
+                            <span className="font-black text-xs text-foreground shrink-0 pt-0.5 w-5">
+                              {leftItem.id}.
+                            </span>
+                            <div className={`min-w-0 flex-1 font-medium text-foreground ${fontSizeClass}`}>
+                              <MathRenderer content={leftItem.text} />
+                            </div>
+                          </>
+                        ) : null}
+                      </div>
+                      <div className="px-4 py-3 flex items-start gap-2.5 border-t border-border/40 md:border-t-0">
+                        {rightItem ? (
+                          <>
+                            <span className="font-black text-xs text-foreground shrink-0 pt-0.5 w-5">
+                              {rightItem.id}.
+                            </span>
+                            <div className={`min-w-0 flex-1 font-medium text-foreground ${fontSizeClass}`}>
+                              <MathRenderer content={rightItem.text} />
+                            </div>
+                          </>
+                        ) : null}
+                      </div>
                     </div>
                   );
                 })}
               </div>
+
+              {/* Hàng chọn đáp án ghép nối chuẩn V-SAT ĐH Cần Thơ */}
+              <div className="p-3.5 rounded-xl bg-muted/20 border border-border flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+                <span className="text-xs font-black text-foreground shrink-0">Trả lời:</span>
+                <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {matchingOpts.left.map((leftItem) => {
+                    const selectedVal = userAns && typeof userAns === 'object' ? (userAns[leftItem.id] || '') : '';
+                    return (
+                      <div
+                        key={leftItem.id}
+                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl border transition-colors ${
+                          selectedVal
+                            ? 'bg-sky-500/10 border-sky-500/40'
+                            : 'bg-background border-border'
+                        }`}
+                      >
+                        <span className="text-xs font-bold text-muted-foreground shrink-0">Ý {leftItem.id}:</span>
+                        <select
+                          value={selectedVal}
+                          onChange={(e) => onSelectMatching(q.id, leftItem.id, e.target.value)}
+                          className="flex-1 min-w-0 rounded-lg border border-border bg-card px-2 py-1 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500/30 cursor-pointer"
+                        >
+                          <option value="">Chọn phương án</option>
+                          {matchingOpts.right.map((r) => (
+                            <option key={r.id} value={r.id}>
+                              {r.id}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* PHẦN IV (V-SAT) / PHẦN III (THPT): TRẢ LỜI NGẮN */}
         {qType === 'saq' && (
@@ -1043,7 +1039,7 @@ export default function ExamSessionClient({
       const qType = getQuestionType(q);
       const qPoints = q.points !== undefined && q.points !== null && !isNaN(Number(q.points)) && Number(q.points) > 0
         ? Number(q.points)
-        : (qType === 'tf' || qType === 'matching' ? 1.0 : qType === 'saq' ? 0.5 : 0.25);
+        : (isVsat ? 6 : (qType === 'tf' || qType === 'matching' ? 1.0 : qType === 'saq' ? 0.5 : 0.25));
 
       totalMaxScore += qPoints;
       const userAns = answers[q.id];
@@ -1116,8 +1112,9 @@ export default function ExamSessionClient({
     });
 
     const totalCount = questions.length;
+    const maxScoreScale = isVsat ? 150 : 10;
     const score = totalMaxScore > 0 
-      ? Math.round((earnedPoints / totalMaxScore) * 10 * 100) / 100 
+      ? Math.round((earnedPoints / totalMaxScore) * maxScoreScale * 100) / 100 
       : 0;
     const timeSpent = (exam.duration_minutes || 45) * 60 - timeLeftRef.current;
 
@@ -1267,11 +1264,13 @@ export default function ExamSessionClient({
               <span className="block text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Điểm số</span>
               <div className="flex items-baseline justify-center gap-1 mt-1">
                 <span className={`text-4xl font-black ${
-                  result.score >= 8 ? 'text-emerald-600 dark:text-emerald-400' : result.score >= 5 ? 'text-blue-600 dark:text-blue-400' : 'text-rose-500'
+                  isVsat
+                    ? (result.score >= 120 ? 'text-emerald-600 dark:text-emerald-400' : result.score >= 75 ? 'text-blue-600 dark:text-blue-400' : 'text-rose-500')
+                    : (result.score >= 8 ? 'text-emerald-600 dark:text-emerald-400' : result.score >= 5 ? 'text-blue-600 dark:text-blue-400' : 'text-rose-500')
                 }`}>
                   {result.score}
                 </span>
-                <span className="text-xs text-muted-foreground font-bold">/ 10</span>
+                <span className="text-xs text-muted-foreground font-bold">/ {isVsat ? 150 : 10}</span>
               </div>
             </div>
 
@@ -1366,7 +1365,7 @@ export default function ExamSessionClient({
               const isExplanationOpen = Boolean(expandedExplanations[q.id]);
               const qPoints = q.points !== undefined && q.points !== null && !isNaN(Number(q.points)) && Number(q.points) > 0
                 ? Number(q.points)
-                : (qType === 'tf' || qType === 'matching' ? 1.0 : qType === 'saq' ? 0.5 : 0.25);
+                : (isVsat ? 6 : (qType === 'tf' || qType === 'matching' ? 1.0 : qType === 'saq' ? 0.5 : 0.25));
 
               let earnedForQ = 0;
               if (userAns !== undefined && userAns !== null) {
@@ -1541,27 +1540,37 @@ export default function ExamSessionClient({
                   {qType === 'matching' && (() => {
                     const mOpts = parseMatchingOptions(q.options);
                     const correctTarget = parseMatchingAnswer(q.correct_answer);
+                    const rowCount = Math.max(mOpts.left.length, mOpts.right.length);
                     return (
                       <div className="space-y-3 pt-1">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-xl border border-border p-3 bg-muted/10 text-xs">
-                          <div className="space-y-1.5">
-                            <span className="text-[10px] font-black uppercase text-sky-700 dark:text-sky-300 block">Cột trái</span>
-                            {mOpts.left.map(item => (
-                              <div key={item.id} className="p-2 rounded-lg bg-background border border-border/70 flex gap-2">
-                                <span className="font-black text-sky-600 shrink-0">{item.id}.</span>
-                                <div className="min-w-0 flex-1"><MathRenderer content={item.text} /></div>
+                        <div className="rounded-xl border border-border overflow-hidden divide-y divide-border/60 text-xs">
+                          {Array.from({ length: rowCount }).map((_, rowIdx) => {
+                            const leftItem = mOpts.left[rowIdx];
+                            const rightItem = mOpts.right[rowIdx];
+                            return (
+                              <div
+                                key={rowIdx}
+                                className={`grid grid-cols-1 md:grid-cols-2 ${rowIdx % 2 === 0 ? 'bg-background' : 'bg-muted/25'}`}
+                              >
+                                <div className="px-3.5 py-2.5 flex items-start gap-2 md:border-r md:border-border/50">
+                                  {leftItem ? (
+                                    <>
+                                      <span className="font-black text-foreground shrink-0 w-5">{leftItem.id}.</span>
+                                      <div className="min-w-0 flex-1"><MathRenderer content={leftItem.text} /></div>
+                                    </>
+                                  ) : null}
+                                </div>
+                                <div className="px-3.5 py-2.5 flex items-start gap-2 border-t border-border/40 md:border-t-0">
+                                  {rightItem ? (
+                                    <>
+                                      <span className="font-black text-foreground shrink-0 w-5">{rightItem.id}.</span>
+                                      <div className="min-w-0 flex-1"><MathRenderer content={rightItem.text} /></div>
+                                    </>
+                                  ) : null}
+                                </div>
                               </div>
-                            ))}
-                          </div>
-                          <div className="space-y-1.5">
-                            <span className="text-[10px] font-black uppercase text-indigo-700 dark:text-indigo-300 block">Cột phải</span>
-                            {mOpts.right.map(item => (
-                              <div key={item.id} className="p-2 rounded-lg bg-background border border-border/70 flex gap-2">
-                                <span className="font-black text-indigo-600 shrink-0">{item.id}.</span>
-                                <div className="min-w-0 flex-1"><MathRenderer content={item.text} /></div>
-                              </div>
-                            ))}
-                          </div>
+                            );
+                          })}
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -1804,7 +1813,7 @@ export default function ExamSessionClient({
                     Bạn đã từng làm bài thi này ({previousResults.length} lần nộp bài)
                   </p>
                   <p className="text-muted-foreground m-0 mt-0.5">
-                    Lần làm gần nhất: <strong className="text-primary">{previousResults[0].score ?? 0}/10 điểm</strong> ({new Date(previousResults[0].created_at).toLocaleDateString('vi-VN')})
+                    Lần làm gần nhất: <strong className="text-primary">{previousResults[0].score ?? 0}/{isVsat ? 150 : 10} điểm</strong> ({new Date(previousResults[0].created_at).toLocaleDateString('vi-VN')})
                   </p>
                 </div>
               </div>

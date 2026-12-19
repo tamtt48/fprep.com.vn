@@ -74,7 +74,7 @@ CÁC NGUYÊN TẮC BẮT BUỘC TUYỆT ĐỐI KHÔNG ĐƯỢC VI PHẠM (CRITIC
   {
     "type": "mcq",
     "level": "Nhận biết",
-    "points": 0.25,
+    "points": 6,
     "content": "Nội dung câu hỏi nguyên văn không đổi...",
     "options": [
       {"id": "A", "text": "Phương án A nguyên văn..."},
@@ -89,7 +89,7 @@ CÁC NGUYÊN TẮC BẮT BUỘC TUYỆT ĐỐI KHÔNG ĐƯỢC VI PHẠM (CRITIC
   {
     "type": "tf",
     "level": "Thông hiểu",
-    "points": 1.0,
+    "points": 6,
     "content": "Lời dẫn câu hỏi nguyên văn không đổi...",
     "options": [
       {"id": "a", "text": "Mệnh đề a nguyên văn..."},
@@ -104,7 +104,7 @@ CÁC NGUYÊN TẮC BẮT BUỘC TUYỆT ĐỐI KHÔNG ĐƯỢC VI PHẠM (CRITIC
   {
     "type": "saq",
     "level": "Vận dụng",
-    "points": 0.5,
+    "points": 6,
     "content": "Nội dung câu hỏi nguyên văn không đổi...",
     "options": [],
     "correct_answer": "10,1",
@@ -156,7 +156,7 @@ MẪU JSON CHUẨN V-SAT:
   {
     "type": "tf",
     "level": "Thông hiểu",
-    "points": 1.0,
+    "points": 6,
     "content": "Cho dãy số $(u_n)$ biết $u_n = 2n + 3, \\forall n \\in \\mathbb{N}^*$.",
     "options": [
       {"id": "a", "text": "Dãy số $(u_n)$ bị chặn dưới."},
@@ -170,7 +170,7 @@ MẪU JSON CHUẨN V-SAT:
   {
     "type": "mcq",
     "level": "Nhận biết",
-    "points": 0.25,
+    "points": 6,
     "content": "Nội dung câu hỏi trắc nghiệm 4 lựa chọn...",
     "options": [
       {"id": "A", "text": "Phương án A"},
@@ -184,7 +184,7 @@ MẪU JSON CHUẨN V-SAT:
   {
     "type": "matching",
     "level": "Thông hiểu",
-    "points": 1.0,
+    "points": 6,
     "content": "Cho hàm số $y = f(x)$ có bảng biến thiên... Ghép mỗi nội dung ở cột bên trái với một nội dung ở cột bên phải thành nội dung đúng.",
     "options": {
       "left": [
@@ -208,7 +208,7 @@ MẪU JSON CHUẨN V-SAT:
   {
     "type": "saq",
     "level": "Vận dụng",
-    "points": 0.5,
+    "points": 6,
     "content": "Nội dung câu hỏi trả lời ngắn...",
     "options": [],
     "correct_answer": "10,5",
@@ -897,9 +897,10 @@ export default function ExamEditorModal({
             text: enforceDfracAndMath(o.text.replace(/^[A-Z][\.\)\:\-]\s*/i, '').trim())
           }));
           const mCa = parseMatchingAnswer(item.correct_answer);
+          const defaultPt = (examType === 'vsat' || promptMode === 'vsat') ? 6 : getDefaultQuestionPoints('matching');
           const parsedPt = item.points !== undefined && item.points !== null && !isNaN(Number(item.points))
             ? Number(item.points)
-            : (item.point !== undefined ? Number(item.point) : (item.score !== undefined ? Number(item.score) : getDefaultQuestionPoints('matching')));
+            : (item.point !== undefined ? Number(item.point) : (item.score !== undefined ? Number(item.score) : defaultPt));
 
           return {
             id: `imported-${idx}`,
@@ -1009,9 +1010,10 @@ export default function ExamEditorModal({
           else ca = String(ca).trim().replace(/^([+-]?\d+)\.(\d+)$/, '$1,$2');
         }
 
+        const defaultPt = (examType === 'vsat' || promptMode === 'vsat') ? 6 : getDefaultQuestionPoints(qType);
         const parsedPt = item.points !== undefined && item.points !== null && !isNaN(Number(item.points))
           ? Number(item.points)
-          : (item.point !== undefined ? Number(item.point) : (item.score !== undefined ? Number(item.score) : getDefaultQuestionPoints(qType)));
+          : (item.point !== undefined ? Number(item.point) : (item.score !== undefined ? Number(item.score) : defaultPt));
 
         return {
           id: `imported-${idx}`,
@@ -1958,6 +1960,30 @@ export default function ExamEditorModal({
               {pointModalTab === 'auto' && (
                 <div className="space-y-4 animate-fade-in">
                   
+                  {/* Preset 0: Cấu trúc Chuẩn V-SAT ĐH Cần Thơ (6đ/câu - 150đ) */}
+                  <div className="p-4 rounded-2xl border border-sky-500/30 bg-sky-500/5 space-y-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase text-sky-700 dark:text-sky-300 bg-sky-500/20 px-2 py-0.5 rounded-full mb-1">
+                          <CheckCircle2 className="h-3 w-3" /> Chuẩn V-SAT (ĐH Cần Thơ)
+                        </span>
+                        <h4 className="font-bold text-sm text-foreground m-0">Thang Điểm V-SAT 150 Điểm</h4>
+                        <p className="text-muted-foreground text-[11px] m-0 mt-0.5">
+                          Tự động gán <strong>6 điểm / câu</strong> cho toàn bộ {questions.length} câu (25 câu × 6đ = <strong>150 điểm</strong>).
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => {
+                          handleSetAllPoints(6);
+                          alert('Đã áp dụng cấu trúc điểm Chuẩn V-SAT (6đ/câu) thành công!');
+                        }}
+                        className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shrink-0 shadow-xs flex items-center gap-1.5"
+                      >
+                        <Check className="h-3.5 w-3.5" /> Áp Dụng 6đ/Câu
+                      </button>
+                    </div>
+                  </div>
+
                   {/* Preset 1: Cấu trúc Chuẩn Bộ GD&ĐT 2026 */}
                   <div className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 space-y-3">
                     <div className="flex items-start justify-between gap-3">
@@ -2290,21 +2316,21 @@ export default function ExamEditorModal({
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
                     : 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400'
                 }`}>
-                  {totalExamPoints} / 10.0 đ
+                  {totalExamPoints} / {examType === 'vsat' ? '150.0' : '10.0'} đ
                 </span>
-                {Math.abs(totalExamPoints - 10) > 0.01 && (
+                {Math.abs(totalExamPoints - (examType === 'vsat' ? 150 : 10)) > 0.01 && (
                   <span className="text-[11px] text-amber-600 font-semibold hidden sm:inline">
-                    (Chênh lệch {Math.abs(Math.round((10 - totalExamPoints) * 100) / 100)}đ)
+                    (Chênh lệch {Math.abs(Math.round(((examType === 'vsat' ? 150 : 10) - totalExamPoints) * 100) / 100)}đ)
                   </span>
                 )}
               </div>
 
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => handleBalancePoints(10)}
+                  onClick={() => handleBalancePoints(examType === 'vsat' ? 150 : 10)}
                   className="px-3.5 py-2 rounded-xl border border-border bg-background hover:bg-muted font-bold text-xs text-foreground transition-colors"
                 >
-                  Cân Đối 10đ
+                  Cân Đối {examType === 'vsat' ? '150đ' : '10đ'}
                 </button>
                 <button
                   onClick={() => setShowPointModal(false)}
