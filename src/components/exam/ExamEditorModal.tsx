@@ -131,10 +131,11 @@ CẤU TRÚC ĐỀ THI V-SAT CHUẨN GỒM 4 PHẦN (GIỮ ĐÚNG THỨ TỰ CÂU
   + Nếu có đoạn dẫn chung cho nhóm câu (VD: "Câu 10 - 12: Một vật di chuyển..."), hãy chèn ngắn gọn phần ngữ cảnh dẫn chung đó vào đầu trường "content" của từng câu liên quan để học sinh đọc độc lập không bị thiếu dữ kiện.
   + "options": mảng 4 phần tử id "A", "B", "C", "D".
   + "correct_answer": "A" (hoặc "B", "C", "D").
-- PHẦN III. CÂU HỎI GHÉP CẶP / GHÉP NỐI 2 CỘT (type: "matching"):
+- PHẦN III. CÂU HỎI GHÉP CẶP / GHÉP NỐI 2 CỘT (type: "matching", points: 6):
+  + BẮT BUỘC dùng "type": "matching" (TUYỆT ĐỐI KHÔNG dùng "tf" cho phần ghép cặp).
   + Cột trái gồm các ý đánh số 1, 2, 3, 4 ("left").
   + Cột phải gồm các phương án đánh chữ cái A, B, C, D, E, F... ("right" - đề V-SAT thường có 5 hoặc 6 phương án ở cột phải cho 4 ý ở cột trái).
-  + "options": object gồm 2 mảng { "left": [{"id": "1", "text": "..."}, ...], "right": [{"id": "A", "text": "..."}, ...] }.
+  + "options": BẮT BUỘC là object gồm 2 mảng { "left": [{"id": "1", "text": "..."}, ...], "right": [{"id": "A", "text": "..."}, ...] }.
   + TUYỆT ĐỐI KHÔNG lặp lại tiền tố "1. ", "2. " hay "A. ", "B. " trong trường "text".
   + "correct_answer": object ánh xạ từng ý cột trái sang chữ cái cột phải, ví dụ: {"1": "A", "2": "F", "3": "C", "4": "B"}.
 - PHẦN IV. CÂU HỎI MỞ TRẢ LỜI NGẮN (type: "saq"):
@@ -1151,7 +1152,11 @@ export default function ExamEditorModal({
             <label className="text-[11px] font-bold text-muted-foreground">Phân loại đề</label>
             <select
               value={examType}
-              onChange={(e) => setExamType(e.target.value)}
+              onChange={(e) => {
+                const nextType = e.target.value;
+                setExamType(nextType);
+                setPromptMode(nextType === 'vsat' ? 'vsat' : 'bgd2026');
+              }}
               className="w-full rounded-xl border border-border bg-background px-3 py-2 font-semibold text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
             >
               <option value="topic">Đề luyện theo chủ đề</option>
@@ -1184,7 +1189,7 @@ export default function ExamEditorModal({
             <button
               onClick={() => setShowPointModal(true)}
               className={`w-full py-2 px-3 rounded-xl border font-black text-sm flex items-center justify-between transition-all ${
-                Math.abs(totalExamPoints - 10) < 0.01 
+                Math.abs(totalExamPoints - (examType === 'vsat' ? 150 : 10)) < 0.01 
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20' 
                   : 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
               }`}
@@ -2478,19 +2483,94 @@ export default function ExamEditorModal({
               </div>
 
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="font-bold text-foreground block">
                     Bước 2: Dán mảng JSON kết quả từ AI vào ô bên dưới:
                   </label>
-                  <span className="text-[10px] font-bold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <Sparkles className="h-3 w-3" /> Tự động sửa lỗi LaTeX & Escapes
-                  </span>
+                  <div className="flex items-center gap-2">
+                    {(promptMode === 'vsat' || examType === 'vsat') && (
+                      <button
+                        type="button"
+                        onClick={() => setJsonInput(JSON.stringify([
+                          {
+                            type: 'tf',
+                            level: 'Thông hiểu',
+                            points: 6,
+                            content: 'Cho dãy số $(u_n)$ biết $u_n = 2n + 3, \\forall n \\in \\mathbb{N}^*$.',
+                            options: [
+                              { id: 'a', text: 'Dãy số $(u_n)$ bị chặn dưới.' },
+                              { id: 'b', text: 'Dãy số $(u_n)$ bị chặn trên.' },
+                              { id: 'c', text: 'Dãy số $(u_n)$ là dãy tăng.' },
+                              { id: 'd', text: 'Dãy số $(u_n)$ là cấp số cộng.' }
+                            ],
+                            correct_answer: { a: true, b: false, c: true, d: true },
+                            explanation: 'a) Đúng.\\n\\nb) Sai.\\n\\nc) Đúng.\\n\\nd) Đúng.'
+                          },
+                          {
+                            type: 'mcq',
+                            level: 'Nhận biết',
+                            points: 6,
+                            content: 'Nội dung câu hỏi trắc nghiệm 4 lựa chọn...',
+                            options: [
+                              { id: 'A', text: 'Phương án A' },
+                              { id: 'B', text: 'Phương án B' },
+                              { id: 'C', text: 'Phương án C' },
+                              { id: 'D', text: 'Phương án D' }
+                            ],
+                            correct_answer: 'A',
+                            explanation: 'Chọn A.'
+                          },
+                          {
+                            type: 'matching',
+                            level: 'Thông hiểu',
+                            points: 6,
+                            content: 'Ghép mỗi nội dung ở cột bên trái với một nội dung ở cột bên phải thành nội dung đúng.',
+                            options: {
+                              left: [
+                                { id: '1', text: 'Ý 1 ở cột trái' },
+                                { id: '2', text: 'Ý 2 ở cột trái' },
+                                { id: '3', text: 'Ý 3 ở cột trái' },
+                                { id: '4', text: 'Ý 4 ở cột trái' }
+                              ],
+                              right: [
+                                { id: 'A', text: 'Phương án A' },
+                                { id: 'B', text: 'Phương án B' },
+                                { id: 'C', text: 'Phương án C' },
+                                { id: 'D', text: 'Phương án D' },
+                                { id: 'E', text: 'Phương án E' },
+                                { id: 'F', text: 'Phương án F' }
+                              ]
+                            },
+                            correct_answer: { '1': 'A', '2': 'F', '3': 'C', '4': 'B' },
+                            explanation: 'Ý 1 ghép A; Ý 2 ghép F; Ý 3 ghép C; Ý 4 ghép B.'
+                          },
+                          {
+                            type: 'saq',
+                            level: 'Vận dụng',
+                            points: 6,
+                            content: 'Nội dung câu hỏi trả lời ngắn...',
+                            options: [],
+                            correct_answer: '10,5',
+                            explanation: 'Đáp án là 10,5.'
+                          }
+                        ], null, 2))}
+                        className="text-[10px] font-bold text-sky-700 dark:text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 px-2.5 py-0.5 rounded-full cursor-pointer transition-colors"
+                      >
+                        + Chèn JSON mẫu V-SAT
+                      </button>
+                    )}
+                    <span className="text-[10px] font-bold text-emerald-600 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
+                      <Sparkles className="h-3 w-3" /> Tự động sửa lỗi LaTeX & Escapes
+                    </span>
+                  </div>
                 </div>
                 <textarea
                   rows={8}
                   value={jsonInput}
                   onChange={(e) => setJsonInput(e.target.value)}
-                  placeholder='[\n  {\n    "type": "mcq",\n    "level": "Nhận biết",\n    "points": 0.25,\n    "content": "...",\n    "options": [...],\n    "correct_answer": "A",\n    "explanation": "..."\n  }\n]'
+                  placeholder={(promptMode === 'vsat' || examType === 'vsat')
+                    ? '[\n  { "type": "tf", "points": 6, "content": "...", "options": [...], "correct_answer": {"a":true,...} },\n  { "type": "mcq", "points": 6, "content": "...", "options": [...], "correct_answer": "A" },\n  { "type": "matching", "points": 6, "content": "...", "options": { "left": [{"id":"1","text":"..."}], "right": [{"id":"A","text":"..."}] }, "correct_answer": {"1":"A","2":"F","3":"C","4":"B"} },\n  { "type": "saq", "points": 6, "content": "...", "options": [], "correct_answer": "10,5" }\n]'
+                    : '[\n  {\n    "type": "mcq",\n    "level": "Nhận biết",\n    "points": 0.25,\n    "content": "...",\n    "options": [...],\n    "correct_answer": "A",\n    "explanation": "..."\n  }\n]'}
                   className="w-full rounded-xl border border-border bg-background p-3 font-mono text-xs focus:outline-none"
                 />
                 <p className="text-[11px] text-muted-foreground italic m-0">

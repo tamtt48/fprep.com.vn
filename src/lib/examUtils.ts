@@ -90,10 +90,23 @@ export function isMatchingOptionsData(rawOptions: any): boolean {
     }
   }
   if (Array.isArray(obj)) {
-    return obj.some((item: any) => item && typeof item === 'object' && (item.side === 'left' || item.side === 'right'));
+    const hasSide = obj.some((item: any) => item && typeof item === 'object' && (item.side === 'left' || item.side === 'right'));
+    if (hasSide) return true;
+    const hasNumericLeft = obj.some((item: any) => item && typeof item === 'object' && /^\d+$/.test(String(item.id || '').trim()));
+    const hasAlphaRight = obj.some((item: any) => item && typeof item === 'object' && /^[A-Z]$/i.test(String(item.id || '').trim()));
+    return hasNumericLeft && hasAlphaRight;
   }
   if (typeof obj === 'object' && obj !== null) {
-    return Array.isArray(obj.left) || Array.isArray(obj.right) || Array.isArray(obj.column_a) || Array.isArray(obj.column_b);
+    return (
+      Array.isArray(obj.left) ||
+      Array.isArray(obj.right) ||
+      Array.isArray(obj.column_a) ||
+      Array.isArray(obj.column_b) ||
+      Array.isArray(obj.columnA) ||
+      Array.isArray(obj.columnB) ||
+      Array.isArray(obj.cot_trai) ||
+      Array.isArray(obj.cot_phai)
+    );
   }
   return false;
 }
@@ -122,24 +135,38 @@ export function parseMatchingOptions(rawOptions: any): MatchingOptions {
   let rawRight: any[] = [];
 
   if (Array.isArray(obj)) {
-    rawLeft = obj.filter((item: any) => item && typeof item === 'object' && item.side === 'left');
-    rawRight = obj.filter((item: any) => item && typeof item === 'object' && item.side === 'right');
+    const hasSide = obj.some((item: any) => item && typeof item === 'object' && (item.side === 'left' || item.side === 'right'));
+    if (hasSide) {
+      rawLeft = obj.filter((item: any) => item && typeof item === 'object' && item.side === 'left');
+      rawRight = obj.filter((item: any) => item && typeof item === 'object' && item.side === 'right');
+    } else {
+      rawLeft = obj.filter((item: any) => item && typeof item === 'object' && /^\d+$/.test(String(item.id || '').trim()));
+      rawRight = obj.filter((item: any) => item && typeof item === 'object' && /^[A-Z]$/i.test(String(item.id || '').trim()));
+    }
   } else {
     rawLeft = Array.isArray(obj.left)
       ? obj.left
       : Array.isArray(obj.column_a)
         ? obj.column_a
-        : Array.isArray(obj.items)
-          ? obj.items
-          : [];
+        : Array.isArray(obj.columnA)
+          ? obj.columnA
+          : Array.isArray(obj.cot_trai)
+            ? obj.cot_trai
+            : Array.isArray(obj.items)
+              ? obj.items
+              : [];
 
     rawRight = Array.isArray(obj.right)
       ? obj.right
       : Array.isArray(obj.column_b)
         ? obj.column_b
-        : Array.isArray(obj.choices)
-          ? obj.choices
-          : [];
+        : Array.isArray(obj.columnB)
+          ? obj.columnB
+          : Array.isArray(obj.cot_phai)
+            ? obj.cot_phai
+            : Array.isArray(obj.choices)
+              ? obj.choices
+              : [];
   }
 
   const left: OptionItem[] = rawLeft.map((item: any, idx: number) => {

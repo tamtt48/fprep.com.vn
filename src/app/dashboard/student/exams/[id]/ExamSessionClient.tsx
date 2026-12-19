@@ -256,315 +256,163 @@ const QuestionCard = React.memo(function QuestionCard({
   return (
     <div 
       id={`question-${q.id}`}
-      className={`flat-card relative scroll-mt-24 transition-colors border shadow-xs bg-card rounded-2xl touch-manipulation [content-visibility:auto] [contain-intrinsic-size:1px_300px] ${
-        isVsat
-          ? 'overflow-hidden border-sky-200 dark:border-sky-800/60 hover:border-sky-400'
-          : 'p-5 sm:p-7 space-y-5 border-border hover:border-primary/40'
-      }`}
+      className="flat-card relative scroll-mt-24 transition-colors border shadow-xs bg-card rounded-2xl touch-manipulation [content-visibility:auto] [contain-intrinsic-size:1px_300px] overflow-hidden border-sky-200 dark:border-sky-800/60 hover:border-sky-400"
     >
-      {/* Header câu hỏi */}
-      {isVsat ? (
-        <div className="bg-[#00a8e8] dark:bg-sky-700 text-white px-4 sm:px-5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="font-black text-sm sm:text-base tracking-tight">
-              Câu {q.order_index || qIndex + 1}
+      {/* Header câu hỏi chuẩn hiện đại */}
+      <div className="bg-[#00a8e8] dark:bg-sky-700 text-white px-4 sm:px-5 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="font-black text-sm sm:text-base tracking-tight">
+            Câu {q.order_index || qIndex + 1}
+          </span>
+          <span className="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-md">
+            {qType === 'tf' ? 'Đúng – Sai' : qType === 'mcq' ? '4 Lựa chọn' : qType === 'matching' ? 'Ghép cặp' : 'Trả lời ngắn'}
+          </span>
+          {q.level && (
+            <span className="text-[10px] font-extrabold bg-black/15 px-2 py-0.5 rounded-md">
+              {q.level}
             </span>
-            <span className="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-md">
-              {qType === 'tf' ? 'Đúng – Sai' : qType === 'mcq' ? '4 Lựa chọn' : qType === 'matching' ? 'Ghép cặp' : 'Trả lời ngắn'}
-            </span>
-            {q.level && (
-              <span className="text-[10px] font-extrabold bg-black/15 px-2 py-0.5 rounded-md">
-                {q.level}
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            {isGuidedMode && onToggleHint && (
-              <button
-                type="button"
-                onClick={() => onToggleHint(q.id)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors touch-manipulation ${
-                  isHintOpen ? 'bg-amber-400 text-slate-900' : 'bg-white/20 hover:bg-white/30 text-white'
-                }`}
-              >
-                <Lightbulb className="h-3.5 w-3.5" />
-                <span>{isHintOpen ? 'Ẩn gợi ý' : 'Gợi ý'}</span>
-              </button>
-            )}
-            {userAns !== undefined && (
-              <button
-                type="button"
-                onClick={() => onClearAnswer(q.id)}
-                className="text-[11px] font-bold bg-white/15 hover:bg-rose-500 px-2.5 py-1 rounded-lg transition-colors touch-manipulation"
-                title="Xóa câu trả lời này"
-              >
-                Xóa chọn
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onToggleFlag(q.id)}
-              className={`p-1.5 rounded-lg transition-colors touch-manipulation ${
-                isFlagged ? 'bg-amber-400 text-slate-900 shadow-xs' : 'bg-white/15 hover:bg-white/25 text-white'
-              }`}
-              title="Đánh dấu câu hỏi cần xem lại (Phím tắt: F)"
-            >
-              <Flag className={`h-4 w-4 ${isFlagged ? 'fill-rose-600 text-rose-600' : ''}`} />
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex items-center justify-between border-b border-border/70 pb-3.5 flex-wrap gap-2">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="font-black text-xs sm:text-sm text-primary bg-primary/10 px-3 py-1 rounded-xl border border-primary/20">
-              Câu {q.order_index || qIndex + 1}
-            </span>
-            <span className="text-[11px] font-bold text-muted-foreground uppercase bg-muted/50 px-2.5 py-0.5 rounded-lg border border-border">
-              {qType === 'mcq' ? 'Trắc nghiệm 4 ý' : qType === 'tf' ? 'Đúng / Sai' : qType === 'matching' ? 'Ghép cặp' : 'Trả lời ngắn'}
-            </span>
-            {q.level && (
-              <span className="text-[10px] font-extrabold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-md">
-                {q.level}
-              </span>
-            )}
-            <span className="text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-md border border-emerald-500/20">
+          )}
+          {!isVsat && (
+            <span className="text-[10px] font-extrabold bg-white/20 px-2 py-0.5 rounded-md">
               {q.points !== undefined && !isNaN(Number(q.points)) ? Number(q.points) : (qType === 'tf' || qType === 'matching' ? 1.0 : qType === 'saq' ? 0.5 : 0.25)} điểm
             </span>
-          </div>
+          )}
+        </div>
 
-          <div className="flex items-center gap-2">
-            {isGuidedMode && onToggleHint && (
-              <button
-                type="button"
-                onClick={() => onToggleHint(q.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors border touch-manipulation active:scale-95 ${
-                  isHintOpen
-                    ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
-                    : 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20'
-                }`}
-                title="Xem gợi ý phương pháp & công thức (không hiển thị đáp án)"
-              >
-                <Lightbulb className="h-3.5 w-3.5" />
-                <span>{isHintOpen ? 'Ẩn gợi ý' : 'Gợi ý & Công thức'}</span>
-              </button>
-            )}
-
+        <div className="flex items-center gap-2">
+          {isGuidedMode && onToggleHint && (
             <button
               type="button"
-              onClick={() => onToggleFlag(q.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors border touch-manipulation active:scale-95 ${
-                isFlagged 
-                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-600 dark:text-amber-400 shadow-xs' 
-                  : 'bg-muted/40 border-border text-muted-foreground hover:bg-muted'
+              onClick={() => onToggleHint(q.id)}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors touch-manipulation ${
+                isHintOpen ? 'bg-amber-400 text-slate-900' : 'bg-white/20 hover:bg-white/30 text-white'
               }`}
-              title="Đánh dấu câu hỏi cần xem lại (Phím tắt: F)"
             >
-              <Flag className={`h-3.5 w-3.5 ${isFlagged ? 'fill-amber-500 text-amber-500' : ''}`} />
-              <span className="hidden sm:inline">{isFlagged ? 'Đã gắn cờ' : 'Đánh dấu'}</span>
+              <Lightbulb className="h-3.5 w-3.5" />
+              <span>{isHintOpen ? 'Ẩn gợi ý' : 'Gợi ý'}</span>
             </button>
-
-            {userAns !== undefined && (
-              <button
-                type="button"
-                onClick={() => onClearAnswer(q.id)}
-                className="text-[11px] font-bold text-muted-foreground hover:text-rose-500 transition-colors pl-1 touch-manipulation"
-                title="Xóa câu trả lời này"
-              >
-                Xóa chọn
-              </button>
-            )}
-          </div>
+          )}
+          {userAns !== undefined && (
+            <button
+              type="button"
+              onClick={() => onClearAnswer(q.id)}
+              className="text-[11px] font-bold bg-white/15 hover:bg-rose-500 px-2.5 py-1 rounded-lg transition-colors touch-manipulation"
+              title="Xóa câu trả lời này"
+            >
+              Xóa chọn
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onToggleFlag(q.id)}
+            className={`p-1.5 rounded-lg transition-colors touch-manipulation ${
+              isFlagged ? 'bg-amber-400 text-slate-900 shadow-xs' : 'bg-white/15 hover:bg-white/25 text-white'
+            }`}
+            title="Đánh dấu câu hỏi cần xem lại (Phím tắt: F)"
+          >
+            <Flag className={`h-4 w-4 ${isFlagged ? 'fill-rose-600 text-rose-600' : ''}`} />
+          </button>
         </div>
-      )}
+      </div>
 
-      <div className={isVsat ? 'p-4 sm:p-6 space-y-5' : 'space-y-5'}>
+      <div className="p-4 sm:p-6 space-y-5">
         {/* Nội dung đề bài */}
         <div className={`font-medium text-foreground leading-relaxed ${fontSizeClass}`}>
           <MathRenderer content={q.content} />
         </div>
 
-        {/* PHẦN I (THPT) / PHẦN II (V-SAT): TRẮC NGHIỆM 4 PHƯƠNG ÁN LỰA CHỌN */}
+        {/* TRẮC NGHIỆM 4 PHƯƠNG ÁN LỰA CHỌN */}
         {qType === 'mcq' && (
-          isVsat ? (
-            <div className="rounded-xl border border-border overflow-hidden divide-y divide-border/70">
-              {opts.map((opt, optIdx) => {
-                const optKey = ['A', 'B', 'C', 'D'][optIdx] || opt.id.toUpperCase();
-                const isSelected = String(userAns || '').toUpperCase() === optKey;
+          <div className="rounded-xl border border-border overflow-hidden divide-y divide-border/70">
+            {opts.map((opt, optIdx) => {
+              const optKey = ['A', 'B', 'C', 'D'][optIdx] || opt.id.toUpperCase();
+              const isSelected = String(userAns || '').toUpperCase() === optKey;
 
-                return (
-                  <label
-                    key={opt.id || optIdx}
-                    onClick={() => onSelectMcq(q.id, optKey)}
-                    className={`flex items-center gap-4 px-4 py-3.5 cursor-pointer transition-colors select-none touch-manipulation ${
-                      isSelected
-                        ? 'bg-sky-500/10 text-sky-800 dark:text-sky-200 font-bold'
-                        : optIdx % 2 === 0
-                          ? 'bg-background hover:bg-muted/40'
-                          : 'bg-muted/25 hover:bg-muted/50'
-                    }`}
-                  >
-                    <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
-                      isSelected ? 'border-sky-600 bg-sky-600' : 'border-muted-foreground/50 bg-background'
-                    }`}>
-                      {isSelected && <span className="w-2 h-2 rounded-full bg-white" />}
-                    </span>
-                    <span className="font-black text-xs text-sky-700 dark:text-sky-400 shrink-0 w-5">{optKey}.</span>
-                    <div className={`min-w-0 flex-1 break-words font-medium ${fontSizeClass}`}>
-                      <MathRenderer content={opt.text} />
-                    </div>
-                  </label>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2 pt-2">
-              {opts.map((opt, optIdx) => {
-                const optKey = ['A', 'B', 'C', 'D'][optIdx] || opt.id.toUpperCase();
-                const isSelected = String(userAns || '').toUpperCase() === optKey;
-
-                return (
-                  <div
-                    key={opt.id || optIdx}
-                    onClick={() => onSelectMcq(q.id, optKey)}
-                    className={`p-4 rounded-2xl border-2 cursor-pointer transition-colors flex items-start gap-3.5 select-none touch-manipulation active:scale-[0.99] ${
-                      isSelected 
-                        ? 'bg-primary/10 border-primary text-primary font-bold shadow-xs ring-2 ring-primary/20' 
-                        : 'bg-background border-border hover:border-primary/40 hover:bg-muted/20 text-foreground'
-                    }`}
-                  >
-                    <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-black shrink-0 border transition-colors ${
-                      isSelected 
-                        ? 'bg-primary border-primary text-primary-foreground shadow-xs' 
-                        : 'border-border bg-muted/50 text-foreground'
-                    }`}>
-                      {optKey}
-                    </span>
-                    <div className={`min-w-0 pt-1 break-words font-medium ${fontSizeClass}`}>
-                      <MathRenderer content={opt.text} />
-                    </div>
+              return (
+                <label
+                  key={opt.id || optIdx}
+                  onClick={() => onSelectMcq(q.id, optKey)}
+                  className={`flex items-center gap-4 px-4 py-3.5 cursor-pointer transition-colors select-none touch-manipulation ${
+                    isSelected
+                      ? 'bg-sky-500/10 text-sky-800 dark:text-sky-200 font-bold'
+                      : optIdx % 2 === 0
+                        ? 'bg-background hover:bg-muted/40'
+                        : 'bg-muted/25 hover:bg-muted/50'
+                  }`}
+                >
+                  <span className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                    isSelected ? 'border-sky-600 bg-sky-600' : 'border-muted-foreground/50 bg-background'
+                  }`}>
+                    {isSelected && <span className="w-2 h-2 rounded-full bg-white" />}
+                  </span>
+                  <span className="font-black text-xs text-sky-700 dark:text-sky-400 shrink-0 w-5">{optKey}.</span>
+                  <div className={`min-w-0 flex-1 break-words font-medium ${fontSizeClass}`}>
+                    <MathRenderer content={opt.text} />
                   </div>
-                );
-              })}
-            </div>
-          )
+                </label>
+              );
+            })}
+          </div>
         )}
 
-        {/* PHẦN I (V-SAT) / PHẦN II (THPT): TRẮC NGHIỆM ĐÚNG / SAI */}
+        {/* TRẮC NGHIỆM ĐÚNG / SAI */}
         {qType === 'tf' && (
-          isVsat ? (
-            <div className="rounded-xl border border-border overflow-x-auto">
-              <table className="w-full border-collapse text-left">
-                <thead>
-                  <tr className="bg-muted/50 border-b border-border text-xs font-black text-foreground">
-                    <th className="py-2.5 px-4 text-center w-20">Đúng</th>
-                    <th className="py-2.5 px-4 text-center w-20">Sai</th>
-                    <th className="py-2.5 px-4">Mệnh đề</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/70">
-                  {opts.map((opt, optIdx) => {
-                    const subKey = ['a', 'b', 'c', 'd'][optIdx] || opt.id.toLowerCase();
-                    const currentChoice = userAns ? userAns[subKey] : undefined;
+          <div className="rounded-xl border border-border overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="bg-muted/50 border-b border-border text-xs font-black text-foreground">
+                  <th className="py-2.5 px-4 text-center w-20">Đúng</th>
+                  <th className="py-2.5 px-4 text-center w-20">Sai</th>
+                  <th className="py-2.5 px-4">Mệnh đề</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/70">
+                {opts.map((opt, optIdx) => {
+                  const subKey = ['a', 'b', 'c', 'd'][optIdx] || opt.id.toLowerCase();
+                  const currentChoice = userAns ? userAns[subKey] : undefined;
 
-                    return (
-                      <tr
-                        key={opt.id || optIdx}
-                        className={optIdx % 2 === 0 ? 'bg-background' : 'bg-muted/25'}
-                      >
-                        <td className="py-3 px-4 text-center align-middle">
-                          <button
-                            type="button"
-                            onClick={() => onSelectTf(q.id, subKey, true)}
-                            aria-label={`Mệnh đề ${subKey} Đúng`}
-                            className={`w-6 h-6 rounded-full border-2 inline-flex items-center justify-center transition-all touch-manipulation ${
-                              currentChoice === true
-                                ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs scale-105'
-                                : 'border-muted-foreground/50 bg-background hover:border-emerald-500'
-                            }`}
-                          >
-                            {currentChoice === true && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                          </button>
-                        </td>
-                        <td className="py-3 px-4 text-center align-middle">
-                          <button
-                            type="button"
-                            onClick={() => onSelectTf(q.id, subKey, false)}
-                            aria-label={`Mệnh đề ${subKey} Sai`}
-                            className={`w-6 h-6 rounded-full border-2 inline-flex items-center justify-center transition-all touch-manipulation ${
-                              currentChoice === false
-                                ? 'border-rose-600 bg-rose-600 text-white shadow-xs scale-105'
-                                : 'border-muted-foreground/50 bg-background hover:border-rose-500'
-                            }`}
-                          >
-                            {currentChoice === false && <X className="h-3.5 w-3.5 stroke-[3]" />}
-                          </button>
-                        </td>
-                        <td className={`py-3 px-4 font-medium text-foreground align-middle ${fontSizeClass}`}>
-                          <MathRenderer content={opt.text} />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="space-y-3 pt-2">
-              <div className="text-xs font-bold text-muted-foreground bg-muted/30 px-3 py-1.5 rounded-lg border border-border inline-block">
-                Xét tính đúng hoặc sai của các mệnh đề a), b), c), d) dưới đây:
-              </div>
-
-              {opts.map((opt, optIdx) => {
-                const subKey = ['a', 'b', 'c', 'd'][optIdx] || opt.id.toLowerCase();
-                const currentChoice = userAns ? userAns[subKey] : undefined;
-
-                return (
-                  <div 
-                    key={opt.id || optIdx}
-                    className="p-4 rounded-2xl border border-border/80 bg-background/60 hover:bg-background transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
-                  >
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <span className="w-7 h-7 rounded-xl bg-primary/10 text-primary font-black text-xs flex items-center justify-center shrink-0 uppercase border border-primary/20">
-                        {subKey})
-                      </span>
-                      <div className={`min-w-0 pt-0.5 break-words font-medium text-foreground ${fontSizeClass}`}>
+                  return (
+                    <tr
+                      key={opt.id || optIdx}
+                      className={optIdx % 2 === 0 ? 'bg-background' : 'bg-muted/25'}
+                    >
+                      <td className="py-3 px-4 text-center align-middle">
+                        <button
+                          type="button"
+                          onClick={() => onSelectTf(q.id, subKey, true)}
+                          aria-label={`Mệnh đề ${subKey} Đúng`}
+                          className={`w-6 h-6 rounded-full border-2 inline-flex items-center justify-center transition-all touch-manipulation ${
+                            currentChoice === true
+                              ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs scale-105'
+                              : 'border-muted-foreground/50 bg-background hover:border-emerald-500'
+                          }`}
+                        >
+                          {currentChoice === true && <Check className="h-3.5 w-3.5 stroke-[3]" />}
+                        </button>
+                      </td>
+                      <td className="py-3 px-4 text-center align-middle">
+                        <button
+                          type="button"
+                          onClick={() => onSelectTf(q.id, subKey, false)}
+                          aria-label={`Mệnh đề ${subKey} Sai`}
+                          className={`w-6 h-6 rounded-full border-2 inline-flex items-center justify-center transition-all touch-manipulation ${
+                            currentChoice === false
+                              ? 'border-rose-600 bg-rose-600 text-white shadow-xs scale-105'
+                              : 'border-muted-foreground/50 bg-background hover:border-rose-500'
+                          }`}
+                        >
+                          {currentChoice === false && <X className="h-3.5 w-3.5 stroke-[3]" />}
+                        </button>
+                      </td>
+                      <td className={`py-3 px-4 font-medium text-foreground align-middle ${fontSizeClass}`}>
                         <MathRenderer content={opt.text} />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-center bg-muted/40 p-1 rounded-xl border border-border">
-                      <button
-                        type="button"
-                        onClick={() => onSelectTf(q.id, subKey, true)}
-                        className={`px-4 py-2 rounded-lg text-xs font-black transition-colors flex items-center gap-1.5 touch-manipulation active:scale-95 ${
-                          currentChoice === true 
-                            ? 'bg-emerald-600 text-white shadow-md ring-2 ring-emerald-400/40' 
-                            : 'text-muted-foreground hover:text-foreground hover:bg-background/80'
-                        }`}
-                      >
-                        <Check className={`h-3.5 w-3.5 ${currentChoice === true ? 'stroke-[3]' : ''}`} />
-                        <span>ĐÚNG</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => onSelectTf(q.id, subKey, false)}
-                        className={`px-4 py-2 rounded-lg text-xs font-black transition-colors flex items-center gap-1.5 touch-manipulation active:scale-95 ${
-                          currentChoice === false 
-                            ? 'bg-rose-600 text-white shadow-md ring-2 ring-rose-400/40' 
-                            : 'text-muted-foreground hover:text-foreground hover:bg-background/80'
-                        }`}
-                      >
-                        <X className={`h-3.5 w-3.5 ${currentChoice === false ? 'stroke-[3]' : ''}`} />
-                        <span>SAI</span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
 
         {/* PHẦN III (V-SAT): GHÉP CẶP / GHÉP NỐI 2 CỘT */}
@@ -657,69 +505,38 @@ const QuestionCard = React.memo(function QuestionCard({
           );
         })()}
 
-        {/* PHẦN IV (V-SAT) / PHẦN III (THPT): TRẢ LỜI NGẮN */}
+        {/* TRẢ LỜI NGẮN */}
         {qType === 'saq' && (
-          isVsat ? (
-            <div className="p-4 rounded-xl bg-muted/20 border border-border flex flex-col sm:flex-row sm:items-center gap-3">
-              <span className="text-xs font-black text-foreground shrink-0">Trả lời:</span>
-              <input
-                type="text"
-                placeholder="Dùng dấu chấm . hoặc dấu phẩy , để phân cách phần nguyên và phần thập phân (Tối đa 2 chữ số thập phân)"
-                value={userAns || ''}
-                onChange={(e) => onUpdateSaq(q.id, e.target.value)}
-                className={`flex-1 px-3.5 py-2.5 rounded-xl border border-border bg-background font-mono font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all touch-manipulation ${fontSizeClass}`}
-              />
+          <div className="p-4 rounded-xl bg-muted/20 border border-border flex flex-col sm:flex-row sm:items-center gap-3">
+            <span className="text-xs font-black text-foreground shrink-0">Trả lời:</span>
+            <input
+              type="text"
+              placeholder={isVsat
+                ? 'Dùng dấu chấm . hoặc dấu phẩy , để phân cách phần nguyên và phần thập phân (Tối đa 2 chữ số thập phân)'
+                : 'Nhập kết quả (VD: 10,1 hoặc -12)...'}
+              value={userAns || ''}
+              onChange={(e) => onUpdateSaq(q.id, e.target.value)}
+              className={`flex-1 px-3.5 py-2.5 rounded-xl border border-border bg-background font-mono font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all touch-manipulation ${fontSizeClass}`}
+            />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onUpdateSaq(q.id, (userAns || '') + '-')}
+                className="px-2.5 py-2 rounded-lg border border-border bg-card hover:bg-muted font-mono font-bold text-xs touch-manipulation active:scale-95"
+                title="Thêm dấu âm (-)"
+              >
+                - (Âm)
+              </button>
+              <button
+                type="button"
+                onClick={() => onUpdateSaq(q.id, (userAns || '') + ',')}
+                className="px-2.5 py-2 rounded-lg border border-border bg-card hover:bg-muted font-mono font-bold text-xs touch-manipulation active:scale-95"
+                title="Thêm dấu phẩy thập phân (,)"
+              >
+                , (Phẩy)
+              </button>
             </div>
-          ) : (
-            <div className="p-5 rounded-2xl bg-muted/20 border border-border space-y-3">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-black text-foreground uppercase tracking-wider block">
-                  Điền câu trả lời ngắn:
-                </label>
-                <span className="text-[11px] text-muted-foreground font-semibold">
-                  Chấp nhận số nguyên hoặc số thập phân (VD: 10,1 hoặc -12)
-                </span>
-              </div>
-              
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <input
-                  type="text"
-                  placeholder="Nhập kết quả tính toán (VD: 10,1 hoặc -5)..."
-                  value={userAns || ''}
-                  onChange={(e) => onUpdateSaq(q.id, e.target.value)}
-                  className={`flex-1 p-3.5 rounded-xl border border-border bg-background font-mono font-bold text-base text-foreground focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all touch-manipulation ${fontSizeClass}`}
-                />
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => onUpdateSaq(q.id, (userAns || '') + '-')}
-                    className="px-3 py-2 rounded-lg border border-border bg-card hover:bg-muted font-mono font-bold text-xs touch-manipulation active:scale-95"
-                    title="Thêm dấu âm (-)"
-                  >
-                    - (Âm)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onUpdateSaq(q.id, (userAns || '') + ',')}
-                    className="px-3 py-2 rounded-lg border border-border bg-card hover:bg-muted font-mono font-bold text-xs touch-manipulation active:scale-95"
-                    title="Thêm dấu phẩy thập phân (,)"
-                  >
-                    , (Phẩy)
-                  </button>
-                  {userAns && (
-                    <button
-                      type="button"
-                      onClick={() => onClearAnswer(q.id)}
-                      className="px-3 py-2 rounded-lg border border-border bg-card hover:bg-muted font-bold text-xs text-rose-500 touch-manipulation"
-                    >
-                      Xóa
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          )
+          </div>
         )}
 
       {/* CHẾ ĐỘ 2: KHUNG GỢI Ý & CÔNG THỨC (KHÔNG HIỂN THỊ ĐÁP ÁN) */}
