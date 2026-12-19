@@ -425,9 +425,25 @@ const QuestionCard = React.memo(function QuestionCard({
               </div>
             );
           }
+
+          const avgLeft = matchingOpts.left.reduce((s, it) => s + (it.text || '').length, 0) / Math.max(1, matchingOpts.left.length);
+          const avgRight = matchingOpts.right.reduce((s, it) => s + (it.text || '').length, 0) / Math.max(1, matchingOpts.right.length);
+          const leftColClass =
+            avgLeft > avgRight * 1.4
+              ? 'md:col-span-8 lg:col-span-9'
+              : avgRight > avgLeft * 1.4
+                ? 'md:col-span-4 lg:col-span-3'
+                : 'md:col-span-6';
+          const rightColClass =
+            avgLeft > avgRight * 1.4
+              ? 'md:col-span-4 lg:col-span-3'
+              : avgRight > avgLeft * 1.4
+                ? 'md:col-span-8 lg:col-span-9'
+                : 'md:col-span-6';
+
           return (
             <div className="space-y-4">
-              {/* Bảng ghép cặp 2 cột chuẩn V-SAT ĐH Cần Thơ (cột trái rộng ~72%, cột phải ~28%) */}
+              {/* Bảng ghép cặp 2 cột cân đối tự động theo độ dài nội dung */}
               <div className="rounded-xl border border-border/80 overflow-hidden divide-y divide-border/50">
                 {Array.from({ length: rowCount }).map((_, rowIdx) => {
                   const leftItem = matchingOpts.left[rowIdx];
@@ -437,7 +453,7 @@ const QuestionCard = React.memo(function QuestionCard({
                       key={rowIdx}
                       className={`grid grid-cols-1 md:grid-cols-12 items-center ${rowIdx % 2 === 0 ? 'bg-muted/35' : 'bg-background'}`}
                     >
-                      <div className="md:col-span-8 lg:col-span-9 px-4 py-3 flex items-start gap-3">
+                      <div className={`${leftColClass} px-4 py-3 flex items-start gap-3`}>
                         {leftItem ? (
                           <>
                             <span className="font-black text-xs text-foreground shrink-0 pt-0.5 w-5">
@@ -451,7 +467,7 @@ const QuestionCard = React.memo(function QuestionCard({
                           <span className="hidden md:block">&nbsp;</span>
                         )}
                       </div>
-                      <div className="md:col-span-4 lg:col-span-3 px-4 py-3 flex items-start gap-2.5 border-t border-border/40 md:border-t-0 md:border-l md:border-border/40">
+                      <div className={`${rightColClass} px-4 py-3 flex items-start gap-2.5 border-t border-border/40 md:border-t-0 md:border-l md:border-border/40`}>
                         {rightItem ? (
                           <>
                             <span className="font-black text-xs text-foreground shrink-0 pt-0.5 w-5">
@@ -1368,6 +1384,20 @@ export default function ExamSessionClient({
                     const mOpts = parseMatchingOptions(q.options);
                     const correctTarget = parseMatchingAnswer(q.correct_answer);
                     const rowCount = Math.max(mOpts.left.length, mOpts.right.length);
+                    const avgLeft = mOpts.left.reduce((s, it) => s + (it.text || '').length, 0) / Math.max(1, mOpts.left.length);
+                    const avgRight = mOpts.right.reduce((s, it) => s + (it.text || '').length, 0) / Math.max(1, mOpts.right.length);
+                    const leftColClass =
+                      avgLeft > avgRight * 1.4
+                        ? 'md:col-span-8 lg:col-span-9'
+                        : avgRight > avgLeft * 1.4
+                          ? 'md:col-span-4 lg:col-span-3'
+                          : 'md:col-span-6';
+                    const rightColClass =
+                      avgLeft > avgRight * 1.4
+                        ? 'md:col-span-4 lg:col-span-3'
+                        : avgRight > avgLeft * 1.4
+                          ? 'md:col-span-8 lg:col-span-9'
+                          : 'md:col-span-6';
                     return (
                       <div className="space-y-3 pt-1">
                         <div className="rounded-xl border border-border overflow-hidden divide-y divide-border/60 text-xs">
@@ -1379,7 +1409,7 @@ export default function ExamSessionClient({
                                 key={rowIdx}
                                 className={`grid grid-cols-1 md:grid-cols-12 items-center ${rowIdx % 2 === 0 ? 'bg-muted/35' : 'bg-background'}`}
                               >
-                                <div className="md:col-span-8 lg:col-span-9 px-3.5 py-2.5 flex items-start gap-2.5">
+                                <div className={`${leftColClass} px-3.5 py-2.5 flex items-start gap-2.5`}>
                                   {leftItem ? (
                                     <>
                                       <span className="font-black text-foreground shrink-0 w-5">{leftItem.id}.</span>
@@ -1389,7 +1419,7 @@ export default function ExamSessionClient({
                                     <span className="hidden md:block">&nbsp;</span>
                                   )}
                                 </div>
-                                <div className="md:col-span-4 lg:col-span-3 px-3.5 py-2.5 flex items-start gap-2 border-t border-border/40 md:border-t-0 md:border-l md:border-border/40">
+                                <div className={`${rightColClass} px-3.5 py-2.5 flex items-start gap-2 border-t border-border/40 md:border-t-0 md:border-l md:border-border/40`}>
                                   {rightItem ? (
                                     <>
                                       <span className="font-black text-foreground shrink-0 w-5">{rightItem.id}.</span>

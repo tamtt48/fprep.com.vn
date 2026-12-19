@@ -76,6 +76,25 @@ export function cleanOptionText(raw: any): string {
   return typeof cur === 'string' ? cur : String(cur ?? '');
 }
 
+function unwrapItemObject(item: any): any {
+  if (item && typeof item === 'object') return item;
+  if (typeof item === 'string') {
+    const trimmed = item.trim();
+    if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+      try {
+        return JSON.parse(trimmed);
+      } catch {
+        try {
+          return parseAndRepairJson(trimmed);
+        } catch {
+          return item;
+        }
+      }
+    }
+  }
+  return item;
+}
+
 /**
  * Kiểm tra dữ liệu options có phải dạng ghép nối (object { left, right } hoặc mảng có trường side) hay không.
  */
@@ -90,10 +109,11 @@ export function isMatchingOptionsData(rawOptions: any): boolean {
     }
   }
   if (Array.isArray(obj)) {
-    const hasSide = obj.some((item: any) => item && typeof item === 'object' && (item.side === 'left' || item.side === 'right'));
+    const unwrapped = obj.map(unwrapItemObject);
+    const hasSide = unwrapped.some((item: any) => item && typeof item === 'object' && (item.side === 'left' || item.side === 'right'));
     if (hasSide) return true;
-    const hasNumericLeft = obj.some((item: any) => item && typeof item === 'object' && /^\d+$/.test(String(item.id || '').trim()));
-    const hasAlphaRight = obj.some((item: any) => item && typeof item === 'object' && /^[A-Z]$/i.test(String(item.id || '').trim()));
+    const hasNumericLeft = unwrapped.some((item: any) => item && typeof item === 'object' && /^\d+$/.test(String(item.id || '').trim()));
+    const hasAlphaRight = unwrapped.some((item: any) => item && typeof item === 'object' && /^[A-Z]$/i.test(String(item.id || '').trim()));
     return hasNumericLeft && hasAlphaRight;
   }
   if (typeof obj === 'object' && obj !== null) {
@@ -135,13 +155,14 @@ export function parseMatchingOptions(rawOptions: any): MatchingOptions {
   let rawRight: any[] = [];
 
   if (Array.isArray(obj)) {
-    const hasSide = obj.some((item: any) => item && typeof item === 'object' && (item.side === 'left' || item.side === 'right'));
+    const unwrapped = obj.map(unwrapItemObject);
+    const hasSide = unwrapped.some((item: any) => item && typeof item === 'object' && (item.side === 'left' || item.side === 'right'));
     if (hasSide) {
-      rawLeft = obj.filter((item: any) => item && typeof item === 'object' && item.side === 'left');
-      rawRight = obj.filter((item: any) => item && typeof item === 'object' && item.side === 'right');
+      rawLeft = unwrapped.filter((item: any) => item && typeof item === 'object' && item.side === 'left');
+      rawRight = unwrapped.filter((item: any) => item && typeof item === 'object' && item.side === 'right');
     } else {
-      rawLeft = obj.filter((item: any) => item && typeof item === 'object' && /^\d+$/.test(String(item.id || '').trim()));
-      rawRight = obj.filter((item: any) => item && typeof item === 'object' && /^[A-Z]$/i.test(String(item.id || '').trim()));
+      rawLeft = unwrapped.filter((item: any) => item && typeof item === 'object' && /^\d+$/.test(String(item.id || '').trim()));
+      rawRight = unwrapped.filter((item: any) => item && typeof item === 'object' && /^[A-Z]$/i.test(String(item.id || '').trim()));
     }
   } else {
     rawLeft = Array.isArray(obj.left)

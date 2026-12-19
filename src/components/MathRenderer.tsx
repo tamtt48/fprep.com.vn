@@ -281,7 +281,7 @@ function MathRendererInner({ content, className = '' }: MathRendererProps) {
               <figure className="my-2 flex flex-col items-center justify-center">
                 <img
                   {...props}
-                  className="max-w-full md:max-w-[80%] max-h-[210px] sm:max-h-[240px] md:max-h-[260px] w-auto h-auto object-contain rounded-xl border border-border/80 bg-white p-1.5 shadow-xs block mx-auto transition-transform hover:scale-[1.01]"
+                  className="max-w-full sm:max-w-[420px] md:max-w-[480px] max-h-[175px] sm:max-h-[195px] md:max-h-[210px] w-auto h-auto object-contain rounded-xl border border-border/80 bg-white p-1.5 shadow-xs block mx-auto transition-transform hover:scale-[1.01]"
                   alt={altText || 'Hình minh họa'}
                   loading="lazy"
                 />
