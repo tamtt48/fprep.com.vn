@@ -77,7 +77,30 @@ export function cleanOptionText(raw: any): string {
 }
 
 /**
+ * Kiểm tra dữ liệu options có phải dạng ghép nối (object { left, right } hoặc mảng có trường side) hay không.
+ */
+export function isMatchingOptionsData(rawOptions: any): boolean {
+  if (!rawOptions) return false;
+  let obj: any = rawOptions;
+  if (typeof obj === 'string') {
+    try {
+      obj = parseAndRepairJson(obj);
+    } catch {
+      return false;
+    }
+  }
+  if (Array.isArray(obj)) {
+    return obj.some((item: any) => item && typeof item === 'object' && (item.side === 'left' || item.side === 'right'));
+  }
+  if (typeof obj === 'object' && obj !== null) {
+    return Array.isArray(obj.left) || Array.isArray(obj.right) || Array.isArray(obj.column_a) || Array.isArray(obj.column_b);
+  }
+  return false;
+}
+
+/**
  * Chuẩn hóa dữ liệu 2 cột (left: 1..N, right: A..Z) cho câu hỏi ghép nối (matching).
+ * Hỗ trợ cả định dạng Object { left, right } và Array [{ side, id, text }] lưu trong DB.
  */
 export function parseMatchingOptions(rawOptions: any): MatchingOptions {
   if (!rawOptions) return { left: [], right: [] };
@@ -95,21 +118,29 @@ export function parseMatchingOptions(rawOptions: any): MatchingOptions {
     return { left: [], right: [] };
   }
 
-  const rawLeft = Array.isArray(obj.left)
-    ? obj.left
-    : Array.isArray(obj.column_a)
-      ? obj.column_a
-      : Array.isArray(obj.items)
-        ? obj.items
-        : [];
+  let rawLeft: any[] = [];
+  let rawRight: any[] = [];
 
-  const rawRight = Array.isArray(obj.right)
-    ? obj.right
-    : Array.isArray(obj.column_b)
-      ? obj.column_b
-      : Array.isArray(obj.choices)
-        ? obj.choices
-        : [];
+  if (Array.isArray(obj)) {
+    rawLeft = obj.filter((item: any) => item && typeof item === 'object' && item.side === 'left');
+    rawRight = obj.filter((item: any) => item && typeof item === 'object' && item.side === 'right');
+  } else {
+    rawLeft = Array.isArray(obj.left)
+      ? obj.left
+      : Array.isArray(obj.column_a)
+        ? obj.column_a
+        : Array.isArray(obj.items)
+          ? obj.items
+          : [];
+
+    rawRight = Array.isArray(obj.right)
+      ? obj.right
+      : Array.isArray(obj.column_b)
+        ? obj.column_b
+        : Array.isArray(obj.choices)
+          ? obj.choices
+          : [];
+  }
 
   const left: OptionItem[] = rawLeft.map((item: any, idx: number) => {
     if (typeof item === 'object' && item !== null) {
@@ -139,6 +170,20 @@ export function parseMatchingOptions(rawOptions: any): MatchingOptions {
   });
 
   return { left, right };
+}
+
+/**
+ * Chuyển đổi options ghép nối sang mảng JSON chuẩn để lưu an toàn vào cột JSONB của Postgres
+ * (tránh lỗi "expected JSON array" nếu DB có ràng buộc options là JSON array).
+ */
+export function serializeMatchingOptionsToArray(
+  rawOptions: any
+): { side: 'left' | 'right'; id: string; text: string }[] {
+  const { left, right } = parseMatchingOptions(rawOptions);
+  return [
+    ...left.map(item => ({ side: 'left' as const, id: item.id, text: item.text })),
+    ...right.map(item => ({ side: 'right' as const, id: item.id, text: item.text }))
+  ];
 }
 
 /**

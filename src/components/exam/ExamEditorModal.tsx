@@ -13,7 +13,7 @@ import {
 import MathRenderer, { cleanMathContent, fixDoubleEscapedLatex } from '@/components/MathRenderer';
 import { uploadImageToCloudinary, getImageFromClipboardEvent } from '@/lib/cloudinary';
 import { parseAndRepairJson } from '@/lib/jsonRepair';
-import { QuestionType, parseMatchingOptions, parseMatchingAnswer } from '@/lib/examUtils';
+import { QuestionType, parseMatchingOptions, parseMatchingAnswer, isMatchingOptionsData } from '@/lib/examUtils';
 
 const AI_PROMPT_FPREP = `Bạn là một chuyên gia giáo dục và kỹ sư dữ liệu khảo thí cấp cao của hệ thống FPREP LMS. 
 Nhiệm vụ: Chuyển đổi chính xác 100% đề thi dưới đây sang định dạng mảng JSON chuẩn khảo thí 2026 của Bộ GD&ĐT.
@@ -271,10 +271,10 @@ export default function ExamEditorModal({
           try { rawOpts = parseAndRepairJson(rawOpts); } catch (e) {}
         }
 
-        // Nhận diện dạng matching nếu options có { left, right }
+        // Nhận diện dạng matching nếu options có { left, right } hoặc mảng có side
         if (
           qType === 'matching' ||
-          (rawOpts && typeof rawOpts === 'object' && !Array.isArray(rawOpts) && (Array.isArray(rawOpts.left) || Array.isArray(rawOpts.right)))
+          isMatchingOptionsData(rawOpts)
         ) {
           qType = 'matching';
           const mOpts = parseMatchingOptions(rawOpts);

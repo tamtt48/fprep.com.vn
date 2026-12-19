@@ -21,6 +21,7 @@ import {
   isVsatExam,
   parseMatchingOptions,
   parseMatchingAnswer,
+  isMatchingOptionsData,
   cleanOptionText
 } from '@/lib/examUtils';
 
@@ -65,12 +66,7 @@ const getQuestionType = (q: Question): QuestionType => {
   if (typeof rawOpts === 'string') {
     try { rawOpts = parseAndRepairJson(rawOpts); } catch (e) {}
   }
-  if (
-    rawOpts &&
-    typeof rawOpts === 'object' &&
-    !Array.isArray(rawOpts) &&
-    (Array.isArray(rawOpts.left) || Array.isArray(rawOpts.right))
-  ) {
+  if (isMatchingOptionsData(rawOpts)) {
     return 'matching';
   }
 
