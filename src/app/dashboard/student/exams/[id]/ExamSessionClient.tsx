@@ -1901,100 +1901,72 @@ export default function ExamSessionClient({
               </button>
             </div>
 
-            {/* Lưới các câu hỏi */}
+            {/* Lưới các câu hỏi phân nhóm theo từng Phần */}
             <div className="flex-1 overflow-y-auto pr-1 space-y-3 min-h-0">
-              {isVsat ? (
-                <div className="space-y-3 p-1">
-                  {[
-                    { title: 'Phần I: Đúng – Sai', items: part1Questions },
-                    { title: 'Phần II: 4 Lựa chọn', items: part2Questions },
-                    { title: 'Phần III: Ghép cặp', items: part3Questions },
-                    { title: 'Phần IV: Trả lời ngắn', items: part4Questions }
-                  ].map(group => {
-                    const visibleItems = group.items.filter(q => {
-                      const isDone = isQuestionAnswered(q);
-                      const isFlagged = Boolean(flaggedQuestions[q.id]);
-                      if (gridFilter === 'done' && !isDone) return false;
-                      if (gridFilter === 'undone' && isDone) return false;
-                      if (gridFilter === 'flagged' && !isFlagged) return false;
-                      return true;
-                    });
-                    if (visibleItems.length === 0) return null;
-
-                    return (
-                      <div key={group.title} className="space-y-1.5">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300 block px-0.5">
-                          {group.title}
-                        </span>
-                        <div className="grid grid-cols-5 gap-2">
-                          {visibleItems.map(q => {
-                            const idx = questions.findIndex(item => item.id === q.id);
-                            const isDone = isQuestionAnswered(q);
-                            const isFlagged = Boolean(flaggedQuestions[q.id]);
-                            const isCurrent = viewMode === 'focus' && currentQuestionIndex === idx;
-
-                            let btnStyle = 'bg-background border border-border text-foreground hover:border-sky-500/60 hover:bg-muted/40';
-                            if (isCurrent && isDone) {
-                              btnStyle = 'bg-sky-600 text-white font-black border-2 border-sky-300 shadow-md scale-105 z-10';
-                            } else if (isCurrent && !isDone) {
-                              btnStyle = 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 font-black border-2 border-sky-600 shadow-md scale-105 z-10';
-                            } else if (!isCurrent && isDone) {
-                              btnStyle = 'bg-sky-600 text-white font-black border border-sky-600 shadow-xs hover:bg-sky-700';
-                            }
-
-                            return (
-                              <button
-                                key={q.id}
-                                onClick={() => jumpToQuestion(idx)}
-                                className={`h-9 rounded-xl font-bold text-xs relative flex items-center justify-center transition-all ${btnStyle}`}
-                              >
-                                <span>{q.order_index || idx + 1}</span>
-                                {isFlagged && (
-                                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border-2 border-card shadow-xs" />
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="grid grid-cols-5 gap-2 p-1">
-                  {questions.map((q, idx) => {
+              <div className="space-y-3.5 p-1">
+                {(isVsat
+                  ? [
+                      { title: 'Phần I: Đúng – Sai', items: part1Questions },
+                      { title: 'Phần II: 4 Lựa chọn', items: part2Questions },
+                      { title: 'Phần III: Ghép cặp', items: part3Questions },
+                      { title: 'Phần IV: Trả lời ngắn', items: part4Questions }
+                    ]
+                  : [
+                      { title: 'Phần I: Trắc nghiệm', items: part1Questions },
+                      { title: 'Phần II: Đúng – Sai', items: part2Questions },
+                      { title: 'Phần III: Trả lời ngắn', items: part3Questions },
+                      { title: 'Phần IV: Ghép cặp', items: part4Questions }
+                    ]
+                ).map(group => {
+                  const visibleItems = group.items.filter(q => {
                     const isDone = isQuestionAnswered(q);
                     const isFlagged = Boolean(flaggedQuestions[q.id]);
-                    const isCurrent = viewMode === 'focus' && currentQuestionIndex === idx;
+                    if (gridFilter === 'done' && !isDone) return false;
+                    if (gridFilter === 'undone' && isDone) return false;
+                    if (gridFilter === 'flagged' && !isFlagged) return false;
+                    return true;
+                  });
+                  if (visibleItems.length === 0) return null;
 
-                    if (gridFilter === 'done' && !isDone) return null;
-                    if (gridFilter === 'undone' && isDone) return null;
-                    if (gridFilter === 'flagged' && !isFlagged) return null;
+                  return (
+                    <div key={group.title} className="space-y-1.5">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300 block px-0.5">
+                        {group.title}
+                      </span>
+                      <div className="grid grid-cols-5 gap-2">
+                        {visibleItems.map(q => {
+                          const idx = questions.findIndex(item => item.id === q.id);
+                          const isDone = isQuestionAnswered(q);
+                          const isFlagged = Boolean(flaggedQuestions[q.id]);
+                          const isCurrent = viewMode === 'focus' && currentQuestionIndex === idx;
 
-                    let btnStyle = 'bg-background border border-border text-foreground hover:border-primary/60 hover:bg-muted/40';
-                    if (isCurrent && isDone) {
-                      btnStyle = 'bg-blue-600 text-white font-black border-2 border-blue-300 dark:border-blue-400 shadow-md scale-105 z-10';
-                    } else if (isCurrent && !isDone) {
-                      btnStyle = 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-black border-2 border-blue-600 shadow-md scale-105 z-10';
-                    } else if (!isCurrent && isDone) {
-                      btnStyle = 'bg-blue-600 text-white font-black border border-blue-600 shadow-xs hover:bg-blue-700';
-                    }
+                          let btnStyle = 'bg-background border border-border text-foreground hover:border-sky-500/60 hover:bg-muted/40';
+                          if (isCurrent && isDone) {
+                            btnStyle = 'bg-sky-600 text-white font-black border-2 border-sky-300 shadow-md scale-105 z-10';
+                          } else if (isCurrent && !isDone) {
+                            btnStyle = 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 font-black border-2 border-sky-600 shadow-md scale-105 z-10';
+                          } else if (!isCurrent && isDone) {
+                            btnStyle = 'bg-sky-600 text-white font-black border border-sky-600 shadow-xs hover:bg-sky-700';
+                          }
 
-                    return (
-                      <button
-                        key={q.id}
-                        onClick={() => jumpToQuestion(idx)}
-                        className={`h-10 rounded-xl font-bold text-xs relative flex items-center justify-center transition-all ${btnStyle}`}
-                      >
-                        <span>{q.order_index || idx + 1}</span>
-                        {isFlagged && (
-                          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border-2 border-card shadow-xs" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                          return (
+                            <button
+                              key={q.id}
+                              onClick={() => jumpToQuestion(idx)}
+                              className={`h-9 rounded-xl font-bold text-xs relative flex items-center justify-center transition-all ${btnStyle}`}
+                            >
+                              <span>{q.order_index || idx + 1}</span>
+                              {isFlagged && (
+                                <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border-2 border-card shadow-xs" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Chú giải & Nút Nộp Bài */}
@@ -2058,36 +2030,60 @@ export default function ExamSessionClient({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto pr-1">
-              <div className="grid grid-cols-6 gap-2">
-                {questions.map((q, idx) => {
-                  const isDone = isQuestionAnswered(q);
-                  const isFlagged = Boolean(flaggedQuestions[q.id]);
-                  const isCurrent = viewMode === 'focus' && currentQuestionIndex === idx;
+            <div className="flex-1 overflow-y-auto pr-1 space-y-3">
+              {(isVsat
+                ? [
+                    { title: 'Phần I: Đúng – Sai', items: part1Questions },
+                    { title: 'Phần II: 4 Lựa chọn', items: part2Questions },
+                    { title: 'Phần III: Ghép cặp', items: part3Questions },
+                    { title: 'Phần IV: Trả lời ngắn', items: part4Questions }
+                  ]
+                : [
+                    { title: 'Phần I: Trắc nghiệm', items: part1Questions },
+                    { title: 'Phần II: Đúng – Sai', items: part2Questions },
+                    { title: 'Phần III: Trả lời ngắn', items: part3Questions },
+                    { title: 'Phần IV: Ghép cặp', items: part4Questions }
+                  ]
+              ).map(group => {
+                if (group.items.length === 0) return null;
+                return (
+                  <div key={group.title} className="space-y-1.5">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-300 block">
+                      {group.title}
+                    </span>
+                    <div className="grid grid-cols-6 gap-2">
+                      {group.items.map(q => {
+                        const idx = questions.findIndex(item => item.id === q.id);
+                        const isDone = isQuestionAnswered(q);
+                        const isFlagged = Boolean(flaggedQuestions[q.id]);
+                        const isCurrent = viewMode === 'focus' && currentQuestionIndex === idx;
 
-                  let btnStyle = 'bg-background border border-border text-foreground';
-                  if (isCurrent && isDone) {
-                    btnStyle = 'bg-blue-600 text-white font-black border-2 border-blue-300 dark:border-blue-400 shadow-md';
-                  } else if (isCurrent && !isDone) {
-                    btnStyle = 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-black border-2 border-blue-600 shadow-md';
-                  } else if (!isCurrent && isDone) {
-                    btnStyle = 'bg-blue-600 text-white font-black border border-blue-600';
-                  }
+                        let btnStyle = 'bg-background border border-border text-foreground';
+                        if (isCurrent && isDone) {
+                          btnStyle = 'bg-sky-600 text-white font-black border-2 border-sky-300 shadow-md';
+                        } else if (isCurrent && !isDone) {
+                          btnStyle = 'bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-400 font-black border-2 border-sky-600 shadow-md';
+                        } else if (!isCurrent && isDone) {
+                          btnStyle = 'bg-sky-600 text-white font-black border border-sky-600';
+                        }
 
-                  return (
-                    <button
-                      key={q.id}
-                      onClick={() => jumpToQuestion(idx)}
-                      className={`h-10 rounded-xl font-bold text-xs relative flex items-center justify-center transition-colors touch-manipulation ${btnStyle}`}
-                    >
-                      <span>{q.order_index || idx + 1}</span>
-                      {isFlagged && (
-                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border-2 border-card shadow-xs" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                        return (
+                          <button
+                            key={q.id}
+                            onClick={() => jumpToQuestion(idx)}
+                            className={`h-10 rounded-xl font-bold text-xs relative flex items-center justify-center transition-colors touch-manipulation ${btnStyle}`}
+                          >
+                            <span>{q.order_index || idx + 1}</span>
+                            {isFlagged && (
+                              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-amber-500 rounded-full border-2 border-card shadow-xs" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             <button
