@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import MaintenanceScreen from '@/components/MaintenanceScreen';
 import { getMaintenanceStatus } from '@/lib/maintenance';
+import { POST_LOGIN_REDIRECT_KEY, sanitizeNextPath } from '@/lib/authRedirect';
 
 export default function LandingPage() {
   const { user, loading, authError, clearAuthError, loginWithGoogle } = useAuth();
@@ -17,6 +18,26 @@ export default function LandingPage() {
   const [darkMode, setDarkMode] = useState(false);
   const [isMaintenance, setIsMaintenance] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [pendingRedirectPath, setPendingRedirectPath] = useState<string | null>(null);
+
+  // Đọc & lưu tạm đường dẫn đích (?next=...) để không bị mất sau khi đăng nhập Google (popup hoặc redirect)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = sanitizeNextPath(params.get('next'));
+      if (fromUrl) {
+        sessionStorage.setItem(POST_LOGIN_REDIRECT_KEY, fromUrl);
+        setPendingRedirectPath(fromUrl);
+        return;
+      }
+      const fromStorage = sanitizeNextPath(sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY));
+      if (fromStorage) {
+        setPendingRedirectPath(fromStorage);
+      }
+    } catch {
+      // ignore storage access errors
+    }
+  }, []);
 
   // Kiểm tra trạng thái bảo trì
   useEffect(() => {
@@ -40,10 +61,24 @@ export default function LandingPage() {
     }
   }, []);
 
-  // Tự động chuyển hướng vào Dashboard nếu người dùng đã đăng nhập
+  // Tự động chuyển hướng tới đúng đề thi (?next=...) hoặc Dashboard nếu người dùng đã đăng nhập
   useEffect(() => {
     if (user && !loading) {
       if (isMaintenance && user.role === 'student') {
+        return;
+      }
+      let nextPath: string | null = null;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        nextPath =
+          sanitizeNextPath(params.get('next')) ||
+          sanitizeNextPath(sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY));
+        sessionStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
+      } catch {
+        // ignore storage access errors
+      }
+      if (nextPath) {
+        window.location.replace(nextPath);
         return;
       }
       const targetRole = user.role === 'head_of_department' ? 'teacher' : user.role;
@@ -69,6 +104,21 @@ export default function LandingPage() {
 
   const handleLogin = async () => {
     if (user) {
+      let nextPath: string | null = pendingRedirectPath;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        nextPath =
+          sanitizeNextPath(params.get('next')) ||
+          sanitizeNextPath(sessionStorage.getItem(POST_LOGIN_REDIRECT_KEY)) ||
+          pendingRedirectPath;
+        sessionStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
+      } catch {
+        // ignore storage access errors
+      }
+      if (nextPath) {
+        window.location.replace(nextPath);
+        return;
+      }
       const targetRole = user.role === 'head_of_department' ? 'teacher' : user.role;
       router.push(`/dashboard/${targetRole}`);
       return;
@@ -176,6 +226,18 @@ export default function LandingPage() {
                   Sử dụng tài khoản Google để truy cập nhanh chóng và bảo mật.
                 </p>
               </div>
+
+              {/* Thông báo khi học sinh vào từ link đề thi giáo viên giao */}
+              {pendingRedirectPath && (
+                <div className="p-3.5 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-300 text-xs font-semibold flex items-start gap-2.5">
+                  <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-blue-600 dark:text-blue-400" />
+                  <span>
+                    {pendingRedirectPath.startsWith('/dashboard/student/exams/')
+                      ? 'Bạn đang mở link đề thi được giao. Đăng nhập xong hệ thống sẽ tự động chuyển thẳng vào làm bài ngay!'
+                      : 'Đăng nhập xong hệ thống sẽ tự động chuyển bạn đến đúng trang đang mở.'}
+                  </span>
+                </div>
+              )}
 
               {/* Thông báo lỗi đăng nhập nếu có */}
               {authError && (

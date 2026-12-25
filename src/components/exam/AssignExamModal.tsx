@@ -4,8 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   X, Check, Send, Calendar, Clock, AlertCircle, 
-  Users, CheckCircle2, ShieldCheck, Sparkles, BookOpen
+  Users, CheckCircle2, ShieldCheck, Sparkles, BookOpen, Link2, Copy
 } from 'lucide-react';
+import { buildExamShareUrl } from '@/lib/authRedirect';
 
 export interface ClassItem {
   id: string;
@@ -61,6 +62,29 @@ export default function AssignExamModal({
   const [note, setNote] = useState<string>('');
   const [scoreWeight, setScoreWeight] = useState<string>('15p');
   const [saving, setSaving] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const shareLink = exam && mounted ? buildExamShareUrl(exam.id) : '';
+
+  const handleCopyShareLink = async () => {
+    if (!shareLink) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareLink);
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = shareLink;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      }
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      window.prompt('Sao chép link giao bài dưới đây:', shareLink);
+    }
+  };
 
   // Khởi tạo giá trị khi mở modal
   useEffect(() => {
@@ -89,6 +113,7 @@ export default function AssignExamModal({
 
       setNote(firstAss?.note || '');
       setScoreWeight(firstAss?.score_weight || '15p');
+      setCopiedLink(false);
     }
   }, [isOpen, exam, existingAssignments]);
 
@@ -177,6 +202,44 @@ export default function AssignExamModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto pr-1 space-y-5 text-xs">
+
+          {/* Link chia sẻ trực tiếp cho học sinh */}
+          <div className="p-3.5 rounded-xl bg-blue-500/5 border border-blue-500/25 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className="font-extrabold text-foreground uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                <Link2 className="h-4 w-4 text-primary" /> Link gửi trực tiếp cho học sinh
+              </label>
+              {copiedLink && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                  <Check className="h-3.5 w-3.5" /> Đã sao chép link!
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                readOnly
+                value={shareLink}
+                onFocus={(e) => e.currentTarget.select()}
+                className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-border bg-background text-foreground text-xs font-mono focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all cursor-pointer ${
+                  copiedLink
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm'
+                }`}
+              >
+                {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedLink ? 'Đã copy' : 'Copy link'}
+              </button>
+            </div>
+            <p className="text-[11px] text-muted-foreground leading-snug">
+              Gửi link này cho học sinh. Khi mở link và đăng nhập xong, hệ thống sẽ tự động chuyển thẳng vào giải đúng đề này.
+            </p>
+          </div>
           
           {/* 1. Chọn Lớp Nhận Bài */}
           <div className="space-y-2.5">

@@ -1248,9 +1248,9 @@ export default function AdminDashboardClient({
       {activeTab === 'home' && (
         <div className="space-y-6">
           {/* ==================================================== */}
-          {/* 10 THẺ CHỈ SỐ SYSTEM OVERVIEW CHUẨN FUTURE BLUE 2.0 */}
+          {/* 7 THẺ CHỈ SỐ SYSTEM OVERVIEW CHUẨN FUTURE BLUE 2.0 */}
           {/* ==================================================== */}
-          <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
             {/* Card 1: Tổng tài khoản */}
             <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
               <div className="flex items-center justify-between">
@@ -1299,23 +1299,7 @@ export default function AdminDashboardClient({
               </div>
             </div>
 
-            {/* Card 4: Quản trị viên */}
-            <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Quản trị viên</span>
-                <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold shrink-0 border border-purple-500/20 group-hover:scale-105 transition-transform">
-                  <Shield className="h-4.5 w-4.5" />
-                </div>
-              </div>
-              <div>
-                <h4 className="text-2xl sm:text-3xl font-black font-heading text-[#14213D] dark:text-white m-0 tracking-tight">
-                  {profiles.filter(p => p.role === 'admin').length}
-                </h4>
-                <span className="text-[10px] text-purple-600 font-bold block mt-0.5">Toàn quyền hệ thống</span>
-              </div>
-            </div>
-
-            {/* Card 5: Lớp học khối 12 */}
+            {/* Card 4: Lớp học khối 12 */}
             <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Lớp học khối 12</span>
@@ -1331,23 +1315,7 @@ export default function AdminDashboardClient({
               </div>
             </div>
 
-            {/* Card 6: Môn học */}
-            <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Môn học đào tạo</span>
-                <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold shrink-0 border border-amber-500/20 group-hover:scale-105 transition-transform">
-                  <BookOpen className="h-4.5 w-4.5" />
-                </div>
-              </div>
-              <div>
-                <h4 className="text-2xl sm:text-3xl font-black font-heading text-[#14213D] dark:text-white m-0 tracking-tight">
-                  {subjects.length}
-                </h4>
-                <span className="text-[10px] text-amber-600 font-bold block mt-0.5">Chương trình GD 2018</span>
-              </div>
-            </div>
-
-            {/* Card 7: Đề thi khảo thí */}
+            {/* Card 5: Đề thi khảo thí */}
             <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Ngân hàng Đề thi</span>
@@ -1379,7 +1347,7 @@ export default function AdminDashboardClient({
               </div>
             </div>
 
-            {/* Card 9: Tổng lượt nộp bài */}
+            {/* Card 7: Tổng lượt nộp bài */}
             <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Lượt làm bài</span>
@@ -1392,23 +1360,6 @@ export default function AdminDashboardClient({
                   {examResults.length}
                 </h4>
                 <span className="text-[10px] text-rose-600 font-bold block mt-0.5">Toàn thời gian</span>
-              </div>
-            </div>
-
-            {/* Card 10: Đang trực tuyến */}
-            <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Đang trực tuyến</span>
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center font-bold shrink-0 border border-emerald-500/30 group-hover:scale-105 transition-transform">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping mr-1" />
-                  <Activity className="h-4 w-4" />
-                </div>
-              </div>
-              <div>
-                <h4 className="text-2xl sm:text-3xl font-black font-heading text-[#14213D] dark:text-white m-0 tracking-tight">
-                  {activeUsers.length}
-                </h4>
-                <span className="text-[10px] text-emerald-600 font-bold block mt-0.5">10 phút gần nhất</span>
               </div>
             </div>
           </div>

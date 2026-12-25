@@ -21,6 +21,7 @@ import {
   broadcastStudentAvatarSync,
   uploadStudentAvatar,
 } from '@/lib/avatarUpload';
+import { sanitizeNextPath } from '@/lib/authRedirect';
 
 export default function DashboardLayout({
   children,
@@ -268,7 +269,9 @@ export default function DashboardLayout({
 
   useEffect(() => {
     if (!loading && !user) {
-      window.location.replace('/');
+      const currentPath = `${window.location.pathname}${window.location.search || ''}`;
+      const safeNext = sanitizeNextPath(currentPath);
+      window.location.replace(safeNext ? `/?next=${encodeURIComponent(safeNext)}` : '/');
     }
   }, [loading, user]);
 

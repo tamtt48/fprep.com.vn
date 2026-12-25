@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { supabaseAdmin, verifySessionToken } from '@/lib/supabase';
+import { sanitizeNextPath } from '@/lib/authRedirect';
 import ExamSessionClient from './ExamSessionClient';
 
 interface PageProps {
@@ -13,17 +14,20 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const examId = resolvedParams.id;
   const initialMode = resolvedSearchParams?.mode === 'guided' ? 'guided' : 'practice';
+  const querySuffix = resolvedSearchParams?.mode === 'guided' ? '?mode=guided' : '';
+  const safeNext = sanitizeNextPath(`/dashboard/student/exams/${examId}${querySuffix}`);
+  const loginRedirectUrl = safeNext ? `/?next=${encodeURIComponent(safeNext)}` : '/';
 
   // 1. Kiểm tra xác thực của học sinh
   const cookieStore = await cookies();
   const token = cookieStore.get('supabase-jwt')?.value || '';
   if (!token) {
-    redirect('/');
+    redirect(loginRedirectUrl);
   }
 
   const payload = verifySessionToken(token);
   if (!payload || !payload.sub) {
-    redirect('/');
+    redirect(loginRedirectUrl);
   }
   const studentId = payload.sub;
 

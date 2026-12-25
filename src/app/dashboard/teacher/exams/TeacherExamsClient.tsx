@@ -10,11 +10,13 @@ import {
   Filter, Layers, BookOpen, AlertCircle, X, Sparkles,
   Send, Users, BarChart2, CheckSquare, ArrowRight, ArrowLeft, ChevronRight,
   Download, Eye, Calendar, FileText, Check, AlertTriangle, Trophy, TrendingUp,
-  List, LayoutGrid
+  List, LayoutGrid, Link2
 } from 'lucide-react';
+import { buildExamShareUrl } from '@/lib/authRedirect';
 import ExamEditorModal, { QuestionData } from '@/components/exam/ExamEditorModal';
 import { QuestionType, parseMatchingOptions, parseMatchingAnswer, serializeMatchingOptionsToArray, cleanOptionText, normalizeOptionItem } from '@/lib/examUtils';
 import AssignExamModal, { AssignmentPayload, ClassItem } from '@/components/exam/AssignExamModal';
+import { getTeacherDisplayName } from '@/lib/schoolUtils';
 import { useAutoRefreshOnExamResults } from '@/hooks/useAutoRefreshOnExamResults';
 import StudentSubmissionDetailModal, { SubmissionData } from '@/components/exam/StudentSubmissionDetailModal';
 import StudentAttemptsModal, { StudentAttemptItem } from '@/components/exam/StudentAttemptsModal';
@@ -94,6 +96,12 @@ interface ExamAssignment {
   classes?: { id: string; name: string; group_type?: string };
 }
 
+interface AuthorProfile {
+  id: string;
+  email: string;
+  role?: string;
+}
+
 interface TeacherExamsClientProps {
   exams: Exam[];
   questions: Question[];
@@ -106,6 +114,8 @@ interface TeacherExamsClientProps {
   chapters: any[];
   token: string;
   teacherId: string;
+  examAuthors?: Record<string, string>;
+  authorProfiles?: AuthorProfile[];
 }
 
 export default function TeacherExamsClient({
@@ -119,7 +129,9 @@ export default function TeacherExamsClient({
   students = [],
   chapters,
   token,
-  teacherId
+  teacherId,
+  examAuthors: initialExamAuthors = {},
+  authorProfiles = []
 }: TeacherExamsClientProps) {
   const supabase = createSupabaseClient(token);
 
@@ -130,12 +142,82 @@ export default function TeacherExamsClient({
   const [localQuestions, setLocalQuestions] = useState<Question[]>(initialQuestions);
   const [localExamResults, setLocalExamResults] = useState<ExamResult[]>(initialExamResults);
   const [localExamAssignments, setLocalExamAssignments] = useState<ExamAssignment[]>(initialExamAssignments);
+  const [localExamAuthors, setLocalExamAuthors] = useState<Record<string, string>>(initialExamAuthors);
 
   useAutoRefreshOnExamResults();
 
   useEffect(() => {
     setLocalExamResults(initialExamResults);
   }, [initialExamResults]);
+
+  useEffect(() => {
+    setLocalExamAuthors(initialExamAuthors);
+  }, [initialExamAuthors]);
+
+  // Thống kê đóng góp đề thi & câu hỏi của giáo viên
+  const teacherContributionStats = React.useMemo(() => {
+    const questionCountByExam = new Map<string, number>();
+    localQuestions.forEach((q) => {
+      questionCountByExam.set(q.exam_id, (questionCountByExam.get(q.exam_id) || 0) + 1);
+    });
+
+    const profileMap = new Map<string, AuthorProfile>();
+    authorProfiles.forEach((p) => {
+      if (p?.id) profileMap.set(p.id, p);
+    });
+
+    const byTeacher = new Map<string, { teacherId: string; name: string; examsCount: number; questionsCount: number; isMe: boolean }>();
+    let unattributedExams = 0;
+    let unattributedQuestions = 0;
+
+    localExams.forEach((exam) => {
+      const authorId = localExamAuthors[exam.id];
+      const qCount = questionCountByExam.get(exam.id) || 0;
+      if (!authorId) {
+        unattributedExams += 1;
+        unattributedQuestions += qCount;
+        return;
+      }
+      const existing = byTeacher.get(authorId);
+      if (existing) {
+        existing.examsCount += 1;
+        existing.questionsCount += qCount;
+      } else {
+        const prof = profileMap.get(authorId);
+        const display = prof?.email ? getTeacherDisplayName(prof.email) : null;
+        const name = display?.fullName || display?.fptName || (prof?.email ? prof.email.split('@')[0] : 'Giáo viên');
+        byTeacher.set(authorId, {
+          teacherId: authorId,
+          name,
+          examsCount: 1,
+          questionsCount: qCount,
+          isMe: authorId === teacherId
+        });
+      }
+    });
+
+    const contributors = Array.from(byTeacher.values()).sort(
+      (a, b) => b.examsCount - a.examsCount || b.questionsCount - a.questionsCount
+    );
+    const myStats = byTeacher.get(teacherId) || {
+      teacherId,
+      name: 'Bạn',
+      examsCount: 0,
+      questionsCount: 0,
+      isMe: true
+    };
+    const examPercent = localExams.length > 0 ? Math.round((myStats.examsCount / localExams.length) * 100) : 0;
+    const questionPercent = localQuestions.length > 0 ? Math.round((myStats.questionsCount / localQuestions.length) * 100) : 0;
+
+    return {
+      myStats,
+      contributors,
+      unattributedExams,
+      unattributedQuestions,
+      examPercent,
+      questionPercent
+    };
+  }, [localExams, localQuestions, localExamAuthors, authorProfiles, teacherId]);
 
   // Đồng bộ và bảo tồn vĩnh viễn phân công đề thi qua LocalStorage cache
   useEffect(() => {
@@ -258,6 +340,29 @@ export default function TeacherExamsClient({
   
   // Giao bài cho lớp Modal
   const [assigningExam, setAssigningExam] = useState<Exam | null>(null);
+  const [copiedExamLinkId, setCopiedExamLinkId] = useState<string | null>(null);
+
+  const handleCopyExamLink = async (examId: string) => {
+    const shareUrl = buildExamShareUrl(examId);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const tempInput = document.createElement('input');
+        tempInput.value = shareUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      }
+      setCopiedExamLinkId(examId);
+      setTimeout(() => {
+        setCopiedExamLinkId((prev) => (prev === examId ? null : prev));
+      }, 2200);
+    } catch {
+      window.prompt('Sao chép link giao bài dưới đây:', shareUrl);
+    }
+  };
 
   // Quản lý nộp bài State
   const [selectedGradeView, setSelectedGradeView] = useState<'block' | 'class'>('class');
@@ -1298,48 +1403,170 @@ export default function TeacherExamsClient({
     <div className="space-y-6 animate-fade-in">
 
       {/* ==================================================== */}
-      {/* THANH CHUYỂN TAB CHÍNH CHUẨN LMS */}
+      {/* KHUNG TỔNG QUAN NỔI BẬT: TAB + ĐÓNG GÓP GV + DANH MỤC */}
       {/* ==================================================== */}
-      <div className="flex items-center gap-3 border-b border-border pb-3 overflow-x-auto">
-        <button
-          onClick={() => setMainTab('bank')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
-            mainTab === 'bank'
-              ? 'bg-[#1746D1] text-white shadow-md'
-              : 'bg-white dark:bg-[#0B1B55]/80 border border-[#E2E8F0] dark:border-[#1B317A] text-[#14213D] dark:text-slate-300 hover:bg-[#F8FAFC]'
-          }`}
-        >
-          <ClipboardList className="h-4 w-4" /> Ngân Hàng Đề Thi ({localExams.length})
-        </button>
+      <div className="relative rounded-3xl bg-gradient-to-br from-white via-[#F4F8FF] to-[#E9F1FF] dark:from-[#0B1B55]/95 dark:via-[#0D2166]/90 dark:to-[#081542]/95 border-2 border-[#1746D1]/20 dark:border-[#00DFFF]/25 shadow-xl shadow-blue-900/10 p-4 sm:p-5 space-y-4 overflow-hidden">
+        {/* Dải viền nhấn trên đỉnh khung */}
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0B1B55] via-[#1746D1] via-[#087CFF] to-[#00DFFF]" />
 
-        <button
-          onClick={() => setMainTab('questions')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
-            mainTab === 'questions'
-              ? 'bg-[#1746D1] text-white shadow-md'
-              : 'bg-white dark:bg-[#0B1B55]/80 border border-[#E2E8F0] dark:border-[#1B317A] text-[#14213D] dark:text-slate-300 hover:bg-[#F8FAFC]'
-          }`}
-        >
-          <HelpCircle className="h-4 w-4" /> Ngân Hàng Câu Hỏi ({localQuestions.length})
-        </button>
+        {/* THANH CHUYỂN TAB CHÍNH CHUẨN LMS */}
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-[#1746D1]/15 dark:border-[#1B317A] pb-3.5">
+          <button
+            onClick={() => setMainTab('bank')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+              mainTab === 'bank'
+                ? 'bg-gradient-to-r from-[#0B1B55] via-[#1746D1] to-[#087CFF] text-white shadow-lg shadow-blue-600/25 ring-2 ring-[#087CFF]/30'
+                : 'bg-white dark:bg-[#0B1B55]/80 border border-[#CBD5E1] dark:border-[#1B317A] text-[#14213D] dark:text-slate-200 hover:border-[#1746D1]/50 hover:bg-[#F8FAFC]'
+            }`}
+          >
+            <ClipboardList className="h-4 w-4" /> Ngân Hàng Đề Thi ({localExams.length.toLocaleString('vi-VN')})
+          </button>
 
-        <button
-          onClick={() => setMainTab('submissions')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
-            mainTab === 'submissions'
-              ? 'bg-[#1746D1] text-white shadow-md'
-              : 'bg-white dark:bg-[#0B1B55]/80 border border-[#E2E8F0] dark:border-[#1B317A] text-[#14213D] dark:text-slate-300 hover:bg-[#F8FAFC]'
-          }`}
-        >
-          <BarChart2 className="h-4 w-4" /> Quản Lý Nộp Bài & Sổ Điểm LMS ({localExamResults.length} lượt nộp)
-        </button>
+          <button
+            onClick={() => setMainTab('questions')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+              mainTab === 'questions'
+                ? 'bg-gradient-to-r from-[#0B1B55] via-[#1746D1] to-[#087CFF] text-white shadow-lg shadow-blue-600/25 ring-2 ring-[#087CFF]/30'
+                : 'bg-white dark:bg-[#0B1B55]/80 border border-[#CBD5E1] dark:border-[#1B317A] text-[#14213D] dark:text-slate-200 hover:border-[#1746D1]/50 hover:bg-[#F8FAFC]'
+            }`}
+          >
+            <HelpCircle className="h-4 w-4" /> Ngân Hàng Câu Hỏi ({localQuestions.length.toLocaleString('vi-VN')})
+          </button>
 
-        <a
-          href="/dashboard/teacher/leaderboard"
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 transition-all shadow-md sm:ml-auto"
-        >
-          <Trophy className="h-4 w-4 text-amber-400" /> Bảng Xếp Hạng Học Sinh
-        </a>
+          <button
+            onClick={() => setMainTab('submissions')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+              mainTab === 'submissions'
+                ? 'bg-gradient-to-r from-[#0B1B55] via-[#1746D1] to-[#087CFF] text-white shadow-lg shadow-blue-600/25 ring-2 ring-[#087CFF]/30'
+                : 'bg-white dark:bg-[#0B1B55]/80 border border-[#CBD5E1] dark:border-[#1B317A] text-[#14213D] dark:text-slate-200 hover:border-[#1746D1]/50 hover:bg-[#F8FAFC]'
+            }`}
+          >
+            <BarChart2 className="h-4 w-4" /> Quản Lý Nộp Bài &amp; Sổ Điểm LMS ({localExamResults.length.toLocaleString('vi-VN')} lượt nộp)
+          </button>
+
+          <a
+            href="/dashboard/teacher/leaderboard"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-amber-800 dark:text-amber-300 bg-gradient-to-r from-amber-100 to-yellow-100 dark:from-amber-500/20 dark:to-yellow-500/15 hover:from-amber-200 hover:to-yellow-200 dark:hover:bg-amber-500/30 border border-amber-400/70 dark:border-amber-500/40 transition-all shadow-sm sm:ml-auto"
+          >
+            <Trophy className="h-4 w-4 text-amber-600 dark:text-amber-400" /> Bảng Xếp Hạng Học Sinh
+          </a>
+        </div>
+
+        {/* KHUNG THỐNG KÊ ĐÓNG GÓP ĐỀ THI & CÂU HỎI CỦA GIÁO VIÊN */}
+        <div className="rounded-2xl bg-white/85 dark:bg-[#081642]/75 border border-[#1746D1]/20 dark:border-[#00DFFF]/20 p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1746D1] to-[#087CFF] text-white flex items-center justify-center shrink-0 shadow-sm">
+              <Award className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#1746D1] dark:text-[#00DFFF]">
+                  Đóng góp của Thầy/Cô
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-[11px] font-extrabold text-[#0B1B55] dark:text-white">
+                  {teacherContributionStats.myStats.examsCount.toLocaleString('vi-VN')} đề thi
+                  <span className="text-[#1746D1] dark:text-[#00DFFF]">({teacherContributionStats.examPercent}%)</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                  {teacherContributionStats.myStats.questionsCount.toLocaleString('vi-VN')} câu hỏi
+                  <span>({teacherContributionStats.questionPercent}%)</span>
+                </span>
+              </div>
+              <p className="text-[11px] text-[#64748B] dark:text-slate-300 font-medium m-0 mt-0.5">
+                Tổng ngân hàng môn phụ trách: <strong className="text-[#14213D] dark:text-white">{localExams.length.toLocaleString('vi-VN')} đề</strong> &bull; <strong className="text-[#14213D] dark:text-white">{localQuestions.length.toLocaleString('vi-VN')} câu hỏi</strong> &bull; <strong className="text-[#14213D] dark:text-white">{localExamResults.length.toLocaleString('vi-VN')} lượt nộp</strong>
+              </p>
+            </div>
+          </div>
+
+          {teacherContributionStats.contributors.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 lg:justify-end">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400 mr-1">
+                Đóng góp GV:
+              </span>
+              {teacherContributionStats.contributors.slice(0, 5).map((c, idx) => (
+                <span
+                  key={c.teacherId}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                    c.isMe
+                      ? 'bg-[#1746D1]/10 border-[#1746D1]/40 text-[#0B1B55] dark:bg-[#00DFFF]/15 dark:border-[#00DFFF]/40 dark:text-white'
+                      : 'bg-[#F8FAFC] dark:bg-[#0D2063]/60 border-[#E2E8F0] dark:border-[#1B317A] text-[#334155] dark:text-slate-200'
+                  }`}
+                  title={`${c.name}: ${c.examsCount} đề thi, ${c.questionsCount} câu hỏi`}
+                >
+                  <span className={`w-4 h-4 rounded-full text-[9px] font-black flex items-center justify-center shrink-0 ${
+                    idx === 0
+                      ? 'bg-amber-400 text-[#0B1B55]'
+                      : idx === 1
+                        ? 'bg-slate-300 text-[#0B1B55]'
+                        : idx === 2
+                          ? 'bg-orange-300 text-[#0B1B55]'
+                          : 'bg-blue-100 text-[#1746D1]'
+                  }`}>
+                    {idx + 1}
+                  </span>
+                  <span className="truncate max-w-[120px]">{c.isMe ? `${c.name} (Bạn)` : c.name}</span>
+                  <span className="text-[10px] font-black text-[#1746D1] dark:text-[#00DFFF]">
+                    {c.examsCount} đề • {c.questionsCount.toLocaleString('vi-VN')} câu
+                  </span>
+                </span>
+              ))}
+              {teacherContributionStats.unattributedExams > 0 && (
+                <span
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/70 border border-slate-300/70 dark:border-slate-700 text-[#64748B] dark:text-slate-400"
+                  title="Các đề thi được tạo trước khi hệ thống lưu thông tin tác giả"
+                >
+                  Chưa gắn tác giả: {teacherContributionStats.unattributedExams} đề
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* 10 THẺ PHÂN LOẠI NGÂN HÀNG ĐỀ THI CHUYÊN BIỆT -> ĐẶT NGAY TRONG KHUNG NỔI BẬT */}
+        {mainTab === 'bank' && !isCategorySubPageOpen && (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
+            {[
+              { id: 'all', count: stats.total, icon: <Layers className="h-4 w-4" /> },
+              { id: 'topic', count: stats.topic, icon: <BookOpen className="h-4 w-4" /> },
+              { id: 'regular', count: stats.regular, icon: <Clock className="h-4 w-4" /> },
+              { id: 'mid_term_1', count: stats.mid_term_1, icon: <Calendar className="h-4 w-4" /> },
+              { id: 'final_term_1', count: stats.final_term_1, icon: <CheckCircle2 className="h-4 w-4" /> },
+              { id: 'mid_term_2', count: stats.mid_term_2, icon: <Calendar className="h-4 w-4" /> },
+              { id: 'final_term_2', count: stats.final_term_2, icon: <CheckCircle2 className="h-4 w-4" /> },
+              { id: 'thptqg', count: stats.thptqg, icon: <Award className="h-4 w-4" /> },
+              { id: 'vsat', count: stats.vsat, icon: <TrendingUp className="h-4 w-4" /> },
+              { id: 'dgnl', count: stats.dgnl, icon: <Sparkles className="h-4 w-4" /> }
+            ].map((cat) => {
+              const meta = EXAM_CATEGORY_META[cat.id as ExamCategory];
+              const themeStyle = getCategoryTheme(cat.id, false);
+
+              return (
+                <button
+                  key={cat.id}
+                  onClick={() => openCategorySubPage(cat.id as ExamCategory)}
+                  className={`p-4 rounded-2xl border-2 text-left transition-all relative overflow-hidden flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-0.5 hover:border-[#1746D1] hover:shadow-lg shadow-xs ${themeStyle.card}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className={`p-2 rounded-xl border ${themeStyle.icon}`}>
+                      {cat.icon}
+                    </div>
+                    <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full ${themeStyle.badge}`}>
+                      {cat.count} đề
+                    </span>
+                  </div>
+                  <div>
+                    <span className={`block text-xs sm:text-[13px] font-extrabold tracking-tight ${themeStyle.title}`}>
+                      {meta.label}
+                    </span>
+                    <span className={`text-[11px] font-medium line-clamp-1 mt-0.5 block ${themeStyle.desc}`}>
+                      {meta.desc}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* ==================================================== */}
@@ -1385,51 +1612,7 @@ export default function TeacherExamsClient({
             </div>
           )}
           
-          {/* 10 THẺ PHÂN LOẠI NGÂN HÀNG ĐỀ THI CHUYÊN BIỆT -> MỞ TRANG CON KHI BẤM */}
-          {!isCategorySubPageOpen ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-              {[
-                { id: 'all', count: stats.total, icon: <Layers className="h-4 w-4" /> },
-                { id: 'topic', count: stats.topic, icon: <BookOpen className="h-4 w-4" /> },
-                { id: 'regular', count: stats.regular, icon: <Clock className="h-4 w-4" /> },
-                { id: 'mid_term_1', count: stats.mid_term_1, icon: <Calendar className="h-4 w-4" /> },
-                { id: 'final_term_1', count: stats.final_term_1, icon: <CheckCircle2 className="h-4 w-4" /> },
-                { id: 'mid_term_2', count: stats.mid_term_2, icon: <Calendar className="h-4 w-4" /> },
-                { id: 'final_term_2', count: stats.final_term_2, icon: <CheckCircle2 className="h-4 w-4" /> },
-                { id: 'thptqg', count: stats.thptqg, icon: <Award className="h-4 w-4" /> },
-                { id: 'vsat', count: stats.vsat, icon: <TrendingUp className="h-4 w-4" /> },
-                { id: 'dgnl', count: stats.dgnl, icon: <Sparkles className="h-4 w-4" /> }
-              ].map((cat) => {
-                const meta = EXAM_CATEGORY_META[cat.id as ExamCategory];
-                const themeStyle = getCategoryTheme(cat.id, false);
-
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => openCategorySubPage(cat.id as ExamCategory)}
-                    className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-0.5 hover:border-[#1746D1]/60 hover:shadow-md ${themeStyle.card}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className={`p-2 rounded-xl border ${themeStyle.icon}`}>
-                        {cat.icon}
-                      </div>
-                      <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full ${themeStyle.badge}`}>
-                        {cat.count} đề
-                      </span>
-                    </div>
-                    <div>
-                      <span className={`block text-xs sm:text-[13px] font-extrabold tracking-tight ${themeStyle.title}`}>
-                        {meta.label}
-                      </span>
-                      <span className={`text-[11px] font-medium line-clamp-1 mt-0.5 block ${themeStyle.desc}`}>
-                        {meta.desc}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
+          {isCategorySubPageOpen && (
             <div className="space-y-4 animate-fade-in">
               {/* Thanh điều hướng Trang con cho Giáo viên */}
               <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-3.5 sm:p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -1954,7 +2137,7 @@ export default function TeacherExamsClient({
                     </div>
 
                     {/* Footer Actions */}
-                    <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#1B317A] flex items-center justify-between gap-2.5">
+                    <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#1B317A] flex flex-wrap items-center justify-between gap-2">
                       <button
                         onClick={() => handleOpenAssignModal(exam)}
                         className={`py-2 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 flex-1 justify-center transition-all ${
@@ -1964,6 +2147,23 @@ export default function TeacherExamsClient({
                         }`}
                       >
                         <Send className="h-3.5 w-3.5" /> {isAssigned ? 'Chỉnh sửa giao lớp' : 'Giao cho lớp'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCopyExamLink(exam.id)}
+                        className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all cursor-pointer ${
+                          copiedExamLinkId === exam.id
+                            ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/50 bg-emerald-500/15'
+                            : 'text-indigo-700 dark:text-indigo-300 border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20'
+                        }`}
+                        title="Copy link gửi học sinh (đăng nhập xong tự động vào giải đúng đề này)"
+                      >
+                        {copiedExamLinkId === exam.id ? (
+                          <><Check className="h-3.5 w-3.5" /> Đã copy</>
+                        ) : (
+                          <><Link2 className="h-3.5 w-3.5" /> Copy link</>
+                        )}
                       </button>
 
                       <Link

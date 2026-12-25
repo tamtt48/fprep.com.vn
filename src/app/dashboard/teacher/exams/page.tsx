@@ -1,5 +1,5 @@
 import React from 'react';
-import { getSupabaseServerClient, verifySessionToken } from '@/lib/supabase';
+import { getSupabaseServerClient, verifySessionToken, fetchAllRows } from '@/lib/supabase';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import TeacherExamsClient from './TeacherExamsClient';
@@ -80,18 +80,79 @@ export default async function TeacherExamsPage() {
   const students = studentsRes.data || [];
   const examIds = exams.map((e: any) => e.id);
 
-  // 3. Lấy câu hỏi, kết quả thi và phân công giao bài (kết hợp store bền vững và DB)
+  // 3. Lấy TOÀN BỘ câu hỏi, kết quả thi (vượt giới hạn 1000 dòng mặc định của Supabase), phân công giao bài và tác giả đề
+  const safeExamIds = examIds.length > 0 ? examIds : [crypto.randomUUID()];
   const [
-    questionsRes,
-    examResultsRes,
+    questionsData,
+    examResultsData,
     examAssignmentsRes,
-    metadataStore
+    metadataStore,
+    authorLogsRes
   ] = await Promise.all([
-    supabase.from('questions').select('*').in('exam_id', examIds.length > 0 ? examIds : [crypto.randomUUID()]),
-    supabase.from('exam_results').select('*').in('exam_id', examIds.length > 0 ? examIds : [crypto.randomUUID()]),
-    supabase.from('exam_assignments').select('*, classes(*)').in('exam_id', examIds.length > 0 ? examIds : [crypto.randomUUID()]),
-    getExamMetadataStore()
+    fetchAllRows(
+      (from, to) =>
+        supabase
+          .from('questions')
+          .select('*', { count: 'exact' })
+          .in('exam_id', safeExamIds)
+          .order('id', { ascending: true })
+          .range(from, to),
+      1000,
+      20000
+    ),
+    fetchAllRows(
+      (from, to) =>
+        supabase
+          .from('exam_results')
+          .select('*', { count: 'exact' })
+          .in('exam_id', safeExamIds)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(from, to),
+      1000,
+      30000
+    ),
+    supabase.from('exam_assignments').select('*, classes(*)').in('exam_id', safeExamIds),
+    getExamMetadataStore(),
+    supabase
+      .from('audit_logs')
+      .select('actor_id, target_id, new_values, created_at')
+      .eq('target_table', 'exams')
+      .eq('action', 'RECORD_EXAM_AUTHOR')
+      .in('target_id', safeExamIds)
+      .order('created_at', { ascending: false })
+      .limit(500)
   ]);
+
+  // Hợp nhất tác giả đề thi từ metadataStore (chính) và audit_logs (dự phòng)
+  const resolvedExamAuthors: Record<string, string> = {};
+  const examIdSet = new Set<string>(examIds);
+
+  Object.entries(metadataStore.exam_authors || {}).forEach(([eid, tid]) => {
+    if (examIdSet.has(eid) && tid) {
+      resolvedExamAuthors[eid] = tid;
+    }
+  });
+
+  (authorLogsRes.data || []).forEach((log: any) => {
+    const eid = log?.target_id || log?.new_values?.exam_id;
+    const tid = log?.new_values?.teacher_id || log?.actor_id;
+    if (eid && tid && examIdSet.has(eid) && !resolvedExamAuthors[eid]) {
+      resolvedExamAuthors[eid] = tid;
+    }
+  });
+
+  // Lấy thông tin email/tên của các giáo viên đóng góp đề thi (cùng giáo viên hiện tại)
+  const contributorIds = Array.from(
+    new Set<string>([teacherId, ...Object.values(resolvedExamAuthors)].filter(Boolean))
+  );
+  const { data: contributorProfilesData } = contributorIds.length > 0
+    ? await supabase
+        .from('profiles')
+        .select('id, email, role')
+        .in('id', contributorIds)
+    : { data: [] };
+  const contributorProfiles = contributorProfilesData || [];
 
   // Hợp nhất phân công từ Store bền vững Supabase Cloud
   const dbAssignments = examAssignmentsRes.data || [];
@@ -156,8 +217,8 @@ export default async function TeacherExamsPage() {
       ) : (
         <TeacherExamsClient
           exams={exams}
-          questions={questionsRes.data || []}
-          examResults={examResultsRes.data || []}
+          questions={questionsData}
+          examResults={examResultsData}
           examAssignments={finalExamAssignments}
           assignments={assignments}
           allSubjects={allowedSubjects}
@@ -166,6 +227,8 @@ export default async function TeacherExamsPage() {
           chapters={chapters}
           token={token}
           teacherId={teacherId}
+          examAuthors={resolvedExamAuthors}
+          authorProfiles={contributorProfiles}
         />
       )}
     </div>

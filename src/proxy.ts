@@ -1,4 +1,5 @@
 import { NextResponse, NextRequest } from 'next/server';
+import { sanitizeNextPath } from '@/lib/authRedirect';
 
 // Giải mã JWT payload thuần để chạy được trên cả Edge Runtime
 function decodeJwtPayload(token: string) {
@@ -27,14 +28,22 @@ export function proxy(request: NextRequest) {
   const tokenCookie = request.cookies.get('supabase-jwt');
   const token = tokenCookie?.value;
   
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const fullPath = `${pathname}${search || ''}`;
+  const buildLoginRedirectUrl = () => {
+    const loginUrl = new URL('/', request.url);
+    const safeNext = sanitizeNextPath(fullPath);
+    if (safeNext) {
+      loginUrl.searchParams.set('next', safeNext);
+    }
+    return loginUrl;
+  };
   
   // 1. Nếu người dùng chưa đăng nhập
   if (!token) {
-    // Nếu cố gắng vào dashboard, chuyển hướng về Landing Page (Trang chủ)
+    // Nếu cố gắng vào dashboard, chuyển hướng về Landing Page (Trang chủ) kèm đường dẫn đích
     if (pathname.startsWith('/dashboard')) {
-      const loginUrl = new URL('/', request.url);
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.redirect(buildLoginRedirectUrl());
     }
     return NextResponse.next();
   }
@@ -45,7 +54,7 @@ export function proxy(request: NextRequest) {
   // Token không hợp lệ hoặc đã hết hạn
   if (!payload || !payload.role || (payload.exp && Date.now() >= payload.exp * 1000)) {
     if (pathname.startsWith('/dashboard')) {
-      const response = NextResponse.redirect(new URL('/', request.url));
+      const response = NextResponse.redirect(buildLoginRedirectUrl());
       response.cookies.delete('supabase-jwt');
       return response;
     }
@@ -55,8 +64,12 @@ export function proxy(request: NextRequest) {
   const role = payload.role as 'student' | 'teacher' | 'admin' | 'head_of_department';
   const targetDashboardRole = role === 'head_of_department' ? 'teacher' : role;
 
-  // 3. Nếu đang ở trang chủ (Landing Page) mà đã đăng nhập, tự động chuyển hướng vào Dashboard tương ứng
+  // 3. Nếu đang ở trang chủ (Landing Page) mà đã đăng nhập, ưu tiên chuyển thẳng tới link đề (?next=...) hoặc Dashboard tương ứng
   if (pathname === '/') {
+    const safeNext = sanitizeNextPath(request.nextUrl.searchParams.get('next'));
+    if (safeNext) {
+      return NextResponse.redirect(new URL(safeNext, request.url));
+    }
     return NextResponse.redirect(new URL(`/dashboard/${targetDashboardRole}`, request.url));
   }
 
