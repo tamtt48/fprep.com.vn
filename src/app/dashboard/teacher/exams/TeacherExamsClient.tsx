@@ -1591,7 +1591,23 @@ export default function TeacherExamsClient({
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleCopyExamLink(justSavedExam.id)}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all cursor-pointer ${
+                    copiedExamLinkId === justSavedExam.id
+                      ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/50 bg-emerald-500/15'
+                      : 'text-indigo-700 dark:text-indigo-300 border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20'
+                  }`}
+                  title="Copy link gửi học sinh (đăng nhập xong tự động vào giải đúng đề này)"
+                >
+                  {copiedExamLinkId === justSavedExam.id ? (
+                    <><Check className="h-3.5 w-3.5" /> Đã copy link</>
+                  ) : (
+                    <><Link2 className="h-3.5 w-3.5" /> Copy link đề</>
+                  )}
+                </button>
                 <Link
                   href={`/dashboard/student/exams/${justSavedExam.id}?preview=teacher`}
                   className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
@@ -1898,7 +1914,7 @@ export default function TeacherExamsClient({
                     </div>
 
                     {/* Cột phải: Thao tác */}
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         onClick={() => handleOpenAssignModal(exam)}
                         className={`py-2 px-3 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
@@ -1908,6 +1924,23 @@ export default function TeacherExamsClient({
                         }`}
                       >
                         <Send className="h-3.5 w-3.5" /> {isAssigned ? 'Đổi lớp' : 'Giao lớp'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCopyExamLink(exam.id)}
+                        className={`py-2 px-3 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all cursor-pointer ${
+                          copiedExamLinkId === exam.id
+                            ? 'text-emerald-600 dark:text-emerald-400 border-emerald-500/50 bg-emerald-500/15'
+                            : 'text-indigo-700 dark:text-indigo-300 border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20'
+                        }`}
+                        title="Copy link gửi học sinh (đăng nhập xong tự động vào giải đúng đề này)"
+                      >
+                        {copiedExamLinkId === exam.id ? (
+                          <><Check className="h-3.5 w-3.5" /> Đã copy</>
+                        ) : (
+                          <><Link2 className="h-3.5 w-3.5" /> Copy link</>
+                        )}
                       </button>
 
                       <Link
