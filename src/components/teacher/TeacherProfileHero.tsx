@@ -6,6 +6,7 @@ import {
   BarChart3, Layers, Check, Loader2, User, Sparkles, ChevronDown, ChevronUp, Target
 } from 'lucide-react';
 import DailyQuote from '@/components/student/DailyQuote';
+import { MAX_AVATAR_FILE_SIZE_BYTES, validateAvatarFile } from '@/lib/avatarUpload';
 
 export interface TierStudentItem {
   studentId: string;
@@ -150,14 +151,19 @@ export default function TeacherProfileHero({
     if (!file) return;
     e.target.value = '';
 
-    if (!file.type.startsWith('image/')) {
-      alert('Vui lòng chọn tệp hình ảnh (JPG, PNG, WEBP).');
+    try {
+      validateAvatarFile(file);
+    } catch (err: any) {
+      alert(err?.message || 'Tệp ảnh không hợp lệ.');
       return;
     }
 
     setUploadingAvatar(true);
     try {
       const compressed = await compressAvatarFile(file);
+      if (compressed.size > MAX_AVATAR_FILE_SIZE_BYTES) {
+        throw new Error('Dung lượng ảnh đại diện sau khi nén vượt quá 1MB. Vui lòng chọn ảnh khác.');
+      }
       const formData = new FormData();
       formData.append('file', compressed, `teacher_${teacherId}.jpg`);
       formData.append('folder', 'fprep_teacher_avatars');

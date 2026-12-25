@@ -9,6 +9,10 @@ import SubjectIcon from '@/components/student/SubjectIcon';
 import DailyQuote from '@/components/student/DailyQuote';
 import { getSubjectColorTheme } from '@/lib/schoolUtils';
 import {
+  STUDENT_AVATAR_SYNC_EVENT,
+  uploadStudentAvatar,
+} from '@/lib/avatarUpload';
+import {
   buildElectiveCatalog,
   isLiteratureSubjectName,
   isMathSubjectName,
@@ -52,42 +56,6 @@ export interface StudentProfileHeroProps {
 /**
  * Nén và cắt vuông ảnh đại diện 320x320 bằng canvas để tải nhanh và nhẹ
  */
-async function compressAvatarFile(file: File): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const size = 320;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(file);
-          return;
-        }
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        canvas.toBlob(
-          (blob) => {
-            if (blob) resolve(blob);
-            else resolve(file);
-          },
-          'image/jpeg',
-          0.85
-        );
-      };
-      img.onerror = () => reject(new Error('Không thể đọc định dạng ảnh này.'));
-      img.src = String(reader.result);
-    };
-    reader.onerror = () => reject(new Error('Không thể đọc tệp ảnh.'));
-    reader.readAsDataURL(file);
-  });
-}
-
 export default function StudentProfileHero({
   studentId,
   studentName,
@@ -295,41 +263,11 @@ export default function StudentProfileHero({
     if (!file) return;
     e.target.value = '';
 
-    if (!file.type.startsWith('image/')) {
-      alert('Vui lòng chọn tệp hình ảnh (JPG, PNG, WEBP).');
-      return;
-    }
-
     setUploadingAvatar(true);
     try {
-      const compressed = await compressAvatarFile(file);
-      const formData = new FormData();
-      formData.append('file', compressed, `avatar_${studentId}.jpg`);
-      formData.append('folder', 'fprep_student_avatars');
-
-      const uploadRes = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-      const uploadData = await uploadRes.json();
-
-      if (!uploadRes.ok || !uploadData.url) {
-        throw new Error(uploadData.error || 'Tải ảnh lên thất bại.');
-      }
-
-      const finalUrl = String(uploadData.url);
+      const finalUrl = await uploadStudentAvatar(file, studentId);
       setAvatarUrl(finalUrl);
       persistLocal(finalUrl, selectedElectiveIds);
-
-      const saveRes = await fetch('/api/student/profile-settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ avatar_url: finalUrl }),
-      });
-
-      if (!saveRes.ok) {
-        console.warn('Lưu ảnh vào server chưa hoàn tất, đã lưu cục bộ.');
-      }
       flashMessage('Đã cập nhật ảnh đại diện!');
     } catch (err: any) {
       alert(err?.message || 'Không thể tải ảnh lên. Vui lòng thử lại.');
@@ -337,6 +275,16 @@ export default function StudentProfileHero({
       setUploadingAvatar(false);
     }
   };
+
+  useEffect(() => {
+    const handleSync = (e: Event) => {
+      const nextUrl = (e as CustomEvent<{ avatarUrl: string | null }>).detail?.avatarUrl ?? null;
+      setAvatarUrl(nextUrl);
+      persistLocal(nextUrl, selectedElectiveIds);
+    };
+    window.addEventListener(STUDENT_AVATAR_SYNC_EVENT, handleSync);
+    return () => window.removeEventListener(STUDENT_AVATAR_SYNC_EVENT, handleSync);
+  }, [selectedElectiveIds]);
 
   const toggleDraftElective = (subjectId: string) => {
     setDraftElectiveIds((prev) => {

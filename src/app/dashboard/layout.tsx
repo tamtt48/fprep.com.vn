@@ -9,12 +9,18 @@ import {
   GraduationCap, LogOut, BookOpen, User, 
   Menu, X, Sun, Moon, Home, ChevronRight,
   Users, ClipboardList, Activity, Library, MessageSquare,
-  Bell, AlertTriangle, Wrench, Sparkles, Zap, Award, Flame, Trophy
+  Bell, AlertTriangle, Wrench, Sparkles, Zap, Award, Flame, Trophy,
+  Camera, Loader2, Trash2, CheckCircle2
 } from 'lucide-react';
 import Footer from '@/components/Footer';
 import MaintenanceScreen from '@/components/MaintenanceScreen';
 import { getMaintenanceStatus, setMaintenanceStatus } from '@/lib/maintenance';
 import { calculateGamification } from '@/lib/gamification';
+import {
+  STUDENT_AVATAR_SYNC_EVENT,
+  broadcastStudentAvatarSync,
+  uploadStudentAvatar,
+} from '@/lib/avatarUpload';
 
 export default function DashboardLayout({
   children,
@@ -38,12 +44,18 @@ export default function DashboardLayout({
     return () => window.removeEventListener('maintenance_status_changed', checkMaintenance);
   }, []);
 
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarNotice, setAvatarNotice] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+
   const [profileInfo, setProfileInfo] = useState<{
     fullName: string;
     className: string;
     mshs: string;
     roleName: string;
     classBackgroundUrl?: string | null;
+    avatarUrl?: string | null;
     xp?: number;
     level?: number;
     streakDays?: number;
@@ -62,6 +74,17 @@ export default function DashboardLayout({
       else if (user.role === 'head_of_department') roleName = 'HOD';
 
       if (user.role === 'student') {
+        let fetchedAvatarUrl: string | null = null;
+        try {
+          const settingsRes = await fetch('/api/student/profile-settings');
+          if (settingsRes.ok) {
+            const settingsData = await settingsRes.json();
+            if (settingsData?.success && settingsData?.settings?.avatar_url) {
+              fetchedAvatarUrl = settingsData.settings.avatar_url;
+            }
+          }
+        } catch {}
+
         try {
           const res = await fetch('/api/student/gamification');
           if (res.ok) {
@@ -72,6 +95,7 @@ export default function DashboardLayout({
                 mshs: data.profile?.mshs || (user.email ? user.email.split('@')[0].toUpperCase() : 'Chưa cập nhật'),
                 className: data.profile?.className || 'Chưa xếp lớp',
                 classBackgroundUrl: data.profile?.classBackgroundUrl || null,
+                avatarUrl: fetchedAvatarUrl,
                 roleName,
                 xp: data.stats.totalXp,
                 level: data.stats.level,
@@ -89,6 +113,7 @@ export default function DashboardLayout({
           fullName: defaultName,
           mshs: defaultMshs,
           className: 'Chưa xếp lớp',
+          avatarUrl: fetchedAvatarUrl,
           roleName,
           xp: 0,
           level: 1,
@@ -159,9 +184,54 @@ export default function DashboardLayout({
         } : null);
       }
     };
+    const handleAvatarSync = (e: Event) => {
+      const nextUrl = (e as CustomEvent<{ avatarUrl: string | null }>).detail?.avatarUrl ?? null;
+      setProfileInfo(prev => prev ? { ...prev, avatarUrl: nextUrl } : null);
+    };
     window.addEventListener('fprep_gamification_sync', handleGamificationSync);
-    return () => window.removeEventListener('fprep_gamification_sync', handleGamificationSync);
+    window.addEventListener(STUDENT_AVATAR_SYNC_EVENT, handleAvatarSync);
+    return () => {
+      window.removeEventListener('fprep_gamification_sync', handleGamificationSync);
+      window.removeEventListener(STUDENT_AVATAR_SYNC_EVENT, handleAvatarSync);
+    };
   }, [user]);
+
+  const handleNavbarAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    e.target.value = '';
+    setUploadingAvatar(true);
+    setAvatarNotice(null);
+    try {
+      const finalUrl = await uploadStudentAvatar(file, user.id);
+      setProfileInfo(prev => prev ? { ...prev, avatarUrl: finalUrl } : null);
+      setAvatarNotice('Đã cập nhật ảnh đại diện!');
+    } catch (err: any) {
+      alert(err?.message || 'Không thể tải ảnh lên. Vui lòng thử lại.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveNavbarAvatar = async () => {
+    if (!user) return;
+    setUploadingAvatar(true);
+    setAvatarNotice(null);
+    try {
+      await fetch('/api/student/profile-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ avatar_url: null }),
+      });
+      setProfileInfo(prev => prev ? { ...prev, avatarUrl: null } : null);
+      broadcastStudentAvatarSync(null);
+      setAvatarNotice('Đã xóa ảnh đại diện.');
+    } catch {
+      alert('Không thể xóa ảnh đại diện. Vui lòng thử lại.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   useEffect(() => {
     // Tự động kiểm tra Dark Mode của hệ thống
@@ -462,18 +532,38 @@ export default function DashboardLayout({
 
             {/* User profile capsule tinh gọn */}
             {profileInfo && (
-              <div className={`flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-2xl border shadow-2xs transition-all whitespace-nowrap ${
-                isStudent
-                  ? 'bg-white/12 border-white/25 hover:border-[#00DFFF]/70 backdrop-blur-md'
-                  : 'bg-white dark:bg-[#0c1e3d]/80 border-[#E2E8F0] dark:border-blue-900/50 hover:border-[#1746D1]/40'
-              }`}>
+              <button
+                type="button"
+                onClick={() => {
+                  if (user.role === 'student') {
+                    setAvatarNotice(null);
+                    setProfileModalOpen(true);
+                  }
+                }}
+                title={user.role === 'student' ? 'Nhấn để xem hồ sơ & cập nhật ảnh đại diện' : undefined}
+                className={`group flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-2xl border shadow-2xs transition-all whitespace-nowrap text-left ${
+                  user.role === 'student' ? 'cursor-pointer' : 'cursor-default'
+                } ${
+                  isStudent
+                    ? 'bg-white/12 border-white/25 hover:border-[#00DFFF]/70 hover:bg-white/20 backdrop-blur-md'
+                    : 'bg-white dark:bg-[#0c1e3d]/80 border-[#E2E8F0] dark:border-blue-900/50 hover:border-[#1746D1]/40'
+                }`}
+              >
                 <div className="relative shrink-0">
-                  <div className={`w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0B1B55] via-[#1746D1] to-[#087CFF] text-white flex items-center justify-center font-black text-xs shadow-xs tracking-wider ${
-                    isStudent ? 'ring-2 ring-[#00DFFF]/50' : 'ring-2 ring-blue-500/20'
+                  <div className={`w-9 h-9 rounded-full overflow-hidden bg-gradient-to-tr from-[#0B1B55] via-[#1746D1] to-[#087CFF] text-white flex items-center justify-center font-black text-xs shadow-xs tracking-wider ${
+                    isStudent ? 'ring-2 ring-[#00DFFF]/60' : 'ring-2 ring-blue-500/20'
                   }`}>
-                    {profileInfo.fullName[0].toUpperCase()}
+                    {profileInfo.avatarUrl ? (
+                      <img
+                        src={profileInfo.avatarUrl}
+                        alt={profileInfo.fullName}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      profileInfo.fullName[0].toUpperCase()
+                    )}
                   </div>
-                  <span className={`absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ${
+                  <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ${
                     isStudent ? 'ring-[#1239A8]' : 'ring-white dark:ring-[#071328]'
                   }`} />
                 </div>
@@ -489,7 +579,7 @@ export default function DashboardLayout({
                     {isStudent ? profileInfo.className : profileInfo.roleName}
                   </span>
                 </div>
-              </div>
+              </button>
             )}
 
             {/* Nút Đổi giao diện Sáng / Tối */}
@@ -570,9 +660,23 @@ export default function DashboardLayout({
           <div className="p-4 border-b border-border bg-muted/20">
             {profileInfo && (
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center font-bold text-primary border border-primary/20 shrink-0">
-                  {profileInfo.fullName[0].toUpperCase()}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (user.role === 'student') {
+                      setSidebarOpen(false);
+                      setAvatarNotice(null);
+                      setProfileModalOpen(true);
+                    }
+                  }}
+                  className="h-12 w-12 rounded-full overflow-hidden bg-primary/10 flex items-center justify-center font-bold text-primary border-2 border-primary/30 shrink-0 relative"
+                >
+                  {profileInfo.avatarUrl ? (
+                    <img src={profileInfo.avatarUrl} alt={profileInfo.fullName} className="w-full h-full object-cover" />
+                  ) : (
+                    profileInfo.fullName[0].toUpperCase()
+                  )}
+                </button>
                 <div className="min-w-0 space-y-1">
                   <span className="block text-sm font-extrabold text-foreground">{profileInfo.fullName}</span>
                   <div className="text-[10px] text-muted-foreground font-semibold space-y-0.5">
@@ -653,6 +757,124 @@ export default function DashboardLayout({
         {/* FOOTER ĐỒNG BỘ TOÀN HỆ THỐNG */}
         <Footer />
       </div>
+
+      {/* MODAL CẬP NHẬT AVATAR & HỒ SƠ HỌC SINH */}
+      {profileModalOpen && user.role === 'student' && profileInfo && (
+        <div
+          className="fixed inset-0 z-50 bg-[#061028]/70 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setProfileModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl bg-white dark:bg-[#0B1B55] border border-[#E2E8F0] dark:border-[#1B317A] shadow-2xl overflow-hidden animate-fade-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative bg-gradient-to-r from-[#0B1B55] via-[#1746D1] to-[#087CFF] px-6 py-5 text-white flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-black text-white m-0">Hồ Sơ &amp; Ảnh Đại Diện</h3>
+                <p className="text-xs text-blue-100/90 m-0 mt-0.5">Cập nhật ảnh đại diện cá nhân của bạn</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setProfileModalOpen(false)}
+                className="p-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5">
+              <div className="flex flex-col items-center text-center gap-3">
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handleNavbarAvatarChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => avatarInputRef.current?.click()}
+                  disabled={uploadingAvatar}
+                  className="group relative w-28 h-28 rounded-full overflow-hidden border-[3px] border-[#F26F21] ring-4 ring-orange-400/20 bg-gradient-to-tr from-[#0B1B55] via-[#1746D1] to-[#087CFF] text-white flex items-center justify-center shadow-lg cursor-pointer transition-transform hover:scale-[1.02] active:scale-95"
+                >
+                  {profileInfo.avatarUrl ? (
+                    <img
+                      src={profileInfo.avatarUrl}
+                      alt={profileInfo.fullName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-3xl font-black">
+                      {profileInfo.fullName[0].toUpperCase()}
+                    </span>
+                  )}
+                  <div
+                    className={`absolute inset-0 bg-[#0B1B55]/65 flex flex-col items-center justify-center gap-1 transition-opacity ${
+                      uploadingAvatar ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                    }`}
+                  >
+                    {uploadingAvatar ? (
+                      <Loader2 className="h-6 w-6 text-orange-300 animate-spin" />
+                    ) : (
+                      <>
+                        <Camera className="h-5 w-5 text-orange-300" />
+                        <span className="text-[11px] font-bold text-white">Chọn ảnh</span>
+                      </>
+                    )}
+                  </div>
+                </button>
+
+                <div>
+                  <h4 className="text-base font-black text-[#14213D] dark:text-white m-0">
+                    {profileInfo.fullName}
+                  </h4>
+                  <p className="text-xs text-[#64748B] dark:text-slate-300 font-semibold m-0 mt-0.5">
+                    Lớp {profileInfo.className} &bull; MSHS: {profileInfo.mshs}
+                  </p>
+                  <p className="text-[11px] text-[#64748B] dark:text-slate-400 m-0 mt-1">
+                    Hỗ trợ JPG, PNG, WEBP &bull; Tối đa 1MB
+                  </p>
+                </div>
+
+                {avatarNotice && (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 text-xs font-bold">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    <span>{avatarNotice}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => avatarInputRef.current?.click()}
+                  disabled={uploadingAvatar}
+                  className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1746D1] to-[#087CFF] text-white text-xs font-extrabold shadow-sm hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-60"
+                >
+                  {uploadingAvatar ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Camera className="h-4 w-4" />
+                  )}
+                  <span>{profileInfo.avatarUrl ? 'Đổi ảnh đại diện' : 'Tải ảnh đại diện'}</span>
+                </button>
+
+                {profileInfo.avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveNavbarAvatar}
+                    disabled={uploadingAvatar}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 text-xs font-bold hover:bg-rose-100 dark:hover:bg-rose-500/25 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span>Xóa ảnh</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );
