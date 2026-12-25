@@ -257,7 +257,7 @@ export default function LandingPage() {
           <span className="inline-flex flex-wrap items-center justify-center gap-2">
             <span>© 2026 FPREP LMS &bull; Hệ thống Khảo thí &amp; Ôn luyện Chuẩn GDPT 2026</span>
             <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold text-[10px] leading-none">
-              Phiên bản F10
+              Phiên bản F11
             </span>
           </span>
           <span className="text-[11px]">Bảo mật SSL 256-bit • Đăng nhập an toàn qua Google OAuth</span>

@@ -15,7 +15,7 @@ export default function Footer({ className = '' }: { className?: string }) {
             <span className="font-heading font-black tracking-tight text-primary">FPREP</span>
           </Link>
           <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-bold text-[10px] leading-none">
-            Phiên bản F10
+            Phiên bản F11
           </span>
           <span className="text-border">&bull;</span>
           <span className="text-foreground/80 font-medium">THPT FPT Cần Thơ</span>
