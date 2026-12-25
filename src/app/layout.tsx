@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { Inter, Be_Vietnam_Pro } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { Suspense } from "react";
 import RouteProgressBar from "@/components/RouteProgressBar";
 
-const inter = Inter({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const beVietnam = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-be-vietnam",
+const googleSans = localFont({
+  src: [
+    {
+      path: "./fonts/GoogleSans-VariableFont_GRAD,opsz,wght.ttf",
+      style: "normal",
+    },
+    {
+      path: "./fonts/GoogleSans-Italic-VariableFont_GRAD,opsz,wght.ttf",
+      style: "italic",
+    },
+  ],
+  variable: "--font-google-sans",
   display: "swap",
 });
 
@@ -37,7 +39,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${beVietnam.variable} ${inter.variable} min-h-screen antialiased`}
+      className={`${googleSans.variable} min-h-screen antialiased`}
       suppressHydrationWarning
     >
       <head>

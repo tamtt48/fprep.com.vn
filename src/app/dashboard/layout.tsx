@@ -352,10 +352,10 @@ export default function DashboardLayout({
             : 'bg-gradient-to-r from-[#0B1B55] via-[#1746D1] via-[#087CFF] to-[#00DFFF] shadow-[0_1px_10px_rgba(23,70,209,0.35)]'
         }`} />
 
-        <div className="max-w-[1440px] w-full mx-auto flex items-center justify-between gap-4 lg:gap-6">
+        <div className="max-w-[1440px] w-full mx-auto flex items-center justify-between gap-3 xl:gap-6">
           
           {/* Cụm Logo */}
-          <div className="flex items-center gap-3 lg:gap-5">
+          <div className="flex items-center gap-2.5 lg:gap-4 min-w-0 flex-1">
             <Link
               href="/"
               className={`flex items-center group shrink-0 ${
@@ -369,10 +369,10 @@ export default function DashboardLayout({
               />
             </Link>
             
-            <div className={`h-5 w-px hidden lg:block ${isStudent ? 'bg-white/25' : 'bg-border/70'}`} />
+            <div className={`h-5 w-px hidden lg:block shrink-0 ${isStudent ? 'bg-white/25' : 'bg-border/70'}`} />
 
             {/* Menu Điều Hướng dạng Floating Dock cao cấp */}
-            <nav className={`flex items-center gap-1 p-1.5 rounded-2xl backdrop-blur-md ${
+            <nav className={`flex items-center gap-0.5 xl:gap-1 p-1.5 rounded-2xl backdrop-blur-md overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
               isStudent
                 ? 'bg-[#06123B]/45 border border-white/20 shadow-inner'
                 : 'bg-[#F1F5F9]/80 dark:bg-[#061226]/80 border border-[#E2E8F0] dark:border-blue-900/50 shadow-2xs'
@@ -383,7 +383,7 @@ export default function DashboardLayout({
                   <Link
                     key={idx}
                     href={item.path}
-                    className={`whitespace-nowrap flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-[13px] transition-all duration-200 active:scale-95 ${
+                    className={`whitespace-nowrap shrink-0 flex items-center gap-1.5 xl:gap-2 px-2.5 xl:px-3.5 py-1.5 rounded-xl text-[12.5px] xl:text-[13px] transition-all duration-200 active:scale-95 ${
                       isStudent
                         ? isActive
                           ? 'bg-white text-[#0B1B55] shadow-[0_4px_14px_rgba(0,223,255,0.35)] font-black'
@@ -408,7 +408,7 @@ export default function DashboardLayout({
           </div>
 
           {/* Cụm công cụ bên phải tinh gọn (Chuyển góc nhìn cho Admin + Gamification + Profile + Theme + Logout) */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 xl:gap-2.5 shrink-0">
             {user.role === 'admin' && (
               <div className={`hidden xl:flex items-center gap-1 p-1 rounded-xl border text-[11px] font-extrabold ${
                 isStudent

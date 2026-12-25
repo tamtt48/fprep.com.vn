@@ -437,7 +437,7 @@ export default function StudentProfileHero({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingAvatar}
                 title="Nhấn để tải ảnh đại diện của bạn lên"
-                className="group relative w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-full overflow-hidden border-[3px] border-[#F26F21] ring-2 ring-orange-400/35 bg-white/15 backdrop-blur-md shadow-lg flex flex-col items-center justify-center cursor-pointer transition-all hover:border-orange-300 hover:scale-[1.02] active:scale-95"
+                className="group relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-[3px] border-[#F26F21] ring-2 ring-orange-400/35 bg-white/15 backdrop-blur-md shadow-lg flex flex-col items-center justify-center cursor-pointer transition-all hover:border-orange-300 hover:scale-[1.02] active:scale-95"
               >
                 {avatarUrl ? (
                   <img
