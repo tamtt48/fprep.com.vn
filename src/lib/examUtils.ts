@@ -22,6 +22,150 @@ export function isVsatExam(exam?: { exam_type?: string; title?: string } | null)
   return title.includes('vsat') || title.includes('v-sat');
 }
 
+const HONOR_ROLL_ELIGIBLE_TYPES = new Set([
+  'regular',
+  'mid_term_1',
+  'final_term_1',
+  'mid_term_2',
+  'final_term_2',
+  'thptqg',
+]);
+
+const TIERING_ELIGIBLE_TYPES = new Set([
+  'mid_term_1',
+  'final_term_1',
+  'mid_term_2',
+  'final_term_2',
+  'thptqg',
+]);
+
+const HONOR_ROLL_EXCLUDED_TYPES = new Set([
+  'vsat',
+  'dgnl',
+  'topic',
+  'lesson',
+]);
+
+function hasExcludedAbilityTestKeyword(title: string): boolean {
+  return (
+    title.includes('vsat') ||
+    title.includes('v-sat') ||
+    title.includes('đgnl') ||
+    title.includes('đánh giá năng lực') ||
+    title.includes('tsa') ||
+    title.includes('hsa') ||
+    title.includes('tư duy')
+  );
+}
+
+/**
+ * Kiểm tra đề thi có được tính vào bảng vinh danh học sinh hay không.
+ * Chỉ tính: Kiểm tra thường xuyên, Giữa kỳ, Cuối kỳ và Đề thi thử (THPTQG).
+ * Không tính: Luyện theo chủ đề/bài học, VSAT và Đánh giá năng lực (ĐGNL/TSA).
+ */
+export function isHonorRollEligibleExam(
+  exam?: { exam_type?: string | null; title?: string | null; lesson_id?: string | null } | null
+): boolean {
+  if (!exam) return false;
+
+  const rawType = (exam.exam_type || '').toLowerCase().trim();
+  const title = (exam.title || '').toLowerCase();
+
+  if (HONOR_ROLL_EXCLUDED_TYPES.has(rawType)) return false;
+  if (hasExcludedAbilityTestKeyword(title)) {
+    return false;
+  }
+
+  if (HONOR_ROLL_ELIGIBLE_TYPES.has(rawType)) return true;
+  if (exam.lesson_id) return false;
+  if (rawType === 'test') return true;
+
+  return (
+    title.includes('thpt') ||
+    title.includes('tốt nghiệp') ||
+    title.includes('quốc gia') ||
+    title.includes('thi thử') ||
+    title.includes('giữa kỳ') ||
+    title.includes('giữa kì') ||
+    title.includes('gki') ||
+    title.includes('gk ') ||
+    title.includes('gk1') ||
+    title.includes('gk2') ||
+    title.includes('cuối kỳ') ||
+    title.includes('cuối kì') ||
+    title.includes('cki') ||
+    title.includes('ck ') ||
+    title.includes('ck1') ||
+    title.includes('ck2') ||
+    title.includes('học kỳ') ||
+    title.includes('học kì') ||
+    title.includes('hk1') ||
+    title.includes('hk2') ||
+    title.includes('hk ') ||
+    title.includes('thường xuyên') ||
+    title.includes('15p') ||
+    title.includes('15 phút') ||
+    title.includes('10p') ||
+    title.includes('miệng') ||
+    title.includes('45p') ||
+    title.includes('45 phút') ||
+    title.includes('1 tiết')
+  );
+}
+
+/**
+ * Kiểm tra đề thi có được tính vào phân tầng năng lực học sinh hay không.
+ * Chỉ tính: Giữa kỳ, Cuối kỳ và Đề thi thử (THPTQG).
+ * Không tính: Kiểm tra thường xuyên, Luyện theo chủ đề/bài học, VSAT và ĐGNL/TSA.
+ */
+export function isTieringEligibleExam(
+  exam?: { exam_type?: string | null; title?: string | null; lesson_id?: string | null } | null
+): boolean {
+  if (!exam) return false;
+
+  const rawType = (exam.exam_type || '').toLowerCase().trim();
+  const title = (exam.title || '').toLowerCase();
+
+  if (HONOR_ROLL_EXCLUDED_TYPES.has(rawType) || rawType === 'regular') return false;
+  if (hasExcludedAbilityTestKeyword(title)) return false;
+
+  if (TIERING_ELIGIBLE_TYPES.has(rawType)) return true;
+  if (exam.lesson_id) return false;
+
+  const matchesMidFinalOrMockTitle =
+    title.includes('thi thử') ||
+    title.includes('thpt') ||
+    title.includes('tốt nghiệp') ||
+    title.includes('quốc gia') ||
+    title.includes('mô phỏng') ||
+    title.includes('giữa kỳ') ||
+    title.includes('giữa kì') ||
+    title.includes('gki') ||
+    title.includes('gk ') ||
+    title.includes('gk1') ||
+    title.includes('gk2') ||
+    title.includes('45p') ||
+    title.includes('45 phút') ||
+    title.includes('1 tiết') ||
+    title.includes('cuối kỳ') ||
+    title.includes('cuối kì') ||
+    title.includes('cki') ||
+    title.includes('ck ') ||
+    title.includes('ck1') ||
+    title.includes('ck2') ||
+    title.includes('học kỳ') ||
+    title.includes('học kì') ||
+    title.includes('hk1') ||
+    title.includes('hk2') ||
+    title.includes('hk ');
+
+  if (rawType === 'test') {
+    return matchesMidFinalOrMockTitle;
+  }
+
+  return matchesMidFinalOrMockTitle;
+}
+
 /**
  * Làm sạch và giải mã đệ quy các tầng JSON stringified lồng nhau cho nội dung phương án.
  */

@@ -15,27 +15,9 @@ import {
   pickElectiveIdsWithDefaults,
   resolveElectiveSubjectIds,
 } from '@/lib/electiveUtils';
+import { isTieringEligibleExam } from '@/lib/examUtils';
 
 type ElectiveSubjectItem = ElectiveSubjectOption;
-
-function isMockExamRecord(examObj: any): boolean {
-  if (!examObj) return false;
-  const t = String(examObj.exam_type || '').toLowerCase();
-  if (t === 'thptqg' || t === 'vsat' || t === 'dgnl') return true;
-  const title = String(examObj.title || '').toLowerCase();
-  return (
-    title.includes('thi thử') ||
-    title.includes('thpt') ||
-    title.includes('tốt nghiệp') ||
-    title.includes('quốc gia') ||
-    title.includes('v-sat') ||
-    title.includes('vsat') ||
-    title.includes('đgnl') ||
-    title.includes('tsa') ||
-    title.includes('hsa') ||
-    title.includes('mô phỏng')
-  );
-}
 
 export type TierKey = 'tier1' | 'tier2' | 'tier3' | 'tier4' | 'untested';
 
@@ -69,8 +51,10 @@ interface EnrichedElectiveStudent {
   studyMinutes: number;
   elective1Attempts: number;
   elective1Avg: number | null;
+  elective1TierAvg: number | null;
   elective2Attempts: number;
   elective2Avg: number | null;
+  elective2TierAvg: number | null;
   electiveTotalAttempts: number;
   electiveMockAttempts: number;
   electiveAvgScore: number | null;
@@ -270,7 +254,7 @@ export default function AdminElectiveStatsSection({
       const subId = rawSubId
         ? aliasToCanonicalId.get(rawSubId) || rawSubId
         : null;
-      const isMock = isMockExamRecord(ex);
+      const isMock = isTieringEligibleExam(ex);
       const numScore = Number(r.score ?? 0);
 
       if (isMock && subId && subjectById.has(subId)) {
@@ -348,14 +332,15 @@ export default function AdminElectiveStatsSection({
       };
 
       const elective1Avg = calcAvg(e1Results);
+      const elective1TierAvg = calcAvg(e1Results.filter((r) => r.isMock));
       const elective2Avg = calcAvg(e2Results);
+      const elective2TierAvg = calcAvg(e2Results.filter((r) => r.isMock));
       const electiveAvgScore = calcAvg(electiveResults);
       const electiveMockAvg = calcAvg(electiveMockResults);
       const overallAvgScore = calcAvg(stResults);
 
-      // Điểm dùng phân tầng 4 nhóm: ưu tiên ĐTB đề thi thử của 2 môn tự chọn; nếu chưa có đề thi thử thì dùng ĐTB luyện đề 2 môn tự chọn
-      const tierScore =
-        electiveMockAvg !== null ? electiveMockAvg : electiveAvgScore;
+      // Điểm dùng phân tầng 4 nhóm: chỉ tính đề Giữa kỳ, Cuối kỳ và Đề thi thử THPTQG của 2 môn tự chọn
+      const tierScore = electiveMockAvg;
       const tier = computeTier(tierScore);
 
       const studyStat = studyStatsByStudent.get(sid);
@@ -381,8 +366,10 @@ export default function AdminElectiveStatsSection({
         studyMinutes: Math.round((studyStat?.seconds || 0) / 60),
         elective1Attempts: e1Results.length,
         elective1Avg,
+        elective1TierAvg,
         elective2Attempts: e2Results.length,
         elective2Avg,
+        elective2TierAvg,
         electiveTotalAttempts: electiveResults.length,
         electiveMockAttempts: electiveMockResults.length,
         electiveAvgScore,
@@ -586,8 +573,8 @@ export default function AdminElectiveStatsSection({
       if (selectedSubjectId !== 'all') {
         const subAvg =
           st.elective1.id === selectedSubjectId
-            ? st.elective1Avg
-            : st.elective2Avg;
+            ? st.elective1TierAvg
+            : st.elective2TierAvg;
         return computeTier(subAvg);
       }
       return st.tier;
@@ -598,8 +585,8 @@ export default function AdminElectiveStatsSection({
     ): number | null => {
       if (selectedSubjectId !== 'all') {
         return st.elective1.id === selectedSubjectId
-          ? st.elective1Avg
-          : st.elective2Avg;
+          ? st.elective1TierAvg
+          : st.elective2TierAvg;
       }
       return st.tierScore;
     };
@@ -1381,8 +1368,8 @@ export default function AdminElectiveStatsSection({
             </div>
             <p className="text-xs text-[#475569] dark:text-slate-300 m-0 mt-0.5 font-medium">
               {hasAnyMockElectiveAttempt
-                ? 'Phân tầng dựa trên Điểm trung bình đề thi thử / luyện đề của môn tự chọn đã đăng ký. Bấm vào từng nhóm để lọc danh sách học sinh cần khen thưởng hoặc phụ đạo.'
-                : 'Phân tầng dựa trên Điểm trung bình các lần giải đề môn tự chọn (hệ thống tự động ưu tiên điểm đề thi thử khi có lượt nộp). Bấm vào từng nhóm để lọc danh sách.'}
+                ? 'Phân tầng dựa trên Điểm trung bình đề Giữa kỳ, Cuối kỳ & Thi thử của môn tự chọn đã đăng ký. Bấm vào từng nhóm để lọc danh sách học sinh cần khen thưởng hoặc phụ đạo.'
+                : 'Phân tầng dựa trên Điểm trung bình đề Giữa kỳ, Cuối kỳ & Thi thử của môn tự chọn (học sinh chưa làm các đề này sẽ xếp vào nhóm Chưa thi). Bấm vào từng nhóm để lọc danh sách.'}
             </p>
           </div>
 
@@ -1659,7 +1646,7 @@ export default function AdminElectiveStatsSection({
                         </div>
                         {st.electiveMockAttempts > 0 && (
                           <div className="text-[10px] font-bold text-[#D95B12] dark:text-[#FF9E64]">
-                            {st.electiveMockAttempts} thi thử
+                            {st.electiveMockAttempts} GK/CK/TT
                           </div>
                         )}
                       </td>

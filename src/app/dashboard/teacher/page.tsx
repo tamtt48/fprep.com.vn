@@ -19,6 +19,7 @@ import {
 } from '@/lib/electiveUtils';
 import TeacherProfileHero, { TierStudentItem } from '@/components/teacher/TeacherProfileHero';
 import AdminElectiveStatsSection from '@/components/admin/AdminElectiveStatsSection';
+import { isTieringEligibleExam } from '@/lib/examUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -310,37 +311,18 @@ export default async function TeacherDashboardPage() {
   const gradeWideChoiceCount = allGradeStudents.filter((st: any) => doesStudentChooseTeacherSubject(st).chosen).length;
   const subjectChoiceStudentsCount = chosenClassStudents.length;
 
-  // Nhận diện đề thi thử (THPTQG, V-SAT, ĐGNL/TSA hoặc tiêu đề có "thi thử" / "tốt nghiệp" / "mô phỏng")
-  const isMockExam = (examObj: any): boolean => {
-    if (!examObj) return false;
-    const t = String(examObj.exam_type || '').toLowerCase();
-    if (t === 'thptqg' || t === 'vsat' || t === 'dgnl') return true;
-    const title = String(examObj.title || '').toLowerCase();
-    return (
-      title.includes('thi thử') ||
-      title.includes('thpt') ||
-      title.includes('tốt nghiệp') ||
-      title.includes('quốc gia') ||
-      title.includes('v-sat') ||
-      title.includes('vsat') ||
-      title.includes('đgnl') ||
-      title.includes('tsa') ||
-      title.includes('hsa') ||
-      title.includes('mô phỏng')
-    );
-  };
-
+  // Chỉ tính đề Giữa kỳ, Cuối kỳ và Đề thi thử THPTQG (loại trừ VSAT, ĐGNL/TSA, KT thường xuyên, luyện theo chủ đề)
   const examById = new Map<string, any>(exams.map((e: any) => [e.id, e]));
   const mockExamResults = examResults.filter((r: any) => {
     const joinedExam = Array.isArray(r.exams) ? r.exams[0] : r.exams;
-    return isMockExam(joinedExam || examById.get(r.exam_id));
+    return isTieringEligibleExam(joinedExam || examById.get(r.exam_id));
   });
 
   const hasMockData = mockExamResults.length > 0;
-  const resultsForTiering = hasMockData ? mockExamResults : examResults;
+  const resultsForTiering = mockExamResults;
   const tierBasisLabel = hasMockData
-    ? 'Phân tầng theo ĐTB luyện đề thi thử'
-    : 'Tạm tính theo ĐTB đề luyện tập (chưa có lượt thi thử)';
+    ? 'Phân tầng theo ĐTB Giữa kỳ, Cuối kỳ & Thi thử'
+    : 'Chưa có lượt làm đề Giữa kỳ, Cuối kỳ & Thi thử';
 
   const mockScoresList = resultsForTiering.map((r: any) => Number(r.score || 0));
   const mockAverageScore =

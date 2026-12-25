@@ -465,7 +465,7 @@ export default function TeacherProfileHero({
 
                 <div className="bg-[#F8FAFC] dark:bg-[#0D2063]/70 rounded-lg px-2 py-1.5 border border-[#E2E8F0] dark:border-[#1B317A]">
                   <span className="block text-[9px] font-bold text-[#64748B] dark:text-slate-400 uppercase">
-                    Đề thi thử
+                    GK/CK & Thi thử
                   </span>
                   <span className="block text-sm font-black font-heading text-[#14213D] dark:text-white leading-tight mt-0.5">
                     {mockExamAttemptsCount}{' '}
@@ -547,7 +547,7 @@ export default function TeacherProfileHero({
                   </button>
                 ) : (
                   <span className="px-1.5 py-0.5 rounded-md bg-purple-50 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/30 text-[9px] font-extrabold shrink-0">
-                    ĐTB thi thử
+                    ĐTB GK/CK/Thi thử
                   </span>
                 )}
               </div>

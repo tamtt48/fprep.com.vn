@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { useAutoRefreshOnExamResults } from '@/hooks/useAutoRefreshOnExamResults';
+import { isHonorRollEligibleExam } from '@/lib/examUtils';
 
 export interface ClassItem {
   id: string;
@@ -311,15 +312,19 @@ export default function TeacherLeaderboardClient({
   const studentRankings = useMemo(() => {
     // 1. Lọc examResults theo môn học, đề thi và chu kỳ thời gian
     const filteredResults = examResults.filter(r => {
+      const examObj = (Array.isArray(r.exams) ? r.exams[0] : r.exams) || examMap.get(r.exam_id);
+
       // Lọc theo môn học
       if (selectedSubjectId !== 'all') {
-        const subjId = r.exams?.subject_id || examMap.get(r.exam_id)?.subject_id;
+        const subjId = examObj?.subject_id;
         if (subjId !== selectedSubjectId) return false;
       }
 
-      // Lọc theo đề thi cụ thể nếu chọn
+      // Lọc theo đề thi cụ thể nếu chọn; khi xếp hạng chung ('all') chỉ tính đề vinh danh hợp lệ
       if (selectedExamId !== 'all') {
         if (r.exam_id !== selectedExamId) return false;
+      } else if (!isHonorRollEligibleExam(examObj)) {
+        return false;
       }
 
       // Lọc theo chu kỳ thời gian (Tuần / Tháng)

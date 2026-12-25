@@ -7,6 +7,7 @@ import {
   Check, ChevronRight, BookOpen, AlertCircle, Eye
 } from 'lucide-react';
 import Link from 'next/link';
+import { isHonorRollEligibleExam } from '@/lib/examUtils';
 
 export interface StudentLeaderboardProps {
   students: any[];
@@ -172,10 +173,12 @@ export default function StudentHomeLeaderboard({
 
   // Tính toán bảng xếp hạng
   const { top3, top7, totalActiveStudents, currentStudentRank } = useMemo(() => {
-    // 1. Lọc examResults
+    // 1. Lọc examResults (chỉ tính KT thường xuyên, giữa kỳ, cuối kỳ và đề thi thử)
     const filteredResults = examResults.filter(r => {
+      const examObj = Array.isArray(r.exams) ? r.exams[0] : r.exams;
+      if (!isHonorRollEligibleExam(examObj)) return false;
+
       if (selectedSubjectId !== 'all') {
-        const examObj = Array.isArray(r.exams) ? r.exams[0] : r.exams;
         const sId = examObj?.subject_id;
         if (sId !== selectedSubjectId) return false;
       }
