@@ -1853,6 +1853,36 @@ export default function TeacherExamsClient({
                         >
                           {exam.title}
                         </h4>
+
+                        {/* Link gửi trực tiếp cho học sinh */}
+                        <div className="flex items-center gap-1.5 max-w-full bg-[#F8FAFC] dark:bg-[#0D226B]/60 border border-[#E2E8F0] dark:border-[#1B317A] rounded-lg px-2.5 py-1">
+                          <Link2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                          <input
+                            type="text"
+                            readOnly
+                            value={mounted ? buildExamShareUrl(exam.id) : `/dashboard/student/exams/${encodeURIComponent(exam.id)}`}
+                            onFocus={(e) => e.currentTarget.select()}
+                            onClick={(e) => e.currentTarget.select()}
+                            className="flex-1 min-w-0 bg-transparent text-[11px] font-mono text-[#475569] dark:text-slate-300 focus:outline-none truncate"
+                            aria-label={`Link gửi học sinh cho đề ${exam.title}`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleCopyExamLink(exam.id)}
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 flex items-center gap-1 transition-all cursor-pointer ${
+                              copiedExamLinkId === exam.id
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20'
+                            }`}
+                            title="Sao chép link gửi học sinh"
+                          >
+                            {copiedExamLinkId === exam.id ? (
+                              <><Check className="h-3 w-3" /> Đã copy</>
+                            ) : (
+                              <><Copy className="h-3 w-3" /> Copy</>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </div>
 
@@ -2081,6 +2111,36 @@ export default function TeacherExamsClient({
                       >
                         {exam.title}
                       </h4>
+
+                      {/* Link gửi trực tiếp cho học sinh */}
+                      <div className="flex items-center gap-1.5 max-w-full bg-[#F8FAFC] dark:bg-[#0D226B]/60 border border-[#E2E8F0] dark:border-[#1B317A] rounded-lg px-2.5 py-1.5">
+                        <Link2 className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                        <input
+                          type="text"
+                          readOnly
+                          value={mounted ? buildExamShareUrl(exam.id) : `/dashboard/student/exams/${encodeURIComponent(exam.id)}`}
+                          onFocus={(e) => e.currentTarget.select()}
+                          onClick={(e) => e.currentTarget.select()}
+                          className="flex-1 min-w-0 bg-transparent text-[11px] font-mono text-[#475569] dark:text-slate-300 focus:outline-none truncate"
+                          aria-label={`Link gửi học sinh cho đề ${exam.title}`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => handleCopyExamLink(exam.id)}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded shrink-0 flex items-center gap-1 transition-all cursor-pointer ${
+                            copiedExamLinkId === exam.id
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20'
+                          }`}
+                          title="Sao chép link gửi học sinh"
+                        >
+                          {copiedExamLinkId === exam.id ? (
+                            <><Check className="h-3 w-3" /> Đã copy</>
+                          ) : (
+                            <><Copy className="h-3 w-3" /> Copy</>
+                          )}
+                        </button>
+                      </div>
 
                       {/* Trạng thái Giao bài cho lớp */}
                       <div className="pt-1">
