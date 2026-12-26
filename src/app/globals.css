@@ -773,5 +773,34 @@ img, video, iframe {
   font-style: normal !important;
 }
 
+/* =========================================================================
+   CẢI THIỆN KHẢ NĂNG ĐỌC TRÊN ĐIỆN THOẠI (< 640px) — GIỮ NGUYÊN MÁY TÍNH
+   - Nội dung cần đọc tối thiểu 12px
+   - Nhãn trang trí / badge tối thiểu 11px
+   ========================================================================= */
+@media (max-width: 639px) {
+  .text-\[8px\],
+  .text-\[9px\],
+  .text-\[10px\] {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  .text-\[11px\] {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+
+  :is(p, td, th, li, dd, dt, label, input, select, textarea, button, a):is(
+    .text-\[8px\],
+    .text-\[9px\],
+    .text-\[10px\],
+    .text-\[11px\]
+  ) {
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+  }
+}
+
 
 

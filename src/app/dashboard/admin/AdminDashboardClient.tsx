@@ -3536,26 +3536,82 @@ export default function AdminDashboardClient({
                     <td colSpan={5} className="p-8 text-center text-[#64748B] dark:text-slate-400 font-semibold italic">Chưa có nhật ký bảo mật nào được ghi nhận.</td>
                   </tr>
                 ) : (
-                  auditLogs.map(log => (
-                    <tr key={log.id} className="border-b border-[#E2E8F0] dark:border-[#1B317A] hover:bg-[#F1F5F9]/60 dark:hover:bg-[#0D226B]/30 transition-colors text-xs">
-                      <td className="p-4 font-bold text-[#14213D] dark:text-white">{log.actor?.email || 'Hệ thống tự động'}</td>
-                      <td className="p-4">
-                        <span className="bg-[#1746D1]/10 text-[#1746D1] dark:bg-cyan-500/20 dark:text-cyan-300 border border-[#1746D1]/20 px-2.5 py-1 rounded-lg font-mono font-bold text-xs inline-block">
-                          {log.action}
-                        </span>
-                      </td>
-                      <td className="p-4 font-mono text-[#64748B] dark:text-slate-400 font-bold">{log.target_table}</td>
-                      <td className="p-4 space-y-1">
-                        <div className="bg-[#F8FAFC] dark:bg-[#081736] p-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#1B317A] font-mono max-w-sm overflow-x-auto text-[10px]">
-                          <div><strong className="text-red-500 font-bold">Cũ:</strong> {JSON.stringify(log.old_values)}</div>
-                          <div className="mt-1"><strong className="text-emerald-500 font-bold">Mới:</strong> {JSON.stringify(log.new_values)}</div>
-                        </div>
-                      </td>
-                      <td className="p-4 whitespace-nowrap text-[#64748B] dark:text-slate-400 font-semibold">
-                        {safeDateTimeFormat(log.created_at)}
-                      </td>
-                    </tr>
-                  ))
+                  auditLogs.map(log => {
+                    const actionLabels: Record<string, string> = {
+                      BATCH_DELETE_CLASSES: 'Xoá hàng loạt lớp học',
+                      BATCH_DELETE_STUDENTS_FILTER: 'Xoá hàng loạt học sinh (theo lọc)',
+                      BATCH_DELETE_TEACHERS_FILTER: 'Xoá hàng loạt giáo viên (theo lọc)',
+                      BATCH_DELETE_USERS: 'Xoá hàng loạt tài khoản',
+                      CREATE_CLASS: 'Tạo lớp học mới',
+                      CREATE_USER_PROFILE: 'Tạo hồ sơ người dùng',
+                      DELETE_CLASS: 'Xoá lớp học',
+                      DELETE_USER_PROFILE: 'Xoá hồ sơ người dùng',
+                      RECORD_EXAM_AUTHOR: 'Ghi nhận tác giả đề thi',
+                      SET_CLASS_BACKGROUND: 'Đổi ảnh nền lớp học',
+                      UPDATE_CLASS: 'Cập nhật lớp học',
+                      UPDATE_CLASS_TEACHER_ASSIGNMENTS: 'Cập nhật phân công giáo viên',
+                      UPDATE_PROFILE_DETAILS: 'Cập nhật thông tin hồ sơ',
+                      UPDATE_PROFILE_ROLE: 'Cập nhật vai trò tài khoản',
+                      UPSERT_USER_PROFILE_UPDATE: 'Thêm/Cập nhật hồ sơ người dùng',
+                      UPDATE_STUDENT_PROFILE_SETTINGS: 'Cập nhật thiết lập hồ sơ học sinh',
+                      UPDATE_TEACHER_PROFILE_SETTINGS: 'Cập nhật thiết lập hồ sơ giáo viên',
+                      UPDATE_STUDENT_LEARNING_PLAN: 'Cập nhật lộ trình học tập cá nhân',
+                    };
+                    const maskDataImages = (val: any): any => {
+                      if (typeof val === 'string') {
+                        return val.startsWith('data:image') ? '[ảnh]' : val;
+                      }
+                      if (Array.isArray(val)) return val.map(maskDataImages);
+                      if (val && typeof val === 'object') {
+                        const out: Record<string, any> = {};
+                        for (const [k, v] of Object.entries(val)) {
+                          out[k] = maskDataImages(v);
+                        }
+                        return out;
+                      }
+                      return val;
+                    };
+                    const vnAction = actionLabels[log.action] || log.action;
+                    const safeOldJson = JSON.stringify(maskDataImages(log.old_values), null, 2);
+                    const safeNewJson = JSON.stringify(maskDataImages(log.new_values), null, 2);
+
+                    return (
+                      <tr key={log.id} className="border-b border-[#E2E8F0] dark:border-[#1B317A] hover:bg-[#F1F5F9]/60 dark:hover:bg-[#0D226B]/30 transition-colors text-xs">
+                        <td className="p-4 font-bold text-[#14213D] dark:text-white">{log.actor?.email || 'Hệ thống tự động'}</td>
+                        <td className="p-4">
+                          <div className="flex flex-col gap-1 items-start">
+                            <span className="font-bold text-xs text-[#14213D] dark:text-white">
+                              {vnAction}
+                            </span>
+                            <span className="bg-[#1746D1]/10 text-[#1746D1] dark:bg-cyan-500/20 dark:text-cyan-300 border border-[#1746D1]/20 px-2 py-0.5 rounded-md font-mono font-semibold text-[11px] inline-block">
+                              {log.action}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="p-4 font-mono text-[#64748B] dark:text-slate-400 font-bold">{log.target_table}</td>
+                        <td className="p-4">
+                          <details className="group max-w-sm">
+                            <summary className="cursor-pointer select-none inline-flex items-center gap-1.5 text-xs font-bold text-[#1746D1] dark:text-cyan-300 hover:underline list-none">
+                              <span>Xem chi tiết JSON</span>
+                            </summary>
+                            <div className="mt-2 bg-[#F8FAFC] dark:bg-[#081736] p-2.5 rounded-xl border border-[#E2E8F0] dark:border-[#1B317A] font-mono overflow-x-auto text-[11px] space-y-1.5">
+                              <div>
+                                <strong className="text-red-500 font-bold">Cũ:</strong>
+                                <pre className="whitespace-pre-wrap break-all m-0 mt-0.5 text-[#334155] dark:text-slate-200">{safeOldJson}</pre>
+                              </div>
+                              <div>
+                                <strong className="text-emerald-600 dark:text-emerald-400 font-bold">Mới:</strong>
+                                <pre className="whitespace-pre-wrap break-all m-0 mt-0.5 text-[#334155] dark:text-slate-200">{safeNewJson}</pre>
+                              </div>
+                            </div>
+                          </details>
+                        </td>
+                        <td className="p-4 whitespace-nowrap text-[#64748B] dark:text-slate-400 font-semibold">
+                          {safeDateTimeFormat(log.created_at)}
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
