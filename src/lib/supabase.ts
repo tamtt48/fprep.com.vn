@@ -64,7 +64,11 @@ export async function getSupabaseServerClient() {
   return supabaseAdmin || createSupabaseClient();
 }
 
-export const JWT_SECRET = process.env.SUPABASE_JWT_SECRET || 'fprep-lms-jwt-secret-secure-2026';
+const FALLBACK_JWT_SECRET = 'fprep-lms-jwt-secret-secure-2026';
+if (typeof window === 'undefined' && !process.env.SUPABASE_JWT_SECRET) {
+  console.warn('[SECURITY] Thiếu biến môi trường SUPABASE_JWT_SECRET — đang dùng khoá dự phòng. Vui lòng cấu hình SUPABASE_JWT_SECRET trên Vercel/môi trường chạy.');
+}
+export const JWT_SECRET = process.env.SUPABASE_JWT_SECRET || FALLBACK_JWT_SECRET;
 
 /**
  * Xác thực token session một cách an toàn và nhất quán trên toàn bộ Server Components & API.

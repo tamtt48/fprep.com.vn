@@ -27,10 +27,10 @@ export default async function StudentLeaderboardPage() {
     allExamsRes,
     studentsRes
   ] = await Promise.all([
-    supabase.from('subjects').select('*').order('name'),
-    supabase.from('classes').select('*').order('name'),
-    supabase.from('exams').select('*, subjects(*)').order('created_at', { ascending: false }),
-    supabase.from('student_details').select('*, classes(*)')
+    supabase.from('subjects').select('id, name, group_type').order('name'),
+    supabase.from('classes').select('id, name, group_type, academic_year').order('name'),
+    supabase.from('exams').select('id, title, subject_id, exam_type, duration_minutes, created_at, subjects(name)').order('created_at', { ascending: false }),
+    supabase.from('student_details').select('student_id, full_name, mshs, class_id, classes(id, name)')
   ]);
 
   const allSubjects = subjectsRes.data || [];
@@ -39,7 +39,7 @@ export default async function StudentLeaderboardPage() {
   const studentList = studentsRes.data || [];
   const studentUserIds = studentList.map((s: any) => s.student_id);
 
-  // Lấy kết quả thi, profile và ảnh đại diện mới nhất của học sinh
+  // Lấy kết quả thi, email (chỉ dùng phía máy chủ để suy ra tên hiển thị khi thiếu full_name) và ảnh đại diện
   const [examResultsRes, profilesRes, avatarLogsRes] = await Promise.all([
     supabase
       .from('exam_results')
@@ -47,7 +47,7 @@ export default async function StudentLeaderboardPage() {
       .order('created_at', { ascending: false }),
     supabase
       .from('profiles')
-      .select('*')
+      .select('id, email')
       .in('id', studentUserIds.length > 0 ? studentUserIds : [crypto.randomUUID()]),
     supabase
       .from('audit_logs')
@@ -58,6 +58,13 @@ export default async function StudentLeaderboardPage() {
       .limit(2000)
   ]);
 
+  const emailNameMap = new Map<string, string>();
+  (profilesRes.data || []).forEach((p: any) => {
+    if (p?.id && typeof p.email === 'string' && p.email.includes('@')) {
+      emailNameMap.set(p.id, p.email.split('@')[0]);
+    }
+  });
+
   const avatarMap = new Map<string, string>();
   (avatarLogsRes.data || []).forEach((log: any) => {
     if (!log?.target_id || avatarMap.has(log.target_id)) return;
@@ -67,13 +74,17 @@ export default async function StudentLeaderboardPage() {
     }
   });
 
+  // Chỉ truyền đúng các trường hiển thị công khai trên Bảng xếp hạng — KHÔNG gửi email của học sinh khác
   const enrichedStudents = studentList.map((s: any) => ({
-    ...s,
-    avatar_url: avatarMap.get(s.student_id) || s.avatar_url || null,
+    student_id: s.student_id,
+    full_name: (s.full_name && String(s.full_name).trim()) || emailNameMap.get(s.student_id) || 'Học sinh',
+    mshs: s.mshs || '',
+    class_id: s.class_id || null,
+    classes: s.classes || null,
+    avatar_url: avatarMap.get(s.student_id) || null,
   }));
 
   const examResults = examResultsRes.data || [];
-  const studentProfiles = profilesRes.data || [];
 
   return (
     <div className="space-y-6 w-full animate-fade-in">
@@ -88,7 +99,7 @@ export default async function StudentLeaderboardPage() {
         classes={allClasses}
         assignedClassIds={[]}
         students={enrichedStudents}
-        studentProfiles={studentProfiles}
+        studentProfiles={[]}
         exams={allExams}
         examResults={examResults as any}
       />

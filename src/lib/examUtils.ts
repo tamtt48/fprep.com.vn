@@ -499,3 +499,59 @@ export function getExamQuestionsInOrder<T extends { exam_id?: string | null; ord
     })
     .map(entry => entry.item);
 }
+
+/**
+ * Chuẩn hoá và nhận diện loại câu hỏi (mcq | tf | saq | matching) dùng chung cho cả Server và Client.
+ */
+export function resolveQuestionType(q: {
+  question_type?: string | null;
+  type?: string | null;
+  options?: any;
+  correct_answer?: any;
+  content?: string | null;
+}): QuestionType {
+  const declaredType = q.question_type || q.type;
+  if (declaredType === 'matching') return 'matching';
+
+  let rawOpts: any = q.options;
+  if (typeof rawOpts === 'string') {
+    try { rawOpts = parseAndRepairJson(rawOpts); } catch {}
+  }
+  if (isMatchingOptionsData(rawOpts) || isMatchingAnswerData(q.correct_answer)) {
+    return 'matching';
+  }
+
+  if (declaredType === 'tf' || declaredType === 'saq') return declaredType;
+
+  const contentLower = (q.content || '').toLowerCase();
+  const isTfByContent =
+    contentLower.includes('đúng hoặc sai') ||
+    contentLower.includes('đúng sai') ||
+    contentLower.includes('tính đúng/sai') ||
+    contentLower.includes('tính đúng sai') ||
+    contentLower.includes('xét tính đúng') ||
+    contentLower.includes('mệnh đề sau');
+
+  if (declaredType === 'mcq') {
+    const hasOptionsArray = Array.isArray(rawOpts) && rawOpts.length > 0;
+    if (!hasOptionsArray) return 'saq';
+    if (isTfByContent) return 'tf';
+    return 'mcq';
+  }
+
+  if (isTfByContent) return 'tf';
+
+  if (typeof q.correct_answer === 'object' && q.correct_answer !== null && !Array.isArray(q.correct_answer)) {
+    return 'tf';
+  }
+  if (typeof q.correct_answer === 'string') {
+    try {
+      const parsedCa = parseAndRepairJson(q.correct_answer);
+      if (typeof parsedCa === 'object' && parsedCa !== null && !Array.isArray(parsedCa)) return 'tf';
+    } catch {}
+  }
+
+  const hasOptionsArray = Array.isArray(rawOpts) && rawOpts.length > 0;
+  if (!hasOptionsArray) return 'saq';
+  return 'mcq';
+}

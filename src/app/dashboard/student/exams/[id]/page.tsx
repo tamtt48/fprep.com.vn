@@ -2,6 +2,8 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { supabaseAdmin, verifySessionToken } from '@/lib/supabase';
 import { sanitizeNextPath } from '@/lib/authRedirect';
+import { resolveQuestionType } from '@/lib/examUtils';
+import { generateGuidedHint } from '@/lib/guidedHintHelper';
 import ExamSessionClient from './ExamSessionClient';
 
 interface PageProps {
@@ -18,7 +20,7 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
   const safeNext = sanitizeNextPath(`/dashboard/student/exams/${examId}${querySuffix}`);
   const loginRedirectUrl = safeNext ? `/?next=${encodeURIComponent(safeNext)}` : '/';
 
-  // 1. Kiểm tra xác thực của học sinh
+  // 1. Kiểm tra xác thực của người dùng
   const cookieStore = await cookies();
   const token = cookieStore.get('supabase-jwt')?.value || '';
   if (!token) {
@@ -55,33 +57,60 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
     redirect('/dashboard/student');
   }
 
-  const { data: questions } = await supabaseAdmin
+  const { data: rawQuestions } = await supabaseAdmin
     .from('questions')
     .select('*')
     .eq('exam_id', examId)
     .order('order_index', { ascending: true });
 
+  // Quyền xem trước CHỈ dựa vào vai trò đã xác thực trong token, không tin ?preview=teacher
   const isTeacherPreview =
     payload.role === 'teacher' ||
     payload.role === 'head_of_department' ||
-    payload.role === 'admin' ||
-    resolvedSearchParams?.preview === 'teacher';
+    payload.role === 'admin';
+
+  // Với học sinh: TUYỆT ĐỐI không gửi correct_answer, correct_option_index, explanation xuống client.
+  // Tính sẵn question_type và guided_hint (chuỗi gợi ý không lộ đáp án) ở phía máy chủ.
+  const subjectName = exam.subjects?.name || '';
+  const safeQuestions = (rawQuestions || []).map((q: any) => {
+    const resolvedType = resolveQuestionType(q);
+    if (isTeacherPreview) {
+      return {
+        ...q,
+        question_type: resolvedType,
+      };
+    }
+
+    const guidedHint = generateGuidedHint({ ...q, question_type: resolvedType }, subjectName);
+    const {
+      correct_answer: _ca,
+      correct_option_index: _coi,
+      explanation: _exp,
+      ...rest
+    } = q;
+
+    return {
+      ...rest,
+      question_type: resolvedType,
+      guided_hint: guidedHint,
+    };
+  });
 
   // 3. Lấy toàn bộ lịch sử các lần làm bài trước đó của học sinh cho đề thi này
   const { data: previousResults } = isTeacherPreview
     ? { data: [] }
     : await supabaseAdmin
         .from('exam_results')
-        .select('*')
+        .select('id, exam_id, student_id, score, correct_answers, total_questions, time_spent_seconds, answers, created_at')
         .eq('exam_id', examId)
         .eq('student_id', studentId)
         .order('created_at', { ascending: false });
 
   return (
     <div className="w-full min-h-screen">
-      <ExamSessionClient 
-        exam={exam} 
-        questions={questions || []} 
+      <ExamSessionClient
+        exam={exam}
+        questions={safeQuestions}
         studentId={studentId}
         previousResults={previousResults || []}
         initialStudyMode={initialMode}

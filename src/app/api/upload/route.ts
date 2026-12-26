@@ -1,17 +1,57 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import crypto from 'crypto';
+import { verifySessionToken } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10MB
+const ALLOWED_IMAGE_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+]);
+
 export async function POST(req: NextRequest) {
   try {
+    const authHeader = req.headers.get('authorization') || '';
+    let token = authHeader.replace(/^Bearer\s+/i, '').trim();
+    if (!token) {
+      const cookieStore = await cookies();
+      token = cookieStore.get('supabase-jwt')?.value || '';
+    }
+    if (!token) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
+    const payload = verifySessionToken(token);
+    if (!payload || !payload.sub) {
+      return NextResponse.json({ error: 'Phiên đăng nhập không hợp lệ' }, { status: 401 });
+    }
+
     const formData = await req.formData();
     const file = formData.get('file') as Blob | null;
     const folder = (formData.get('folder') as string) || 'fprep_exams';
 
     if (!file) {
       return NextResponse.json({ error: 'Không tìm thấy file tải lên' }, { status: 400 });
+    }
+
+    const mimeTypeRaw = (file.type || '').toLowerCase().trim();
+    if (!ALLOWED_IMAGE_MIME_TYPES.has(mimeTypeRaw)) {
+      return NextResponse.json(
+        { error: 'Chỉ cho phép tải lên file ảnh (JPEG, PNG, WebP, GIF).' },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return NextResponse.json(
+        { error: 'Dung lượng ảnh vượt quá giới hạn cho phép (tối đa 10MB).' },
+        { status: 413 }
+      );
     }
 
     // Đọc cấu hình Cloudinary (Mặc định: Cloud name: l0mwvhia, Upload preset: FPREPLMS)

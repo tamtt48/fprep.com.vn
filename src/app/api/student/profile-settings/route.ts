@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { supabaseAdmin, getSupabaseServerClient, JWT_SECRET } from '@/lib/supabase';
-import jwt from 'jsonwebtoken';
+import { supabaseAdmin, getSupabaseServerClient, verifySessionToken } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -19,13 +18,7 @@ async function getAuthenticatedStudent(request?: Request) {
 
   if (!token) return null;
 
-  let decoded: any = null;
-  try {
-    decoded = jwt.verify(token, JWT_SECRET);
-  } catch {
-    decoded = jwt.decode(token);
-  }
-
+  const decoded = verifySessionToken(token);
   if (!decoded || !decoded.sub) return null;
 
   const studentId = String(decoded.sub);
