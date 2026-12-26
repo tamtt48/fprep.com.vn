@@ -1226,102 +1226,90 @@ export default function AdminDashboardClient({
       {activeTab === 'home' && (
         <div className="space-y-6">
           {/* ==================================================== */}
-          {/* 6 THẺ CHỈ SỐ SYSTEM OVERVIEW CHUẨN FUTURE BLUE 2.0 */}
+          {/* 6 THẺ CHỈ SỐ SYSTEM OVERVIEW ĐỒNG BỘ */}
           {/* ==================================================== */}
-          <div className="grid gap-3 sm:gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
             {/* Card 1: Tổng tài khoản */}
-            <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Tài khoản</span>
-                <div className="w-9 h-9 rounded-xl bg-[#1746D1]/10 text-[#1746D1] dark:bg-cyan-500/20 dark:text-cyan-300 flex items-center justify-center font-bold shrink-0 border border-[#1746D1]/20 group-hover:scale-105 transition-transform">
-                  <Users className="h-4.5 w-4.5" />
-                </div>
+            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Tài khoản</span>
+                <Users className="h-4 w-4 text-[#94A3B8] shrink-0" />
               </div>
               <div>
-                <h4 className="text-2xl sm:text-3xl font-black font-heading text-[#14213D] dark:text-white m-0 tracking-tight">
+                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
                   {profiles.length}
                 </h4>
-                <span className="text-[10px] text-emerald-600 font-bold block mt-0.5">Toàn hệ thống</span>
+                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Toàn hệ thống</span>
               </div>
             </div>
 
             {/* Card 2: Học sinh */}
-            <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Học sinh THPT</span>
-                <div className="w-9 h-9 rounded-xl bg-[#00DFFF]/15 text-[#087CFF] dark:text-cyan-300 flex items-center justify-center font-bold shrink-0 border border-[#00DFFF]/30 group-hover:scale-105 transition-transform">
-                  <GraduationCap className="h-4.5 w-4.5" />
-                </div>
+            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Học sinh</span>
+                <GraduationCap className="h-4 w-4 text-[#94A3B8] shrink-0" />
               </div>
               <div>
-                <h4 className="text-2xl sm:text-3xl font-black font-heading text-[#14213D] dark:text-white m-0 tracking-tight">
+                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
                   {profiles.filter(p => p.role === 'student').length}
                 </h4>
-                <span className="text-[10px] text-[#64748B] dark:text-slate-400 font-bold block mt-0.5">Khối 12 FPT School</span>
+                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Khối 12 FPT School</span>
               </div>
             </div>
 
             {/* Card 3: Giáo viên & HOD */}
-            <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Giáo viên & HOD</span>
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold shrink-0 border border-emerald-500/20 group-hover:scale-105 transition-transform">
-                  <Building2 className="h-4.5 w-4.5" />
-                </div>
+            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Giáo viên</span>
+                <Building2 className="h-4 w-4 text-[#94A3B8] shrink-0" />
               </div>
               <div>
-                <h4 className="text-2xl sm:text-3xl font-black font-heading text-[#14213D] dark:text-white m-0 tracking-tight">
+                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
                   {profiles.filter(p => p.role === 'teacher' || p.role === 'head_of_department').length}
                 </h4>
-                <span className="text-[10px] text-emerald-600 font-bold block mt-0.5">Phụ trách bộ môn</span>
+                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">GV &amp; Tổ trưởng</span>
               </div>
             </div>
 
             {/* Card 4: Đề thi khảo thí */}
-            <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Ngân hàng Đề thi</span>
-                <div className="w-9 h-9 rounded-xl bg-[#087CFF]/10 text-[#087CFF] flex items-center justify-center font-bold shrink-0 border border-[#087CFF]/20 group-hover:scale-105 transition-transform">
-                  <ClipboardList className="h-4.5 w-4.5" />
-                </div>
+            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Ngân hàng đề</span>
+                <ClipboardList className="h-4 w-4 text-[#0F3D9E] dark:text-cyan-400 shrink-0" />
               </div>
               <div>
-                <h4 className="text-2xl sm:text-3xl font-black font-heading text-[#14213D] dark:text-white m-0 tracking-tight">
+                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
                   {exams.length}
                 </h4>
-                <span className="text-[10px] text-[#087CFF] font-bold block mt-0.5">Đề kiểm tra & Luyện thi</span>
+                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Đề kiểm tra &amp; luyện thi</span>
               </div>
             </div>
 
             {/* Card 5: Câu hỏi trắc nghiệm */}
-            <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Ngân hàng Câu hỏi</span>
-                <div className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 flex items-center justify-center font-bold shrink-0 border border-teal-500/20 group-hover:scale-105 transition-transform">
-                  <HelpCircle className="h-4.5 w-4.5" />
-                </div>
+            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Câu hỏi</span>
+                <HelpCircle className="h-4 w-4 text-[#94A3B8] shrink-0" />
               </div>
               <div>
-                <h4 className="text-2xl sm:text-3xl font-black font-heading text-[#14213D] dark:text-white m-0 tracking-tight">
+                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
                   {questions.length}
                 </h4>
-                <span className="text-[10px] text-teal-600 font-bold block mt-0.5">MCQ / Đúng-Sai / Điền số</span>
+                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">MCQ / Đ-S / Điền số</span>
               </div>
             </div>
 
             {/* Card 6: Tổng lượt nộp bài */}
-            <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-4 sm:p-4.5 shadow-2xs hover:shadow-md hover:border-[#087CFF] transition-all flex flex-col justify-between gap-3 group">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Lượt làm bài</span>
-                <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center font-bold shrink-0 border border-rose-500/20 group-hover:scale-105 transition-transform">
-                  <TrendingUp className="h-4.5 w-4.5" />
-                </div>
+            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Lượt làm bài</span>
+                <TrendingUp className="h-4 w-4 text-[#047857] dark:text-emerald-400 shrink-0" />
               </div>
               <div>
-                <h4 className="text-2xl sm:text-3xl font-black font-heading text-[#14213D] dark:text-white m-0 tracking-tight">
+                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#047857] dark:text-emerald-400 m-0 tracking-tight">
                   {examResults.length}
                 </h4>
-                <span className="text-[10px] text-rose-600 font-bold block mt-0.5">Toàn thời gian</span>
+                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Toàn thời gian</span>
               </div>
             </div>
           </div>

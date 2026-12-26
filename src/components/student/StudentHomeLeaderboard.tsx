@@ -379,17 +379,16 @@ export default function StudentHomeLeaderboard({
         </div>
       </div>
 
-      {/* 3. CHỌN CHU KỲ THỜI GIAN: TUẦN 1, 2, 3, 4, TUẦN HIỆN TẠI (LIVE) & TỔNG KẾT 4 TUẦN (CẢ THÁNG) */}
-      <div className="p-3.5 rounded-2xl bg-[#F8FAFC] dark:bg-[#0D2063]/70 border border-[#E2E8F0] dark:border-[#1B317A] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      {/* 3. CHỌN CHU KỲ THỜI GIAN: 1 HÀNG GỌN GÀNG TRÊN DESKTOP */}
+      <div className="p-3 rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5">
         
         {/* Chọn Tháng */}
-        <div className="flex items-center gap-2 text-xs font-bold text-[#14213D] dark:text-slate-200 shrink-0">
-          <Calendar className="w-4 h-4 text-[#1746D1] dark:text-[#00DFFF]" />
-          <span>Tháng:</span>
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#0F172A] dark:text-slate-200 shrink-0">
+          <Calendar className="w-4 h-4 text-[#0F3D9E] dark:text-cyan-400" />
           <select
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
-            className="h-8.5 px-2.5 rounded-lg bg-white dark:bg-[#0B1B55] border border-[#E2E8F0] dark:border-[#1B317A] text-[#14213D] dark:text-white text-xs font-bold focus:border-[#1746D1] transition-colors cursor-pointer"
+            className="h-8 px-2.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1B317A] text-[#0F172A] dark:text-white text-xs font-semibold focus:outline-none focus:border-[#0F3D9E] transition-colors cursor-pointer"
           >
             {availableMonths.map(m => {
               const [y, mo] = m.split('-');
@@ -402,77 +401,71 @@ export default function StudentHomeLeaderboard({
           </select>
         </div>
 
-        {/* Chu kỳ Tuần / Tháng */}
-        <div className="flex items-center gap-1.5 flex-wrap overflow-x-auto">
-          {/* Tổng kết 4 tuần */}
+        {/* Chu kỳ Tuần / Tháng — cuộn ngang gọn trên màn nhỏ, 1 hàng trên desktop */}
+        <div className="flex items-center gap-1 overflow-x-auto pb-0.5 lg:pb-0">
           <button
             onClick={() => setTimePeriod('month_all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 border ${
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1 shrink-0 ${
               timePeriod === 'month_all'
-                ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-amber-500 shadow-sm font-extrabold'
-                : 'bg-white dark:bg-[#0B1B55] text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30 hover:bg-amber-50'
+                ? 'bg-[#0F172A] dark:bg-amber-500 text-white'
+                : 'bg-[#F8FAFC] dark:bg-[#0D2063] text-[#475569] dark:text-slate-300 hover:bg-[#EEF2F7]'
             }`}
           >
-            <Crown className="w-3 h-3" />
-            Tổng kết 4 Tuần (Cả tháng)
+            <Crown className="w-3 h-3 text-amber-400" />
+            Cả tháng
           </button>
 
-          {/* Tuần hiện tại */}
           <button
             onClick={() => setTimePeriod('current_week')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 border ${
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1 shrink-0 ${
               timePeriod === 'current_week'
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm font-extrabold'
-                : 'bg-white dark:bg-[#0B1B55] text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-50'
+                ? 'bg-[#047857] text-white'
+                : 'bg-[#F8FAFC] dark:bg-[#0D2063] text-[#475569] dark:text-slate-300 hover:bg-[#ECFDF5] hover:text-[#047857]'
             }`}
           >
             <Zap className="w-3 h-3" />
-            Tuần Hiện Tại (Live)
+            Tuần này
           </button>
 
-          {/* Tuần 1 */}
           <button
             onClick={() => setTimePeriod('week_1')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               timePeriod === 'week_1'
-                ? 'bg-[#1746D1] text-white border-[#1746D1] shadow-sm'
-                : 'bg-white dark:bg-[#0B1B55] text-[#475569] dark:text-slate-300 border-[#E2E8F0] dark:border-[#1B317A] hover:border-[#1746D1]/50 hover:text-[#1746D1]'
+                ? 'bg-[#0F3D9E] text-white'
+                : 'bg-[#F8FAFC] dark:bg-[#0D2063] text-[#475569] dark:text-slate-300 hover:bg-[#EEF4FF] hover:text-[#0F3D9E]'
             }`}
           >
             Tuần 1
           </button>
 
-          {/* Tuần 2 */}
           <button
             onClick={() => setTimePeriod('week_2')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               timePeriod === 'week_2'
-                ? 'bg-[#1746D1] text-white border-[#1746D1] shadow-sm'
-                : 'bg-white dark:bg-[#0B1B55] text-[#475569] dark:text-slate-300 border-[#E2E8F0] dark:border-[#1B317A] hover:border-[#1746D1]/50 hover:text-[#1746D1]'
+                ? 'bg-[#0F3D9E] text-white'
+                : 'bg-[#F8FAFC] dark:bg-[#0D2063] text-[#475569] dark:text-slate-300 hover:bg-[#EEF4FF] hover:text-[#0F3D9E]'
             }`}
           >
             Tuần 2
           </button>
 
-          {/* Tuần 3 */}
           <button
             onClick={() => setTimePeriod('week_3')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               timePeriod === 'week_3'
-                ? 'bg-[#1746D1] text-white border-[#1746D1] shadow-sm'
-                : 'bg-white dark:bg-[#0B1B55] text-[#475569] dark:text-slate-300 border-[#E2E8F0] dark:border-[#1B317A] hover:border-[#1746D1]/50 hover:text-[#1746D1]'
+                ? 'bg-[#0F3D9E] text-white'
+                : 'bg-[#F8FAFC] dark:bg-[#0D2063] text-[#475569] dark:text-slate-300 hover:bg-[#EEF4FF] hover:text-[#0F3D9E]'
             }`}
           >
             Tuần 3
           </button>
 
-          {/* Tuần 4 */}
           <button
             onClick={() => setTimePeriod('week_4')}
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
               timePeriod === 'week_4'
-                ? 'bg-[#1746D1] text-white border-[#1746D1] shadow-sm'
-                : 'bg-white dark:bg-[#0B1B55] text-[#475569] dark:text-slate-300 border-[#E2E8F0] dark:border-[#1B317A] hover:border-[#1746D1]/50 hover:text-[#1746D1]'
+                ? 'bg-[#0F3D9E] text-white'
+                : 'bg-[#F8FAFC] dark:bg-[#0D2063] text-[#475569] dark:text-slate-300 hover:bg-[#EEF4FF] hover:text-[#0F3D9E]'
             }`}
           >
             Tuần 4

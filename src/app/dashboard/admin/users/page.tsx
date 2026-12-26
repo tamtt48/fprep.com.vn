@@ -63,31 +63,27 @@ export default async function AdminUsersPage() {
   ]);
 
   return (
-    <div className="space-y-6 w-full animate-fade-in">
-      {/* ==================================================== */}
-      {/* WELCOME BANNER - QUẢN LÝ NGƯỜI DÙNG & HỌC THUẬT */}
-      {/* ==================================================== */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B1B55] via-[#1746D1] to-[#087CFF] p-6 sm:p-7 text-white shadow-xl shadow-blue-500/10 border border-[#00DFFF]/30">
-        <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#00DFFF]/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md px-3 py-0.5 text-xs font-bold text-[#00DFFF] border border-white/15">
-              <Users className="h-3.5 w-3.5" />
-              <span>FPT AI LEARNING &bull; QUẢN TRỊ TÀI KHOẢN & HỌC THUẬT</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black font-heading text-white m-0 uppercase tracking-tight">
-              Quản Lý Tài Khoản & Phân Quyền
+    <div className="space-y-5 w-full animate-fade-in">
+      <div className="rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1E357E] flex items-center justify-center shrink-0 text-[#0F3D9E] dark:text-cyan-300">
+            <Users className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400">
+              Quản trị tài khoản &amp; lớp học
+            </span>
+            <h1 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
+              Quản Lý Tài Khoản &amp; Phân Quyền
             </h1>
-            <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed m-0 font-medium">
-              Quản lý danh sách người dùng, phân cấp quyền hạn (Học sinh / Giáo viên / Trưởng bộ môn / Admin), tổ chức lớp học và phân công giảng dạy.
+            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
+              Phân quyền người dùng, tổ chức lớp khối 12 theo năm học và phân công giảng dạy.
             </p>
           </div>
-
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-xs shrink-0 self-start sm:self-center">
-            <span className="font-extrabold text-white">Tổng: {profilesData.length} tài khoản</span>
-          </div>
         </div>
+        <span className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1B317A] text-xs font-semibold tabular-nums text-[#0F172A] dark:text-white shrink-0 self-start sm:self-center">
+          {profilesData.length} tài khoản
+        </span>
       </div>
 
       <AdminDashboardClient

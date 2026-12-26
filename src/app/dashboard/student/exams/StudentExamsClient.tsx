@@ -383,71 +383,71 @@ export default function StudentExamsClient({
   const currentCategoryMeta = categories.find(c => c.id === activeCategory) || categories[0];
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-5 animate-fade-in">
       
-      {/* BANNER VINH DANH HỌC SINH KHẢO THÍ - FUTURE BLUE 2.0 */}
-      <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#1B317A] bg-gradient-to-r from-amber-50/90 via-white to-blue-50/70 dark:from-[#0B1B55] dark:via-[#12266B] dark:to-[#0B1B55] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm relative overflow-hidden">
-        <div className="flex items-center gap-3.5 relative z-10">
-          <div className="w-11 h-11 rounded-xl bg-amber-100/90 dark:bg-amber-400/20 border border-amber-300/80 dark:border-amber-400/40 flex items-center justify-center font-black text-amber-600 dark:text-amber-300 text-lg shrink-0">
-            <Trophy className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+      {/* THANH TRUY CẬP BẢNG VÀNG GỌN GÀNG */}
+      <div className="rounded-xl border border-[#E5E7EB] dark:border-[#1B317A] bg-white dark:bg-[#0B1B55]/85 px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-lg bg-[#FFFBEB] dark:bg-amber-400/15 border border-[#FDE68A] dark:border-amber-400/30 flex items-center justify-center shrink-0">
+            <Trophy className="h-4.5 w-4.5 text-[#D97706] dark:text-amber-400" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs sm:text-sm font-black text-[#14213D] dark:text-white uppercase tracking-wide">
-                Bảng Vàng Khảo Thí Theo Tuần & Tháng
+              <span className="text-xs sm:text-[13px] font-bold text-[#0F172A] dark:text-white">
+                Bảng vàng khảo thí tuần &amp; tháng
               </span>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/40">
-                Top 3 + Top 7
+              <span className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 hidden sm:inline">
+                Top 3 &amp; Top 7 mỗi môn
               </span>
             </div>
-            <p className="text-xs text-[#64748B] dark:text-slate-300 font-medium m-0 mt-0.5">
-              Làm bài thi để tích lũy điểm số và ghi danh vào Bảng Vàng Vinh Danh của từng môn học!
+            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5 truncate">
+              Làm bài thi để tích lũy điểm số và ghi danh trên bảng xếp hạng.
             </p>
           </div>
         </div>
 
         <Link
           href="/dashboard/student/leaderboard"
-          className="relative z-10 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0B1B55] via-[#1746D1] to-[#087CFF] hover:opacity-95 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-sm shrink-0 self-start sm:self-auto"
+          className="px-3.5 py-2 rounded-lg bg-[#0F172A] dark:bg-[#1746D1] hover:bg-[#1E293B] dark:hover:bg-[#087CFF] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0 self-start sm:self-auto"
         >
-          <span>Xem Bảng Vàng</span>
+          <span>Xem bảng vàng</span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
-      {/* BỘ CHỌN 2 CHẾ ĐỘ HỌC TẬP CHO HỌC SINH */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      {/* BỘ CHỌN 2 CHẾ ĐỘ LÀM BÀI */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => setStudyMode('practice')}
-          className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3.5 cursor-pointer ${
+          className={`p-4 rounded-xl border text-left transition-all flex items-start gap-3 cursor-pointer ${
             studyMode === 'practice'
-              ? 'bg-gradient-to-br from-[#0B1B55] via-[#1746D1] to-[#087CFF] border-[#087CFF] text-white shadow-md ring-2 ring-[#00DFFF]/35'
-              : 'bg-white dark:bg-[#0B1B55]/85 border-[#E2E8F0] dark:border-[#1B317A] hover:border-[#087CFF]/60 text-[#14213D] dark:text-white'
+              ? 'bg-[#0F3D9E] border-[#0F3D9E] text-white shadow-[0_6px_18px_-6px_rgba(15,61,158,0.45)]'
+              : 'bg-white dark:bg-[#0B1B55]/85 border-[#E5E7EB] dark:border-[#1B317A] hover:border-[#0F3D9E]/45 text-[#0F172A] dark:text-white'
           }`}
         >
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+          <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
             studyMode === 'practice'
-              ? 'bg-white/15 border-white/25 text-[#00DFFF]'
-              : 'bg-blue-50 dark:bg-blue-500/15 border-blue-200 dark:border-blue-500/30 text-[#1746D1] dark:text-cyan-400'
+              ? 'bg-white/15 border-white/25 text-white'
+              : 'bg-[#F8FAFC] dark:bg-[#0D2063] border-[#E5E7EB] dark:border-[#1E357E] text-[#475569] dark:text-slate-300'
           }`}>
-            <ClipboardList className="h-5 w-5" />
+            <ClipboardList className="h-4.5 w-4.5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs sm:text-sm font-black uppercase tracking-wide">
-                Chế độ 1: Luyện đề chuẩn
+              <span className="text-[13px] font-bold">
+                Luyện đề chuẩn
               </span>
               {studyMode === 'practice' && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white text-[#0B1B55]">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/20 text-white">
                   Đang chọn
                 </span>
               )}
             </div>
-            <p className={`text-xs font-medium m-0 mt-1 ${
-              studyMode === 'practice' ? 'text-blue-100/90' : 'text-[#64748B] dark:text-slate-400'
+            <p className={`text-xs m-0 mt-1 leading-relaxed ${
+              studyMode === 'practice' ? 'text-blue-100' : 'text-[#64748B] dark:text-slate-400'
             }`}>
-              Làm bài như phòng thi thật với đồng hồ đếm ngược, chấm điểm và xem đáp án sau khi nộp.
+              Đếm ngược như phòng thi thật, chấm điểm và xem đáp án sau khi nộp.
             </p>
           </div>
         </button>
@@ -455,34 +455,34 @@ export default function StudentExamsClient({
         <button
           type="button"
           onClick={() => setStudyMode('guided')}
-          className={`p-4 rounded-2xl border text-left transition-all flex items-start gap-3.5 cursor-pointer ${
+          className={`p-4 rounded-xl border text-left transition-all flex items-start gap-3 cursor-pointer ${
             studyMode === 'guided'
-              ? 'bg-gradient-to-br from-amber-500 via-orange-500 to-amber-600 border-amber-400 text-white shadow-md ring-2 ring-amber-300/50'
-              : 'bg-white dark:bg-[#0B1B55]/85 border-[#E2E8F0] dark:border-[#1B317A] hover:border-amber-400 text-[#14213D] dark:text-white'
+              ? 'bg-[#B45309] border-[#B45309] text-white shadow-[0_6px_18px_-6px_rgba(180,83,9,0.4)]'
+              : 'bg-white dark:bg-[#0B1B55]/85 border-[#E5E7EB] dark:border-[#1B317A] hover:border-[#B45309]/45 text-[#0F172A] dark:text-white'
           }`}
         >
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
+          <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${
             studyMode === 'guided'
-              ? 'bg-white/20 border-white/30 text-white'
-              : 'bg-amber-50 dark:bg-amber-500/15 border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-400'
+              ? 'bg-white/15 border-white/25 text-white'
+              : 'bg-[#F8FAFC] dark:bg-[#0D2063] border-[#E5E7EB] dark:border-[#1E357E] text-[#475569] dark:text-slate-300'
           }`}>
-            <Lightbulb className="h-5 w-5" />
+            <Lightbulb className="h-4.5 w-4.5" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs sm:text-sm font-black uppercase tracking-wide">
-                Chế độ 2: Luyện đề có hướng dẫn
+              <span className="text-[13px] font-bold">
+                Luyện đề có hướng dẫn
               </span>
               {studyMode === 'guided' && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-white text-amber-700">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-white/20 text-white">
                   Đang chọn
                 </span>
               )}
             </div>
-            <p className={`text-xs font-medium m-0 mt-1 ${
-              studyMode === 'guided' ? 'text-amber-50' : 'text-[#64748B] dark:text-slate-400'
+            <p className={`text-xs m-0 mt-1 leading-relaxed ${
+              studyMode === 'guided' ? 'text-amber-100' : 'text-[#64748B] dark:text-slate-400'
             }`}>
-              Hỗ trợ gợi ý phương pháp giải và công thức trọng tâm cho từng câu hỏi — không đưa ra đáp án.
+              Gợi ý phương pháp giải và công thức trọng tâm — không đưa sẵn đáp án.
             </p>
           </div>
         </button>
@@ -492,26 +492,42 @@ export default function StudentExamsClient({
       {!isSubPageOpen ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {categories.map((cat) => {
-            const themeStyle = getCatTheme(cat.id, false);
+            const hasExams = cat.count > 0;
             return (
               <button
                 key={cat.id}
                 onClick={() => openCategorySubPage(cat.id as StudentExamCategory)}
-                className={`p-4 rounded-2xl border text-left transition-all relative overflow-hidden flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-0.5 hover:border-[#1746D1]/60 hover:shadow-md ${themeStyle.card}`}
+                className={`group p-4 rounded-xl border text-left transition-all duration-150 flex flex-col justify-between gap-3.5 cursor-pointer ${
+                  hasExams
+                    ? 'bg-white dark:bg-[#0B1B55]/85 border-[#E5E7EB] dark:border-[#1B317A] hover:border-[#0F3D9E]/55 dark:hover:border-cyan-400/50 hover:shadow-[0_4px_14px_-4px_rgba(15,23,42,0.1)]'
+                    : 'bg-[#F8FAFC] dark:bg-[#0B1B55]/45 border-[#E5E7EB]/80 dark:border-[#1B317A]/60 opacity-65 hover:opacity-95'
+                }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className={`p-2 rounded-xl border ${themeStyle.icon}`}>
+                  <div className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors ${
+                    hasExams
+                      ? 'bg-[#F8FAFC] dark:bg-[#0D2063] border-[#E5E7EB] dark:border-[#1E357E] text-[#334155] dark:text-slate-200 group-hover:bg-[#EEF4FF] group-hover:border-[#BFDBFE] group-hover:text-[#0F3D9E]'
+                      : 'bg-transparent border-[#E5E7EB] dark:border-[#1B317A] text-[#94A3B8]'
+                  }`}>
                     {cat.icon}
                   </div>
-                  <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full ${themeStyle.badge}`}>
+                  <span className={`text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-md ${
+                    hasExams
+                      ? 'bg-[#EEF4FF] dark:bg-[#1746D1]/25 text-[#0F3D9E] dark:text-cyan-300'
+                      : 'text-[#94A3B8] dark:text-slate-500'
+                  }`}>
                     {cat.count} đề
                   </span>
                 </div>
-                <div>
-                  <span className={`block text-xs sm:text-[13px] font-extrabold tracking-tight ${themeStyle.title}`}>
+                <div className="space-y-0.5">
+                  <span className={`block text-[13px] font-bold tracking-tight transition-colors ${
+                    hasExams
+                      ? 'text-[#0F172A] dark:text-white group-hover:text-[#0F3D9E] dark:group-hover:text-cyan-300'
+                      : 'text-[#64748B] dark:text-slate-400'
+                  }`}>
                     {cat.label}
                   </span>
-                  <span className={`text-[11px] font-medium line-clamp-1 mt-0.5 block ${themeStyle.desc}`}>
+                  <span className="text-[11px] text-[#64748B] dark:text-slate-400 line-clamp-1 block">
                     {cat.desc}
                   </span>
                 </div>

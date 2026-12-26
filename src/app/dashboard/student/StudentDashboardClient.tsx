@@ -468,83 +468,84 @@ export default function StudentDashboardClient({
   return (
     <div className="space-y-6 animate-fade-in w-full pb-10">
       
-      {/* HEADER MÔN HỌC (FUTURE BLUE 2.0 - DEEP NAVY TO ELECTRIC BLUE) */}
-      <div className="rounded-[22px] border border-[#00DFFF]/30 bg-gradient-to-br from-[#0B1B55] via-[#1746D1] to-[#087CFF] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative overflow-hidden shadow-[0_12px_40px_-5px_rgba(23,70,209,0.28)] text-white">
-        <div className="space-y-2 max-w-2xl relative z-10">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-black text-white border border-white/20 shadow-2xs backdrop-blur-md">
-            <BookOpen className="h-3.5 w-3.5 text-[#00DFFF]" /> Chương trình học chính thức Khối 12
+      {/* HEADER MÔN HỌC GỌN GÀNG, CHUYÊN NGHIỆP */}
+      <div className="rounded-xl border border-[#E5E7EB] dark:border-[#1B317A] bg-white dark:bg-[#0B1B55]/85 px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1E357E] flex items-center justify-center shrink-0 text-[#0F3D9E] dark:text-cyan-300">
+            <BookOpen className="h-5 w-5" />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black font-heading text-white tracking-tight m-0">
-            Học Liệu & Môn Học Khối 12
-          </h1>
-          <p className="text-xs sm:text-sm text-blue-100 font-medium m-0 font-body">
-            Bấm chọn môn học để xem chi tiết các chương bài giảng, sơ đồ lý thuyết và bài tập rèn luyện.
-          </p>
+          <div className="min-w-0">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400">
+              Chương trình Khối 12
+            </span>
+            <h1 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
+              Học Liệu &amp; Môn Học
+            </h1>
+            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
+              Chọn môn học để xem bài giảng, sơ đồ lý thuyết và bài tập rèn luyện.
+            </p>
+          </div>
         </div>
 
-        {/* Nút truy cập nhanh Bảng Vàng Vinh Danh */}
         <Link
           href="/dashboard/student/leaderboard"
-          className="relative z-10 px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black text-xs flex items-center gap-2.5 shadow-[0_4px_20px_rgba(251,191,36,0.4)] transition-all cursor-pointer active:scale-95 border border-amber-300 shrink-0"
+          className="px-3.5 py-2 rounded-lg bg-[#0F172A] dark:bg-[#1746D1] hover:bg-[#1E293B] dark:hover:bg-[#087CFF] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0 self-start sm:self-auto"
         >
-          <Award className="h-5 w-5 text-slate-950 animate-bounce" />
-          <div className="text-left font-body">
-            <span className="block text-[10px] uppercase font-bold text-slate-900/80">Vinh Danh Tuần & Tháng</span>
-            <span className="text-xs font-black text-slate-950">Xem Bảng Vàng Khảo Thí &rarr;</span>
-          </div>
+          <Award className="h-4 w-4 text-amber-400" />
+          <span>Bảng vàng khảo thí &rarr;</span>
         </Link>
       </div>
 
       {/* CÁC TAB LỰA CHỌN PHÂN BAN */}
-      <div className="flex items-center gap-2 border-b border-border pb-3 overflow-x-auto">
+      <div className="flex items-center gap-1.5 border-b border-[#E5E7EB] dark:border-[#1B317A] pb-3 overflow-x-auto">
         <button
           onClick={() => setActiveGroupTab('all')}
-          className={`px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all ${
-            activeGroupTab === 'all' 
-              ? 'bg-primary text-primary-foreground shadow-sm' 
-              : 'bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted'
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+            activeGroupTab === 'all'
+              ? 'bg-[#0F172A] dark:bg-[#1746D1] text-white'
+              : 'text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-[#0D2063]'
           }`}
         >
-          Tất cả môn học ({subjects.length})
+          Tất cả ({subjects.length})
         </button>
         <button
           onClick={() => setActiveGroupTab('T')}
-          className={`px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all ${
-            activeGroupTab === 'T' 
-              ? 'bg-blue-600 text-white shadow-sm' 
-              : 'bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted'
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+            activeGroupTab === 'T'
+              ? 'bg-[#0F3D9E] text-white'
+              : 'text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-[#0D2063]'
           }`}
         >
           Tổ Tự Nhiên
         </button>
         <button
           onClick={() => setActiveGroupTab('X')}
-          className={`px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all ${
-            activeGroupTab === 'X' 
-              ? 'bg-emerald-600 text-white shadow-sm' 
-              : 'bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted'
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+            activeGroupTab === 'X'
+              ? 'bg-[#0F3D9E] text-white'
+              : 'text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-[#0D2063]'
           }`}
         >
           Tổ Xã Hội
         </button>
         <button
           onClick={() => setActiveGroupTab('ENG')}
-          className={`px-4 py-2 rounded-xl text-xs font-black whitespace-nowrap transition-all ${
-            activeGroupTab === 'ENG' 
-              ? 'bg-purple-600 text-white shadow-sm' 
-              : 'bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted'
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+            activeGroupTab === 'ENG'
+              ? 'bg-[#0F3D9E] text-white'
+              : 'text-[#475569] dark:text-slate-300 hover:bg-[#F1F5F9] dark:hover:bg-[#0D2063]'
           }`}
         >
           Ngoại Ngữ
         </button>
       </div>
 
-      {/* LƯỚI THẺ MÔN HỌC VỚI MÀU SẮC RIÊNG BIỆT */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {/* LƯỚI THẺ MÔN HỌC ĐỒNG BỘ, TINH GỌN */}
+      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {filteredSubjects.map((sub) => {
           const stats = getSubjectStats(sub.id);
-          const isMath = sub.name.toLowerCase().includes('toán');
           const theme = getSubjectColorTheme(sub.name);
+          const hasContent = stats.totalLessons > 0 || stats.totalExams > 0;
 
           return (
             <div
@@ -553,48 +554,44 @@ export default function StudentDashboardClient({
                 setSelectedSubjectId(sub.id);
                 setSubjectViewTab('lessons');
               }}
-              className={`group relative overflow-hidden rounded-2xl border ${theme.cardBorder} ${theme.cardBorderHover} ${theme.cardBg} p-5 shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between gap-4 cursor-pointer`}
+              className={`group relative overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-[#1B317A] bg-white dark:bg-[#0B1B55]/85 p-4 sm:p-5 transition-all duration-150 flex flex-col justify-between gap-4 cursor-pointer hover:border-[#0F3D9E]/50 dark:hover:border-cyan-400/50 hover:shadow-[0_4px_14px_-4px_rgba(15,23,42,0.08)] ${
+                hasContent ? '' : 'opacity-80 hover:opacity-100'
+              }`}
             >
-              {/* Dải accent trái */}
-              <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${theme.borderAccent}`} />
+              {/* Dải accent mảnh 3px bên trái */}
+              <div className={`absolute left-0 top-0 bottom-0 w-[3px] ${theme.borderAccent}`} />
 
-              <div className="space-y-3 pl-1">
+              <div className="space-y-3 pl-1.5">
                 <div className="flex items-start justify-between gap-2">
-                  <div className={`w-12 h-12 rounded-xl ${theme.iconBg} ${theme.iconColor} border ${theme.iconBorder} flex items-center justify-center font-black text-lg shadow-2xs group-hover:scale-110 transition-transform`}>
-                    <SubjectIcon name={sub.name} className="h-6 w-6" />
+                  <div className={`w-9 h-9 rounded-lg ${theme.iconBg} ${theme.iconColor} border ${theme.iconBorder} flex items-center justify-center`}>
+                    <SubjectIcon name={sub.name} className="h-4.5 w-4.5" />
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}>
-                      {theme.shortCode}
-                    </span>
-                  </div>
+                  <span className="text-[11px] font-bold tracking-wider uppercase text-[#64748B] dark:text-slate-400">
+                    {theme.shortCode}
+                  </span>
                 </div>
 
                 <div>
-                  <h3 className="font-black font-heading text-lg sm:text-xl text-foreground group-hover:text-primary transition-colors m-0">
-                    Môn {sub.name}
+                  <h3 className="font-bold font-heading text-base text-[#0F172A] dark:text-white group-hover:text-[#0F3D9E] dark:group-hover:text-cyan-300 transition-colors m-0">
+                    {sub.name}
                   </h3>
-                  <p className="text-xs text-muted-foreground font-semibold mt-1 m-0 flex items-center gap-2">
-                    <span>{stats.totalChapters} Chương</span>
-                    <span>&bull;</span>
-                    <span>{stats.totalLessons} Bài học</span>
-                    <span>&bull;</span>
-                    <span>{stats.totalExams} Đề thi</span>
+                  <p className="text-xs text-[#64748B] dark:text-slate-400 mt-1 m-0 tabular-nums">
+                    {stats.totalChapters} chương &bull; {stats.totalLessons} bài &bull; {stats.totalExams} đề thi
                   </p>
                 </div>
               </div>
 
               {/* Tiến độ hoàn thành */}
-              <div className="space-y-2 pt-3 border-t border-border/60 pl-1">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-muted-foreground text-[11px]">Tiến độ học</span>
-                  <span className={`font-ui ${theme.textColor}`}>
+              <div className="space-y-1.5 pt-3 border-t border-[#F1F5F9] dark:border-[#1B317A] pl-1.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#64748B] dark:text-slate-400 text-[11px] font-medium">Tiến độ</span>
+                  <span className="font-bold tabular-nums text-[#0F172A] dark:text-slate-200 text-[11px]">
                     {stats.completedLessons}/{stats.totalLessons} bài ({stats.percent}%)
                   </span>
                 </div>
-                <div className="w-full bg-muted/60 rounded-full h-2 overflow-hidden">
-                  <div 
-                    className={`h-full rounded-full transition-all duration-700 ${theme.progressBar}`}
+                <div className="w-full bg-[#F1F5F9] dark:bg-[#0D2063] rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${theme.progressBar}`}
                     style={{ width: `${stats.percent}%` }}
                   />
                 </div>

@@ -175,28 +175,24 @@ export default async function TeacherExamsPage() {
   const finalExamAssignments = Array.from(mergedAssignmentsMap.values());
 
   return (
-    <div className="space-y-6 w-full animate-fade-in">
-      {/* HEADER QUẢN LÝ & SOẠN ĐỀ THI (FUTURE BLUE 2.0 ĐỒNG BỘ) */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B1B55] via-[#1746D1] to-[#087CFF] p-6 sm:p-8 text-white shadow-xl shadow-blue-500/10 border border-[#00DFFF]/30">
-        <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#00DFFF]/15 blur-3xl pointer-events-none" />
-        <div className="absolute right-1/4 -bottom-16 h-48 w-48 rounded-full bg-[#087CFF]/20 blur-2xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-[#00DFFF] border border-white/15">
-              <ClipboardList className="h-3.5 w-3.5 text-[#00DFFF]" />
-              <span>
-                {allowedSubjects.length > 0
-                  ? `Ngân Hàng Đề Thi Môn: ${allowedSubjects.map(s => s.name).join(', ')}`
-                  : 'Ngân Hàng Đề Thi & Khảo Thí'}
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black font-heading text-white uppercase tracking-tight m-0">
+    <div className="space-y-5 w-full animate-fade-in">
+      {/* HEADER QUẢN LÝ & SOẠN ĐỀ THI GỌN GÀNG, CHUYÊN NGHIỆP */}
+      <div className="rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1E357E] flex items-center justify-center shrink-0 text-[#0F3D9E] dark:text-cyan-300">
+            <ClipboardList className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400">
+              {allowedSubjects.length > 0
+                ? `Ngân hàng đề môn: ${allowedSubjects.map(s => s.name).join(', ')}`
+                : 'Ngân hàng đề thi & khảo thí'}
+            </span>
+            <h1 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
               Biên Soạn &amp; Quản Lý Đề Thi
             </h1>
-            <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-medium m-0">
-              {allowedSubjects.length > 0
-                ? `Soạn đề kiểm tra định kỳ (15p, 45p, giữa kỳ), đề thi thử THPT Quốc Gia & V-SAT cho môn: ${allowedSubjects.map(s => s.name).join(', ')}.`
-                : 'Soạn đề kiểm tra định kỳ (15p, 45p, giữa kỳ), đề thi thử THPT Quốc Gia & V-SAT, giao bài cho lớp và theo dõi nộp bài chuẩn LMS.'}
+            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
+              Soạn đề định kỳ, thi thử THPTQG &amp; V-SAT, giao bài cho lớp và lấy link trực tiếp gửi học sinh.
             </p>
           </div>
         </div>

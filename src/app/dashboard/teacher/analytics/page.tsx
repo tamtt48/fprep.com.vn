@@ -204,76 +204,83 @@ export default async function TeacherAnalyticsPage() {
   };
 
   return (
-    <div className="space-y-6 w-full animate-fade-in font-body pb-10">
-      <div>
-        <Link
-          href="/dashboard/teacher"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1746D1] dark:text-cyan-400 hover:underline mb-2"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Quay lại Trang chủ
-        </Link>
-        <h1 className="text-xl sm:text-2xl font-black font-heading text-[#14213D] dark:text-white flex items-center gap-2 m-0">
-          <BarChart3 className="h-5 w-5 text-[#1746D1] dark:text-cyan-400" /> Thống Kê &amp; Phổ Điểm Giảng Dạy
-        </h1>
-        <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
-          Tổng quan dữ liệu khảo thí, phổ điểm theo lớp, hoạt động học sinh và thống kê môn tự chọn.
-        </p>
+    <div className="space-y-5 w-full animate-fade-in font-body pb-10">
+      <div className="rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1E357E] flex items-center justify-center shrink-0 text-[#0F3D9E] dark:text-cyan-300">
+            <BarChart3 className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <Link
+              href="/dashboard/teacher"
+              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400 hover:underline"
+            >
+              <ArrowLeft className="h-3 w-3" /> Quay lại Trang chủ
+            </Link>
+            <h1 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
+              Thống Kê &amp; Phổ Điểm Giảng Dạy
+            </h1>
+            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
+              Tổng quan dữ liệu khảo thí, phổ điểm theo lớp, hoạt động học sinh và thống kê môn tự chọn.
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* 6 THẺ THỐNG KÊ */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] shadow-sm">
+      {/* 6 THẺ THỐNG KÊ ĐỒNG BỘ */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Lớp phụ trách</span>
-            <div className="p-2 rounded-xl bg-[#1746D1]/10 text-[#1746D1] dark:bg-cyan-500/20 dark:text-cyan-400"><Users className="w-4 h-4" /></div>
+            <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Lớp dạy</span>
+            <Users className="w-4 h-4 text-[#94A3B8]" />
           </div>
-          <div className="text-2xl font-black font-heading text-[#14213D] dark:text-white">{totalClassesCount} <span className="text-xs font-semibold text-[#64748B]">lớp</span></div>
+          <div className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white">{totalClassesCount}</div>
           <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 truncate m-0">{assignedClasses.slice(0, 2).join(', ')}{assignedClasses.length > 2 ? '...' : ''}</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] shadow-sm">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Tổng học sinh</span>
-            <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400"><GraduationCap className="w-4 h-4" /></div>
+            <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Học sinh</span>
+            <GraduationCap className="w-4 h-4 text-[#94A3B8]" />
           </div>
-          <div className="text-2xl font-black font-heading text-[#14213D] dark:text-white">{totalStudentsCount} <span className="text-xs font-semibold text-[#64748B]">HS</span></div>
-          <p className="text-[11px] text-cyan-600 dark:text-cyan-400 mt-1 font-semibold m-0">Toàn bộ danh sách</p>
+          <div className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white">{totalStudentsCount}</div>
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 m-0">Toàn danh sách</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] shadow-sm">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Đề thi biên soạn</span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><ClipboardList className="w-4 h-4" /></div>
+            <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Đề thi</span>
+            <ClipboardList className="w-4 h-4 text-[#94A3B8]" />
           </div>
-          <div className="text-2xl font-black font-heading text-[#14213D] dark:text-white">{totalExamsCreated} <span className="text-xs font-semibold text-[#64748B]">đề</span></div>
-          <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold m-0">Ngân hàng đề thi</p>
+          <div className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white">{totalExamsCreated}</div>
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 m-0">Đã biên soạn</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] shadow-sm">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Lượt giao bài</span>
-            <div className="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400"><Send className="w-4 h-4" /></div>
+            <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Giao bài</span>
+            <Send className="w-4 h-4 text-[#94A3B8]" />
           </div>
-          <div className="text-2xl font-black font-heading text-[#14213D] dark:text-white">{totalAssignedCount} <span className="text-xs font-semibold text-[#64748B]">lượt</span></div>
-          <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 m-0">Đã giao cho các lớp</p>
+          <div className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white">{totalAssignedCount}</div>
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 m-0">Lượt giao lớp</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] shadow-sm">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Bài nộp hoàn thành</span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><CheckCircle2 className="w-4 h-4" /></div>
+            <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Đã nộp</span>
+            <CheckCircle2 className="w-4 h-4 text-[#16A36A]" />
           </div>
-          <div className="text-2xl font-black font-heading text-emerald-600 dark:text-emerald-400">{completedSubmissionsCount} <span className="text-xs font-semibold text-[#64748B]">bài</span></div>
-          <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-semibold m-0">{completionRate}% tỷ lệ nộp</p>
+          <div className="text-2xl font-bold tabular-nums font-heading text-[#047857] dark:text-emerald-400">{completedSubmissionsCount}</div>
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 tabular-nums m-0">{completionRate}% tỷ lệ nộp</p>
         </div>
 
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] shadow-sm">
+        <div className="p-4 rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A]">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Đang chờ nộp</span>
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400"><Clock className="w-4 h-4" /></div>
+            <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Chờ nộp</span>
+            <Clock className="w-4 h-4 text-[#D97706]" />
           </div>
-          <div className="text-2xl font-black font-heading text-amber-600 dark:text-amber-400">{pendingSubmissionsCount} <span className="text-xs font-semibold text-[#64748B]">lượt</span></div>
-          <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1 font-semibold m-0">Học sinh chưa nộp</p>
+          <div className="text-2xl font-bold tabular-nums font-heading text-[#B45309] dark:text-amber-400">{pendingSubmissionsCount}</div>
+          <p className="text-[11px] text-[#64748B] dark:text-slate-400 mt-1 m-0">Chưa hoàn thành</p>
         </div>
       </div>
 

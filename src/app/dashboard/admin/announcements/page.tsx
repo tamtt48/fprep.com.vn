@@ -50,31 +50,27 @@ export default async function AdminAnnouncementsPage() {
   const allProfiles = profilesRes.data || [];
 
   return (
-    <div className="space-y-6 w-full animate-fade-in">
-      {/* ==================================================== */}
-      {/* WELCOME BANNER - TRUYỀN THÔNG & THÔNG BÁO NỘI BỘ */}
-      {/* ==================================================== */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B1B55] via-[#1746D1] to-[#087CFF] p-6 sm:p-7 text-white shadow-xl shadow-blue-500/10 border border-[#00DFFF]/30">
-        <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-[#00DFFF]/15 blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md px-3 py-0.5 text-xs font-bold text-[#00DFFF] border border-white/15">
-              <Bell className="h-3.5 w-3.5" />
-              <span>FPT AI LEARNING &bull; TRUYỀN THÔNG & BÁO CÁO NỘI BỘ</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black font-heading text-white m-0 uppercase tracking-tight">
+    <div className="space-y-5 w-full animate-fade-in">
+      <div className="rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1E357E] flex items-center justify-center shrink-0 text-[#0F3D9E] dark:text-cyan-300">
+            <Bell className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400">
+              Truyền thông nội bộ
+            </span>
+            <h1 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
               Quản Lý Thông Báo
             </h1>
-            <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed m-0 font-medium">
-              Đăng tải bản tin, thông báo và điều hướng truyền thông quan trọng đến toàn bộ hệ thống, riêng giáo viên hoặc cá nhân học sinh.
+            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
+              Đăng tải bản tin và thông báo tới toàn hệ thống, giáo viên hoặc học sinh.
             </p>
           </div>
-
-          <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-xs shrink-0 self-start sm:self-center">
-            <span className="font-extrabold text-white">Tổng: {announcements.length} thông báo</span>
-          </div>
         </div>
+        <span className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1B317A] text-xs font-semibold tabular-nums text-[#0F172A] dark:text-white shrink-0 self-start sm:self-center">
+          {announcements.length} thông báo
+        </span>
       </div>
 
       <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-5 sm:p-6 shadow-sm">

@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface QuickAccessCardProps {
   title: string;
@@ -19,71 +19,43 @@ export default function QuickAccessCard({
   badge,
   accent = 'blue'
 }: QuickAccessCardProps) {
-  const getStyles = () => {
-    switch (accent) {
-      case 'electric':
-        return {
-          iconBg: 'bg-[#087CFF]/10 text-[#087CFF] border-[#087CFF]/25',
-          borderHover: 'hover:border-[#087CFF]/50 hover:shadow-[0_8px_30px_rgba(8,124,255,0.12)]',
-          textColor: 'group-hover:text-[#087CFF]'
-        };
-      case 'cyan':
-        return {
-          iconBg: 'bg-[#00DFFF]/15 text-[#0284c7] border-[#00DFFF]/30',
-          borderHover: 'hover:border-[#00DFFF]/50 hover:shadow-[0_8px_30px_rgba(0,223,255,0.15)]',
-          textColor: 'group-hover:text-[#0284c7]'
-        };
-      case 'green':
-        return {
-          iconBg: 'bg-[#16A36A]/10 text-[#16A36A] border-[#16A36A]/25',
-          borderHover: 'hover:border-[#16A36A]/50 hover:shadow-[0_8px_30px_rgba(22,163,106,0.12)]',
-          textColor: 'group-hover:text-[#16A36A]'
-        };
-      case 'orange':
-        return {
-          iconBg: 'bg-[#E9A23B]/10 text-[#d97706] border-[#E9A23B]/30',
-          borderHover: 'hover:border-[#E9A23B]/50 hover:shadow-[0_8px_30px_rgba(233,162,59,0.12)]',
-          textColor: 'group-hover:text-[#d97706]'
-        };
-      default:
-        return {
-          iconBg: 'bg-[#1746D1]/10 text-[#1746D1] border-[#1746D1]/25',
-          borderHover: 'hover:border-[#1746D1]/50 hover:shadow-[0_8px_30px_rgba(23,70,209,0.12)]',
-          textColor: 'group-hover:text-[#1746D1]'
-        };
-    }
+  const accentMap = {
+    electric: 'group-hover:text-[#0B4EC2] dark:group-hover:text-cyan-300 group-hover:bg-[#EEF4FF] dark:group-hover:bg-[#1746D1]/25 group-hover:border-[#BFDBFE] dark:group-hover:border-cyan-400/35',
+    cyan: 'group-hover:text-[#0369A1] dark:group-hover:text-cyan-300 group-hover:bg-[#F0F9FF] dark:group-hover:bg-cyan-500/20 group-hover:border-[#BAE6FD] dark:group-hover:border-cyan-400/35',
+    green: 'group-hover:text-[#047857] dark:group-hover:text-emerald-300 group-hover:bg-[#ECFDF5] dark:group-hover:bg-emerald-500/20 group-hover:border-[#A7F3D0] dark:group-hover:border-emerald-400/35',
+    orange: 'group-hover:text-[#B45309] dark:group-hover:text-amber-300 group-hover:bg-[#FFFBEB] dark:group-hover:bg-amber-500/20 group-hover:border-[#FDE68A] dark:group-hover:border-amber-400/35',
+    navy: 'group-hover:text-[#0B1B55] dark:group-hover:text-blue-200 group-hover:bg-[#EEF2F7] dark:group-hover:bg-blue-500/20 group-hover:border-[#CBD5E1] dark:group-hover:border-blue-400/35',
+    blue: 'group-hover:text-[#1746D1] dark:group-hover:text-blue-300 group-hover:bg-[#EEF4FF] dark:group-hover:bg-[#1746D1]/25 group-hover:border-[#BFDBFE] dark:group-hover:border-blue-400/35',
   };
 
-  const s = getStyles();
+  const iconHover = accentMap[accent] || accentMap.blue;
 
   return (
     <Link
       href={href}
-      className={`p-4 sm:p-5 rounded-[18px] bg-white dark:bg-[#0B1B55]/70 border border-[#E2E8F0] dark:border-[#1B317A] shadow-[0_4px_20px_-2px_rgba(11,27,85,0.04)] transition-all duration-200 group flex flex-col justify-between gap-4 ${s.borderHover}`}
+      className="group relative flex flex-col justify-between gap-4 rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] p-4 sm:p-5 transition-all duration-150 hover:border-[#0F3D9E]/45 dark:hover:border-cyan-400/50 hover:shadow-[0_4px_14px_-4px_rgba(15,23,42,0.08)] dark:hover:shadow-[0_6px_20px_-4px_rgba(0,0,0,0.45)]"
     >
       <div className="flex items-start justify-between gap-3">
-        <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${s.iconBg}`}>
+        <div className={`w-9 h-9 rounded-lg border border-[#E5E7EB] dark:border-[#1E357E] bg-[#F8FAFC] dark:bg-[#0D2063]/80 text-[#334155] dark:text-slate-200 flex items-center justify-center shrink-0 transition-colors duration-150 ${iconHover}`}>
           {icon}
         </div>
         {badge && (
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-[#F1F5F9] dark:bg-slate-800 text-[#64748B] dark:text-slate-300 border border-[#E2E8F0] dark:border-slate-700">
+          <span className="text-[11px] font-semibold tabular-nums text-[#64748B] dark:text-slate-400 pt-1 shrink-0">
             {badge}
           </span>
         )}
       </div>
 
-      <div className="space-y-1">
-        <h4 className={`text-base font-black font-heading text-[#14213D] dark:text-white transition-colors m-0 ${s.textColor}`}>
-          {title}
-        </h4>
-        <p className="text-xs text-[#64748B] dark:text-slate-400 font-medium font-body line-clamp-2 m-0">
+      <div className="space-y-1 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-[15px] font-bold font-heading text-[#0F172A] dark:text-white tracking-tight truncate m-0 group-hover:text-[#0F3D9E] dark:group-hover:text-cyan-300 transition-colors">
+            {title}
+          </h4>
+          <ArrowUpRight className="w-4 h-4 text-[#94A3B8] dark:text-slate-500 shrink-0 transition-all duration-150 group-hover:text-[#0F3D9E] dark:group-hover:text-cyan-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </div>
+        <p className="text-xs text-[#64748B] dark:text-slate-400 leading-relaxed line-clamp-2 m-0">
           {desc}
         </p>
-      </div>
-
-      <div className="pt-2 border-t border-[#E2E8F0]/70 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#1746D1] dark:text-blue-400">
-        <span>Truy cập</span>
-        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
       </div>
     </Link>
   );

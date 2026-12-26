@@ -484,103 +484,108 @@ export default function ClassroomClient({
 
           {/* CỘT PHẢI (COL-SPAN-4): DANH SÁCH GIÁO VIÊN BỘ MÔN */}
           <div className="md:col-span-4 space-y-4">
-            <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-xs">
-              <div className="flex items-center justify-between border-b border-border pb-3">
-                <h3 className="font-extrabold text-sm flex items-center gap-2 text-foreground m-0">
-                  <BookOpen className="h-4 w-4 text-primary" />
-                  Đội ngũ Giáo viên lớp {classInfo.name}
+            <div className="rounded-xl border border-[#E5E7EB] dark:border-[#1B317A] bg-white dark:bg-[#0B1B55]/85 p-4 sm:p-5 space-y-3.5">
+              <div className="flex items-center justify-between border-b border-[#E5E7EB] dark:border-[#1B317A] pb-3">
+                <h3 className="font-bold text-sm flex items-center gap-2 text-[#0F172A] dark:text-white m-0">
+                  <BookOpen className="h-4 w-4 text-[#0F3D9E] dark:text-cyan-400" />
+                  Giáo viên lớp {classInfo.name}
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                <span className="text-[11px] font-semibold tabular-nums text-[#64748B] dark:text-slate-400">
                   {teacherAssignments.length} GV
                 </span>
               </div>
 
               {assignmentsBySubject.length === 0 ? (
-                <p className="text-xs text-muted-foreground italic m-0">Chưa có phân công giáo viên cho lớp.</p>
-              ) : (
-                <div className="space-y-3">
-                  {assignmentsBySubject.map(({ subject, teachers }: any) => {
-                    const theme = getSubjectColorTheme(subject.name);
-                    const hasTeachers = teachers.length > 0;
+                <p className="text-xs text-[#64748B] italic m-0">Chưa có phân công giáo viên cho lớp.</p>
+              ) : (() => {
+                const assignedSubjects = assignmentsBySubject.filter((item: any) => item.teachers.length > 0);
+                const pendingSubjects = assignmentsBySubject.filter((item: any) => item.teachers.length === 0);
 
-                    return (
-                      <div 
-                        key={subject.id} 
-                        className="rounded-xl border border-border bg-background p-3.5 space-y-2.5 transition-all hover:border-border/80"
-                      >
-                        {/* Header môn học */}
-                        <div className="flex items-center justify-between gap-2">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-extrabold border ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}>
-                            <span className={`h-1.5 w-1.5 rounded-full ${theme.dotColor}`} />
-                            {subject.name}
-                          </span>
+                return (
+                  <div className="space-y-3">
+                    {assignedSubjects.length > 0 ? (
+                      assignedSubjects.map(({ subject, teachers }: any) => {
+                        const theme = getSubjectColorTheme(subject.name);
+                        return (
+                          <div
+                            key={subject.id}
+                            className="rounded-lg border border-[#E5E7EB] dark:border-[#1B317A] bg-[#F8FAFC] dark:bg-[#0D2063]/60 p-3 space-y-2"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold ${theme.textColor}`}>
+                                <span className={`h-1.5 w-1.5 rounded-full ${theme.dotColor}`} />
+                                {subject.name}
+                              </span>
+                              <span className="text-[10px] font-medium tabular-nums text-[#64748B]">
+                                {teachers.length} GV
+                              </span>
+                            </div>
 
-                          {hasTeachers ? (
-                            <span className="text-[10px] font-bold text-muted-foreground">
-                              {teachers.length} GV
-                            </span>
-                          ) : (
-                            <span className="text-[10px] font-medium text-muted-foreground/60 italic">
-                              Đang phân công
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Danh sách giáo viên của môn này */}
-                        {hasTeachers ? (
-                          <div className="space-y-2 pt-1">
-                            {teachers.map((t: TeacherAssignment) => {
-                              const initial = (t.teacherFullName || t.teacherEmail || 'G')
-                                .split(' ')
-                                .slice(-1)[0]
-                                .charAt(0)
-                                .toUpperCase();
-
-                              return (
-                                <div key={t.id} className="flex items-start gap-2.5 p-2 rounded-lg bg-muted/30 border border-border/50">
-                                  {/* Avatar Icon / Initial */}
-                                  <div className="h-8 w-8 rounded-lg bg-primary/10 text-primary font-black text-xs flex items-center justify-center shrink-0 border border-primary/20">
-                                    {initial}
-                                  </div>
-
-                                  <div className="space-y-0.5 min-w-0 flex-1">
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="font-extrabold text-xs text-foreground truncate">
-                                        {t.teacherFullName || 'Giáo viên bộ môn'}
-                                      </span>
-                                      {t.teacherFptName && (
-                                        <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-muted border border-border text-muted-foreground">
-                                          {t.teacherFptName}
+                            <div className="space-y-1.5">
+                              {teachers.map((t: TeacherAssignment) => {
+                                const initial = (t.teacherFullName || t.teacherEmail || 'G')
+                                  .split(' ')
+                                  .slice(-1)[0]
+                                  .charAt(0)
+                                  .toUpperCase();
+                                return (
+                                  <div key={t.id} className="flex items-start gap-2.5 p-2 rounded-md bg-white dark:bg-[#0B1B55] border border-[#E5E7EB]/80 dark:border-[#1B317A]">
+                                    <div className="h-7 w-7 rounded-md bg-[#EEF4FF] dark:bg-[#1746D1]/25 text-[#0F3D9E] dark:text-cyan-300 font-bold text-xs flex items-center justify-center shrink-0">
+                                      {initial}
+                                    </div>
+                                    <div className="space-y-0.5 min-w-0 flex-1">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span className="font-semibold text-xs text-[#0F172A] dark:text-white truncate">
+                                          {t.teacherFullName || 'Giáo viên bộ môn'}
                                         </span>
+                                        {t.teacherFptName && (
+                                          <span className="text-[10px] font-mono text-[#64748B] dark:text-slate-400">
+                                            ({t.teacherFptName})
+                                          </span>
+                                        )}
+                                      </div>
+                                      {t.teacherEmail && (
+                                        <a
+                                          href={`mailto:${t.teacherEmail}`}
+                                          className="text-[11px] text-[#64748B] hover:text-[#0F3D9E] dark:hover:text-cyan-300 transition-colors flex items-center gap-1 truncate"
+                                          title={`Gửi email cho ${t.teacherFullName || t.teacherEmail}`}
+                                        >
+                                          <Mail className="h-3 w-3 shrink-0" />
+                                          <span className="truncate">{t.teacherEmail}</span>
+                                        </a>
                                       )}
                                     </div>
-
-                                    {t.teacherEmail && (
-                                      <a
-                                        href={`mailto:${t.teacherEmail}`}
-                                        className="text-[11px] text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 truncate"
-                                        title={`Gửi email cho ${t.teacherFullName || t.teacherEmail}`}
-                                      >
-                                        <Mail className="h-3 w-3 shrink-0" />
-                                        <span className="truncate">{t.teacherEmail}</span>
-                                      </a>
-                                    )}
                                   </div>
-                                </div>
-                              );
-                            })}
+                                );
+                              })}
+                            </div>
                           </div>
-                        ) : (
-                          <p className="text-[11px] text-muted-foreground italic m-0 pt-0.5">
-                            Chưa có thông tin giáo viên phụ trách cho môn học này.
-                          </p>
-                        )}
+                        );
+                      })
+                    ) : (
+                      <p className="text-xs text-[#64748B] m-0">Chưa có giáo viên nào được cập nhật thông tin.</p>
+                    )}
 
+                    {pendingSubjects.length > 0 && (
+                      <div className="pt-2.5 border-t border-[#E5E7EB] dark:border-[#1B317A] space-y-2">
+                        <span className="block text-[11px] font-semibold text-[#64748B] dark:text-slate-400">
+                          Đang cập nhật phân công ({pendingSubjects.length} môn)
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {pendingSubjects.map(({ subject }: any) => (
+                            <span
+                              key={subject.id}
+                              className="px-2 py-0.5 rounded-md bg-[#F8FAFC] dark:bg-[#0D2063]/60 border border-[#E5E7EB] dark:border-[#1B317A] text-[11px] text-[#64748B] dark:text-slate-400"
+                            >
+                              {subject.name}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           </div>
 

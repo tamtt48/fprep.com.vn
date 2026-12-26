@@ -177,53 +177,34 @@ export default async function AdminDashboardPage() {
   );
 
   return (
-    <div className="space-y-6 w-full animate-fade-in">
-      {/* ==================================================== */}
-      {/* WELCOME BANNER ADMIN - FUTURE BLUE 2.0 */}
-      {/* ==================================================== */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B1B55] via-[#1746D1] to-[#087CFF] p-6 sm:p-8 text-white shadow-xl shadow-blue-500/10 border border-[#00DFFF]/30">
-        {/* Họa tiết công nghệ AI phát sáng nền */}
-        <div className="absolute -right-12 -top-12 h-64 w-64 rounded-full bg-[#00DFFF]/15 blur-3xl pointer-events-none" />
-        <div className="absolute right-1/4 -bottom-16 h-48 w-48 rounded-full bg-[#087CFF]/20 blur-2xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-md px-3.5 py-1 text-xs font-bold text-[#00DFFF] border border-white/15">
-              <Sparkles className="h-3.5 w-3.5 text-[#00DFFF] animate-pulse" />
-              <span>TRƯỜNG THPT FPT CẦN THƠ</span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black font-heading tracking-tight text-white! m-0 uppercase">
-              Bảng Điều Khiển Quản Trị Hệ Thống
+    <div className="space-y-5 w-full animate-fade-in">
+      {/* HEADER QUẢN TRỊ VIÊN GỌN GÀNG, CHUYÊN NGHIỆP */}
+      <div className="rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start gap-3.5 min-w-0">
+          <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1E357E] flex items-center justify-center shrink-0 text-[#0F3D9E] dark:text-cyan-300">
+            <Shield className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400">
+              Trường THPT FPT Cần Thơ
+            </span>
+            <h1 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
+              Bảng Điều Khiển Quản Trị
             </h1>
-
-            <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed m-0 font-medium max-w-2xl">
-              Trung tâm giám sát vận hành toàn diện FPREP: Theo dõi thời gian thực lượt học tập, phân quyền người dùng, quản lý học thuật và kiểm soát dữ liệu khảo thí.
+            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
+              Giám sát vận hành, phân quyền tài khoản, quản lý lớp học và dữ liệu khảo thí toàn trường.
             </p>
           </div>
+        </div>
 
-          {/* Cụm thông tin Meta Capsules */}
-          <div className="flex flex-wrap sm:flex-col gap-2.5 shrink-0 self-start lg:self-center">
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-xs">
-              <Shield className="h-4 w-4 text-[#00DFFF]" />
-              <div>
-                <span className="text-[10px] text-blue-200 block uppercase font-bold">Tài khoản quản trị</span>
-                <span className="font-extrabold text-white truncate max-w-[200px] block">{adminEmail}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/15 text-xs">
-              <Calendar className="h-4 w-4 text-emerald-300" />
-              <div>
-                <span className="text-[10px] text-blue-200 block uppercase font-bold">Năm học vận hành</span>
-                <span className="font-extrabold text-white">Niên khóa {operatingAcademicYear}</span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-xs text-emerald-300 font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-              <span>Trạng thái: Máy chủ hoạt động 100%</span>
-            </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
+          <div className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1B317A] text-xs flex items-center gap-2">
+            <Calendar className="h-3.5 w-3.5 text-[#0F3D9E] dark:text-cyan-400" />
+            <span className="font-semibold text-[#0F172A] dark:text-white tabular-nums">Năm học {operatingAcademicYear}</span>
+          </div>
+          <div className="px-3 py-1.5 rounded-lg bg-[#ECFDF5] dark:bg-emerald-500/15 border border-[#A7F3D0] dark:border-emerald-500/30 text-xs text-[#047857] dark:text-emerald-300 font-semibold flex items-center gap-1.5">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            <span>Hệ thống ổn định</span>
           </div>
         </div>
       </div>
