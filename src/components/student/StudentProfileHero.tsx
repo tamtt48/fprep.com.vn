@@ -700,20 +700,20 @@ export default function StudentProfileHero({
                   className="rounded-xl bg-white/95 dark:bg-[#071328]/95 border border-white/40 dark:border-[#1B317A] p-3 text-[#14213D] dark:text-white shadow-sm flex flex-col justify-between gap-2.5 transition-all hover:shadow-md"
                 >
                   {/* Header môn học */}
-                  <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                     <div className="flex items-center gap-2 min-w-0">
                       <div
                         className={`w-8 h-8 rounded-lg ${theme.iconBg} ${theme.iconColor} border ${theme.iconBorder} flex items-center justify-center shrink-0`}
                       >
                         <SubjectIcon name={subject.name} className="h-4 w-4" />
                       </div>
-                      <span className="font-extrabold text-xs sm:text-[13px] text-[#14213D] dark:text-white truncate">
+                      <span className="font-extrabold text-xs sm:text-[13px] text-[#14213D] dark:text-white leading-snug break-words sm:truncate">
                         {subject.name}
                       </span>
                     </div>
 
                     {required ? (
-                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/20 text-[#1746D1] dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 text-[9px] font-extrabold shrink-0">
+                      <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/20 text-[#1746D1] dark:text-blue-300 border border-blue-200 dark:border-blue-500/30 text-[9px] font-extrabold shrink-0 self-start sm:self-auto">
                         <Lock className="h-2.5 w-2.5" /> {slotLabel}
                       </span>
                     ) : (
@@ -724,7 +724,7 @@ export default function StudentProfileHero({
                           setShowPicker(true);
                         }}
                         title="Bấm để đổi môn tự chọn"
-                        className="px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 hover:bg-amber-100 text-[9px] font-extrabold shrink-0 cursor-pointer transition-colors"
+                        className="px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 hover:bg-amber-100 text-[9px] font-extrabold shrink-0 self-start sm:self-auto cursor-pointer transition-colors"
                       >
                         {slotLabel}
                       </button>

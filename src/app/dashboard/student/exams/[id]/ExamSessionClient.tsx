@@ -1666,10 +1666,10 @@ export default function ExamSessionClient({
       {/* =====================================================================
           1. HEADER PHÒNG THI HIỆN ĐẠI (STICKY TOP BAR - KHÔNG BLUR ĐỂ TRÁNH LAG IPAD/MOBILE)
           ===================================================================== */}
-      <header className="sticky top-0 z-40 bg-white dark:bg-card border-b border-border shadow-xs px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 bg-white dark:bg-card border-b border-border shadow-xs px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4">
         
         {/* Cột trái: Thoát & Tiêu đề đề thi */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1 order-1">
           <button
             onClick={() => {
               if (isTeacherPreview) {
@@ -1699,7 +1699,7 @@ export default function ExamSessionClient({
         </div>
 
         {/* Cột giữa: Đồng hồ đếm ngược nổi bật (Cô lập state để không re-render đề thi) */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 order-2 sm:order-none">
           <ExamTimer
             initialSeconds={timerInitialSeconds}
             expiresAt={timerExpiresAt}
@@ -1723,7 +1723,7 @@ export default function ExamSessionClient({
         </div>
 
         {/* Cột phải: Bộ điều khiển chế độ xem & Nút nộp bài */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full sm:w-auto shrink-0 order-3 sm:order-none pt-1.5 sm:pt-0 border-t border-border/60 sm:border-t-0">
           
           {/* Cỡ chữ A- / A+ */}
           <div className="hidden sm:flex items-center gap-1 bg-muted/40 p-1 rounded-xl border border-border">
@@ -1797,7 +1797,7 @@ export default function ExamSessionClient({
           <button
             onClick={() => setShowConfirmModal(true)}
             disabled={submitting}
-            className="btn-primary text-xs py-2 px-3.5 sm:px-4 shadow-md font-black flex items-center gap-1.5"
+            className="hidden sm:flex btn-primary text-xs py-2 px-3.5 sm:px-4 shadow-md font-black items-center gap-1.5"
           >
             <Send className="h-3.5 w-3.5" />
             <span>Nộp Bài</span>

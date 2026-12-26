@@ -1,4 +1,5 @@
 import { getSupabaseServerClient, verifySessionToken, fetchAllRows, fetchAllRowsByIds } from '@/lib/supabase';
+import { META_STORE_TITLE } from '@/lib/examAssignmentsStore';
 import { redirect } from 'next/navigation';
 import { 
   GraduationCap, Bell, Calendar, BookOpen, Users, 
@@ -118,7 +119,7 @@ export default async function TeacherDashboardPage() {
       : null;
 
   const assignments = assignmentsRes.data || [];
-  const announcements = announcementsRes.data || [];
+  const announcements = (announcementsRes.data || []).filter((a: any) => a?.title !== META_STORE_TITLE);
   const allGradeStudents = allStudentsData || [];
   const allSubjects = allSubjectsRes.data || [];
 

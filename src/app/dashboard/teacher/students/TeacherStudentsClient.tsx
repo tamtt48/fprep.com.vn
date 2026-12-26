@@ -2044,9 +2044,9 @@ export default function TeacherStudentsClient({
 
           <a
             href="/dashboard/teacher/leaderboard"
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 transition-all shadow-sm"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 transition-all shadow-sm"
           >
-            <Trophy className="h-4 w-4 text-amber-400" /> Bảng Xếp Hạng Học Sinh
+            <Trophy className="h-4 w-4 text-amber-600 dark:text-amber-400" /> Bảng Xếp Hạng Học Sinh
           </a>
         </div>
       </div>

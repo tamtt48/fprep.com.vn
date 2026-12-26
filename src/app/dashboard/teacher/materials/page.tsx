@@ -1,5 +1,5 @@
 import React from 'react';
-import { getSupabaseServerClient, verifySessionToken } from '@/lib/supabase';
+import { getSupabaseServerClient, verifySessionToken, fetchAllRows } from '@/lib/supabase';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import TeacherDashboardClient from '../TeacherDashboardClient';
@@ -79,12 +79,22 @@ export default async function TeacherMaterialsPage() {
     progressRes,
     logsRes,
     examResultsRes,
-    questionsRes
+    questionsData
   ] = await Promise.all([
     supabase.from('study_progress').select('*, lessons(*)').in('student_id', studentIds.length > 0 ? studentIds : [crypto.randomUUID()]),
     supabase.from('study_logs').select('*, lessons(*)').in('student_id', studentIds.length > 0 ? studentIds : [crypto.randomUUID()]),
     supabase.from('exam_results').select('*').in('student_id', studentIds.length > 0 ? studentIds : [crypto.randomUUID()]),
-    supabase.from('questions').select('*').in('exam_id', examIds.length > 0 ? examIds : [crypto.randomUUID()])
+    fetchAllRows(
+      (from, to) =>
+        supabase
+          .from('questions')
+          .select('*', { count: 'exact' })
+          .in('exam_id', examIds.length > 0 ? examIds : [crypto.randomUUID()])
+          .order('id', { ascending: true })
+          .range(from, to),
+      1000,
+      20000
+    )
   ]);
 
   const totalLessons = chapters.reduce((acc: number, c: any) => acc + (c.lessons?.length || 0), 0);
@@ -158,7 +168,7 @@ export default async function TeacherMaterialsPage() {
           logs={logsRes.data || []}
           examResults={examResultsRes.data || []}
           exams={exams}
-          questions={questionsRes.data || []}
+          questions={questionsData || []}
           allSubjects={allowedSubjects}
           token={token}
           teacherId={teacherId}
