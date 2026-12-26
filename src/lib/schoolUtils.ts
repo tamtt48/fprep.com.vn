@@ -507,6 +507,23 @@ export function getOperatingAcademicYear(
 }
 
 /**
+ * Tạo danh sách các năm học 1 năm nối tiếp nhau tính từ năm học hiện tại
+ * (ví dụ: ["2026 - 2027", "2027 - 2028", "2028 - 2029", ...]).
+ */
+export function getAcademicYearOptions(
+  referenceDate: Date = new Date(),
+  count: number = 5
+): string[] {
+  const year = referenceDate.getFullYear();
+  const month = referenceDate.getMonth(); // 0-indexed: 7 = tháng 8
+  const currentStartYear = month >= 7 ? year : year - 1;
+  return Array.from({ length: count }, (_, i) => {
+    const start = currentStartYear + i;
+    return `${start} - ${start + 1}`;
+  });
+}
+
+/**
  * Xác định ban học chuẩn ('T' | 'X' | 'K') ưu tiên theo tên lớp (12T1..12T6, 12X1..12X4, 12K),
  * fallback về group_type từ DB.
  */

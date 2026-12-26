@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import ExcelImportModal from '@/components/student/ExcelImportModal';
 import AdminElectiveStatsSection from '@/components/admin/AdminElectiveStatsSection';
-import { sortClassesNaturally, getTeacherDisplayName, getSubjectColorTheme, CLASS_BACKGROUND_PRESETS, getClassBackgroundUrl } from '@/lib/schoolUtils';
+import { sortClassesNaturally, getTeacherDisplayName, getSubjectColorTheme, CLASS_BACKGROUND_PRESETS, getClassBackgroundUrl, getAcademicYearOptions } from '@/lib/schoolUtils';
 
 interface Profile {
   id: string;
@@ -114,35 +114,7 @@ export default function AdminDashboardClient({
     };
   };
 
-  // 2. Tính toán thành viên đang hoạt động (học bài trong 10 phút gần nhất)
-  const getActiveUsersNow = () => {
-    const now = new Date().getTime();
-    const tenMinutesAgo = now - 10 * 60 * 1000;
-    const activeLogs = studyLogs.filter((log: any) => log && log.created_at && new Date(log.created_at).getTime() >= tenMinutesAgo);
-    
-    const latestLogsByStudent: { [studentId: string]: any } = {};
-    activeLogs.forEach((log: any) => {
-      if (!latestLogsByStudent[log.student_id]) {
-        latestLogsByStudent[log.student_id] = log;
-      }
-    });
-
-    return Object.values(latestLogsByStudent).map((log: any) => {
-      const student = localStudentDetails.find((s: any) => s.student_id === log.student_id);
-      const lesson = lessons.find((l: any) => l.id === log.lesson_id);
-      return {
-        studentId: log.student_id,
-        studentName: student?.full_name || 'Học sinh ẩn danh',
-        mshs: student?.mshs || 'N/A',
-        lessonTitle: lesson?.title || 'Bài học tự học',
-        lastActivityTime: safeTimeFormat(log.created_at),
-        actionType: log.action_type === 'watch_video' ? 'Đang xem video' : 'Đang đọc tài liệu'
-      };
-    });
-  };
-
   const visits = getDailyVisits();
-  const activeUsers = getActiveUsersNow();
 
   // -------------------------------------------------------------
   // PHÂN HỆ THỐNG KÊ KHẢO THÍ CHUYÊN SÂU THEO MÔN & THỜI GIAN
@@ -437,10 +409,13 @@ export default function AdminDashboardClient({
   }, [teacherContributionLeaderboard, leaderboardSubjectFilter, teacherSearchKeyword]);
 
 
+  const academicYearOptions = React.useMemo(() => getAcademicYearOptions(new Date(), 5), []);
+  const defaultAcademicYear = academicYearOptions[0] || '2026 - 2027';
+
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [newClassName, setNewClassName] = useState('');
   const [newClassGroup, setNewClassGroup] = useState<'T' | 'X' | 'K'>('T');
-  const [newClassYear, setNewClassYear] = useState('2024-2027');
+  const [newClassYear, setNewClassYear] = useState(defaultAcademicYear);
   const [creatingClass, setCreatingClass] = useState(false);
   const [createClassMessage, setCreateClassMessage] = useState<string | null>(null);
 
@@ -504,7 +479,7 @@ export default function AdminDashboardClient({
   const [editingClassId, setEditingClassId] = useState<string | null>(null);
   const [editingClassName, setEditingClassName] = useState('');
   const [editingClassGroup, setEditingClassGroup] = useState<'T' | 'X' | 'K'>('T');
-  const [editingClassYear, setEditingClassYear] = useState('2024-2027');
+  const [editingClassYear, setEditingClassYear] = useState(defaultAcademicYear);
 
   // --- CRUD CHO TÀI KHOẢN (PROFILES) ---
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
@@ -1997,14 +1972,16 @@ export default function AdminDashboardClient({
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 uppercase">Niên khóa</label>
-                      <input
-                        type="text"
-                        placeholder="2026-2027"
+                      <label className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 uppercase">Năm học</label>
+                      <select
                         value={newClassYear}
                         onChange={(e) => setNewClassYear(e.target.value)}
                         className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#1B317A] bg-[#F8FAFC] dark:bg-[#0D226B] px-3 py-2 focus:outline-none text-[#14213D] dark:text-white font-semibold"
-                      />
+                      >
+                        {academicYearOptions.map((yr) => (
+                          <option key={yr} value={yr}>{yr}</option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
@@ -2060,13 +2037,19 @@ export default function AdminDashboardClient({
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[9px] font-bold text-[#64748B] dark:text-slate-400 uppercase">Niên khóa</label>
-                        <input
-                          type="text"
+                        <label className="text-[9px] font-bold text-[#64748B] dark:text-slate-400 uppercase">Năm học</label>
+                        <select
                           value={editingClassYear}
                           onChange={(e) => setEditingClassYear(e.target.value)}
-                          className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#1B317A] bg-white dark:bg-[#0D226B] px-3 py-1.5 text-xs focus:outline-none"
-                        />
+                          className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#1B317A] bg-white dark:bg-[#0D226B] px-3 py-1.5 text-xs font-semibold focus:outline-none"
+                        >
+                          {editingClassYear && !academicYearOptions.includes(editingClassYear) && (
+                            <option value={editingClassYear}>{editingClassYear}</option>
+                          )}
+                          {academicYearOptions.map((yr) => (
+                            <option key={yr} value={yr}>{yr}</option>
+                          ))}
+                        </select>
                       </div>
                     </div>
                     <div className="flex gap-2 justify-end pt-1">
@@ -2121,37 +2104,8 @@ export default function AdminDashboardClient({
               </div>
             </div>
 
-            {/* Cột Phải: Học viên đang học & Hoạt động bảo mật */}
+            {/* Cột Phải: Lịch sử thao tác bảo mật gần đây */}
             <div className="md:col-span-6 space-y-6">
-              
-              {/* THÀNH VIÊN ĐANG TỰ HỌC */}
-              <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-5 shadow-sm space-y-4">
-                <h3 className="font-extrabold font-heading text-sm border-b border-[#E2E8F0] dark:border-[#1B317A] pb-2 flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" /> Thành viên đang tự học ({activeUsers.length})
-                </h3>
-
-                <div className="space-y-3 max-h-[220px] overflow-y-auto pr-1">
-                  {activeUsers.map((user) => (
-                    <div key={user.studentId} className="flex gap-3 items-start border-b border-[#E2E8F0] dark:border-[#1B317A] pb-3 last:border-b-0 last:pb-0 text-xs">
-                      <div className="h-7 w-7 rounded-lg bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-500 shrink-0 mt-0.5">
-                        <Activity className="h-3.5 w-3.5 animate-pulse" />
-                      </div>
-                      <div className="min-w-0 space-y-1 font-semibold">
-                        <p className="text-[#14213D] dark:text-white">{user.studentName} <span className="text-[10px] text-[#64748B] dark:text-slate-400">({user.mshs})</span></p>
-                        <p className="text-[10px] text-[#64748B] dark:text-slate-400">
-                          {user.actionType}: <strong className="text-[#1746D1] dark:text-cyan-400">{user.lessonTitle}</strong>
-                        </p>
-                        <span className="block text-[8px] text-[#64748B] dark:text-slate-500">
-                          Lúc: {user.lastActivityTime}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                  {activeUsers.length === 0 && (
-                    <p className="text-xs text-[#64748B] italic text-center py-6">Hiện không có học sinh nào đang hoạt động tự học.</p>
-                  )}
-                </div>
-              </div>
 
               {/* Lịch sử thao tác bảo mật gần đây */}
               <div className="bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-2xl p-5 shadow-sm space-y-4">
@@ -2352,13 +2306,19 @@ export default function AdminDashboardClient({
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 uppercase">Niên khóa</label>
-                        <input
-                          type="text"
+                        <label className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 uppercase">Năm học</label>
+                        <select
                           value={editingClassYear}
                           onChange={(e) => setEditingClassYear(e.target.value)}
                           className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#1B317A] bg-white dark:bg-[#081736] px-3 py-1.5 font-semibold focus:outline-none text-[#14213D] dark:text-white"
-                        />
+                        >
+                          {editingClassYear && !academicYearOptions.includes(editingClassYear) && (
+                            <option value={editingClassYear}>{editingClassYear}</option>
+                          )}
+                          {academicYearOptions.map((yr) => (
+                            <option key={yr} value={yr}>{yr}</option>
+                          ))}
+                        </select>
                       </div>
                     </div>
                     <div className="flex gap-2 justify-end pt-1">
@@ -2665,14 +2625,16 @@ export default function AdminDashboardClient({
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 uppercase">Niên khóa</label>
-                    <input
-                      type="text"
-                      placeholder="2026-2027"
+                    <label className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 uppercase">Năm học</label>
+                    <select
                       value={newClassYear}
                       onChange={(e) => setNewClassYear(e.target.value)}
                       className="w-full rounded-xl border border-[#E2E8F0] dark:border-[#1B317A] bg-[#F8FAFC] dark:bg-[#081736] px-3 py-2 focus:outline-none focus:border-[#087CFF] text-[#14213D] dark:text-white font-semibold"
-                    />
+                    >
+                      {academicYearOptions.map((yr) => (
+                        <option key={yr} value={yr}>{yr}</option>
+                      ))}
+                    </select>
                   </div>
 
                   {createClassMessage && (
@@ -3691,7 +3653,7 @@ export default function AdminDashboardClient({
                       Cá nhân hóa Ảnh nền - Lớp {backgroundModalClass.name}
                     </h3>
                     <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#1746D1]/10 text-[#1746D1] dark:bg-cyan-500/20 dark:text-cyan-300 border border-[#1746D1]/20">
-                      {backgroundModalClass.academic_year || '2024-2027'}
+                      {backgroundModalClass.academic_year || defaultAcademicYear}
                     </span>
                   </div>
                   <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5 m-0">
@@ -3736,7 +3698,7 @@ export default function AdminDashboardClient({
                       LỚP {backgroundModalClass.name}
                     </h4>
                     <p className="text-[11px] text-white/80 font-medium m-0">
-                      FPT School &bull; Khối {backgroundModalClass.name.replace(/\D/g, '') || '10'} &bull; Niên khóa {backgroundModalClass.academic_year || '2024-2027'}
+                      FPT School &bull; Khối {backgroundModalClass.name.replace(/\D/g, '') || '12'} &bull; Năm học {backgroundModalClass.academic_year || defaultAcademicYear}
                     </p>
                   </div>
                   <div className="hidden sm:block text-right">

@@ -36,8 +36,42 @@ const TIERING_ELIGIBLE_TYPES = new Set([
   'final_term_1',
   'mid_term_2',
   'final_term_2',
+  'mid_term',
+  'midterm',
+  'midterm_1',
+  'midterm_2',
+  'final_term',
+  'final',
+  'final_1',
+  'final_2',
   'thptqg',
+  'thpt_qg',
+  'thpt',
+  'mock',
+  'mock_exam',
 ]);
+
+function matchesMidFinalOrMockKeyword(title: string): boolean {
+  return (
+    title.includes('thi thử') ||
+    title.includes('thpt') ||
+    title.includes('tốt nghiệp') ||
+    title.includes('quốc gia') ||
+    title.includes('mô phỏng') ||
+    title.includes('giữa kỳ') ||
+    title.includes('giữa kì') ||
+    title.includes('45p') ||
+    title.includes('45 phút') ||
+    title.includes('1 tiết') ||
+    title.includes('cuối kỳ') ||
+    title.includes('cuối kì') ||
+    title.includes('học kỳ') ||
+    title.includes('học kì') ||
+    /\bgk(?:1|2|ii|i)?\b/i.test(title) ||
+    /\bck(?:1|2|ii|i)?\b/i.test(title) ||
+    /\bhk(?:1|2|ii|i)?\b/i.test(title)
+  );
+}
 
 const HONOR_ROLL_EXCLUDED_TYPES = new Set([
   'vsat',
@@ -132,32 +166,7 @@ export function isTieringEligibleExam(
   if (TIERING_ELIGIBLE_TYPES.has(rawType)) return true;
   if (exam.lesson_id) return false;
 
-  const matchesMidFinalOrMockTitle =
-    title.includes('thi thử') ||
-    title.includes('thpt') ||
-    title.includes('tốt nghiệp') ||
-    title.includes('quốc gia') ||
-    title.includes('mô phỏng') ||
-    title.includes('giữa kỳ') ||
-    title.includes('giữa kì') ||
-    title.includes('gki') ||
-    title.includes('gk ') ||
-    title.includes('gk1') ||
-    title.includes('gk2') ||
-    title.includes('45p') ||
-    title.includes('45 phút') ||
-    title.includes('1 tiết') ||
-    title.includes('cuối kỳ') ||
-    title.includes('cuối kì') ||
-    title.includes('cki') ||
-    title.includes('ck ') ||
-    title.includes('ck1') ||
-    title.includes('ck2') ||
-    title.includes('học kỳ') ||
-    title.includes('học kì') ||
-    title.includes('hk1') ||
-    title.includes('hk2') ||
-    title.includes('hk ');
+  const matchesMidFinalOrMockTitle = matchesMidFinalOrMockKeyword(title);
 
   if (rawType === 'test') {
     return matchesMidFinalOrMockTitle;

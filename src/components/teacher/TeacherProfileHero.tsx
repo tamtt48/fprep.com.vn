@@ -538,16 +538,21 @@ export default function TeacherProfileHero({
                   <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 border border-purple-200 dark:border-purple-800/60 flex items-center justify-center shrink-0">
                     <Layers className="h-4 w-4" />
                   </div>
-                  <span className="font-extrabold text-xs sm:text-[13px] text-[#14213D] dark:text-white truncate">
-                    Phân Tầng 4 Nhóm
-                  </span>
+                  <div className="min-w-0">
+                    <span className="block font-extrabold text-xs sm:text-[13px] text-[#14213D] dark:text-white truncate">
+                      Phân Tầng 4 Nhóm
+                    </span>
+                    <span className="block text-[9px] font-semibold text-purple-600 dark:text-purple-300 truncate">
+                      Giữa kỳ, Cuối kỳ &amp; Thi thử
+                    </span>
+                  </div>
                 </div>
                 {untestedCount > 0 ? (
                   <button
                     type="button"
                     onClick={() => openTier('untested')}
                     className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[#64748B] dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[9px] font-bold shrink-0 cursor-pointer hover:bg-slate-200"
-                    title="Xem học sinh chưa làm đề thi thử"
+                    title="Xem học sinh chưa làm đề Giữa kỳ, Cuối kỳ & Thi thử"
                   >
                     Chưa thi: {untestedCount}
                   </button>
