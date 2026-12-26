@@ -80,8 +80,8 @@ export default async function TeacherLeaderboardPage() {
   );
   const studentUserIds = studentList.map((s: any) => s.student_id);
 
-  // 5. Lấy kết quả thi và profile học sinh kèm thông tin đề thi và môn học
-  const [examResults, studentProfiles] = await Promise.all([
+  // 5. Lấy kết quả thi, profile và ảnh đại diện mới nhất của học sinh
+  const [examResults, studentProfiles, avatarLogs] = await Promise.all([
     fetchAllRows(
       (from, to) =>
         supabase
@@ -102,8 +102,35 @@ export default async function TeacherLeaderboardPage() {
           .in('id', chunk)
           .order('id', { ascending: true })
           .range(from, to)
+    ),
+    fetchAllRows(
+      (from, to) =>
+        supabase
+          .from('audit_logs')
+          .select('target_id, new_values, created_at', { count: 'exact' })
+          .eq('target_table', 'student_details')
+          .eq('action', 'UPDATE_STUDENT_PROFILE_SETTINGS')
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: true })
+          .range(from, to),
+      1000,
+      10000
     )
   ]);
+
+  const avatarMap = new Map<string, string>();
+  (avatarLogs || []).forEach((log: any) => {
+    if (!log?.target_id || avatarMap.has(log.target_id)) return;
+    const url = log?.new_values?.avatar_url;
+    if (typeof url === 'string' && url.trim()) {
+      avatarMap.set(log.target_id, url.trim());
+    }
+  });
+
+  const enrichedStudents = studentList.map((s: any) => ({
+    ...s,
+    avatar_url: avatarMap.get(s.student_id) || s.avatar_url || null,
+  }));
 
   return (
     <div className="space-y-6 w-full animate-fade-in">
@@ -116,7 +143,7 @@ export default async function TeacherLeaderboardPage() {
         userRole={userRole}
         classes={allClasses}
         assignedClassIds={classIds}
-        students={studentList}
+        students={enrichedStudents}
         studentProfiles={studentProfiles}
         exams={allExams}
         examResults={examResults as any}

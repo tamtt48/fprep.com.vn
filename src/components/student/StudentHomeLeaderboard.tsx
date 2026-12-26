@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { isHonorRollEligibleExam } from '@/lib/examUtils';
+import Top3HonorPodium, { Top7HonorGrid } from '@/components/shared/Top3HonorPodium';
 
 export interface StudentLeaderboardProps {
   students: any[];
@@ -215,6 +216,7 @@ export default function StudentHomeLeaderboard({
         studentId: s.student_id,
         fullName: s.full_name,
         mshs: s.mshs,
+        avatarUrl: s.avatar_url || null,
         className,
         examCount,
         maxScore,
@@ -486,103 +488,7 @@ export default function StudentHomeLeaderboard({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            {/* Top 2: Á Quân (Bên trái) */}
-            {top3[1] && (
-              <div className="order-2 md:order-1 p-5 rounded-2xl bg-gradient-to-b from-slate-50 to-white dark:from-[#0D2063] dark:to-[#0B1B55] border border-slate-300 dark:border-slate-500/40 shadow-sm text-center relative overflow-hidden flex flex-col items-center justify-between">
-                <div className="absolute top-3 right-3 text-2xl font-black text-slate-300 dark:text-slate-500/40">#2</div>
-                <div className="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-400/20 border-2 border-slate-400 flex items-center justify-center font-black text-xl text-slate-700 dark:text-slate-200 mb-3">
-                  {top3[1].fullName[0].toUpperCase()}
-                </div>
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-slate-400/20 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-300/30 mb-1">
-                    <Medal className="w-3.5 h-3.5 text-slate-500 dark:text-slate-300" /> Á Quân
-                  </div>
-                  <h4 className="text-base font-extrabold text-[#14213D] dark:text-white truncate max-w-[200px] m-0">{top3[1].fullName}</h4>
-                  <p className="text-xs text-[#64748B] dark:text-slate-400 font-medium">Lớp: {top3[1].className} • MSHS: {top3[1].mshs}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[#E2E8F0] dark:border-slate-700/60 w-full flex justify-around text-xs">
-                  <div>
-                    <span className="block text-[10px] text-[#64748B] dark:text-slate-400">Điểm TB</span>
-                    <span className="font-black text-base text-[#1746D1] dark:text-cyan-300">{top3[1].avgScore}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#64748B] dark:text-slate-400">Điểm cao nhất</span>
-                    <span className="font-black text-base text-amber-600 dark:text-amber-300">{top3[1].maxScore}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#64748B] dark:text-slate-400">Đã nộp</span>
-                    <span className="font-black text-base text-purple-600 dark:text-purple-300">{top3[1].examCount} đề</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Top 1: Quán Quân (Ở giữa - Nổi bật nhất) */}
-            {top3[0] && (
-              <div className="order-1 md:order-2 p-6 rounded-2xl bg-gradient-to-b from-amber-50 via-white to-blue-50/40 dark:from-amber-500/25 dark:via-[#0D2063] dark:to-[#0B1B55] border-2 border-amber-400 shadow-md shadow-amber-500/15 text-center relative overflow-hidden flex flex-col items-center justify-between md:-translate-y-1.5">
-                <div className="absolute top-2 right-3 text-3xl font-black text-amber-300 dark:text-amber-400/40">#1</div>
-                <div className="relative mb-3 mt-2">
-                  <Crown className="w-7 h-7 text-amber-500 absolute -top-5 left-1/2 -translate-x-1/2 animate-bounce" />
-                  <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-400/20 border-2 border-amber-500 flex items-center justify-center font-black text-2xl text-amber-700 dark:text-amber-300">
-                    {top3[0].fullName[0].toUpperCase()}
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-amber-100 dark:bg-amber-400/25 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-400/50 mb-1">
-                    <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-300" /> Quán Quân Bảng Vàng
-                  </div>
-                  <h4 className="text-lg font-black text-[#14213D] dark:text-white truncate max-w-[220px] m-0">{top3[0].fullName}</h4>
-                  <p className="text-xs text-[#64748B] dark:text-amber-200/80 font-semibold">Lớp: {top3[0].className} • MSHS: {top3[0].mshs}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-amber-200 dark:border-amber-500/30 w-full flex justify-around text-xs">
-                  <div>
-                    <span className="block text-[10px] text-[#64748B] dark:text-slate-400">Điểm TB</span>
-                    <span className="font-black text-lg text-amber-600 dark:text-amber-300">{top3[0].avgScore}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#64748B] dark:text-slate-400">Điểm cao nhất</span>
-                    <span className="font-black text-lg text-emerald-600 dark:text-emerald-400">{top3[0].maxScore}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#64748B] dark:text-slate-400">Đã nộp</span>
-                    <span className="font-black text-lg text-[#1746D1] dark:text-cyan-300">{top3[0].examCount} đề</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Top 3: Quý Quân (Bên phải) */}
-            {top3[2] && (
-              <div className="order-3 p-5 rounded-2xl bg-gradient-to-b from-orange-50/80 to-white dark:from-amber-900/30 dark:to-[#0B1B55] border border-orange-300 dark:border-amber-600/50 shadow-sm text-center relative overflow-hidden flex flex-col items-center justify-between">
-                <div className="absolute top-3 right-3 text-2xl font-black text-orange-200 dark:text-amber-700/40">#3</div>
-                <div className="w-14 h-14 rounded-full bg-orange-100 dark:bg-amber-700/20 border-2 border-orange-500 flex items-center justify-center font-black text-xl text-orange-700 dark:text-amber-400 mb-3">
-                  {top3[2].fullName[0].toUpperCase()}
-                </div>
-                <div className="space-y-1">
-                  <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-orange-100 dark:bg-amber-700/20 text-orange-700 dark:text-amber-400 border border-orange-300 dark:border-amber-600/40 mb-1">
-                    <Award className="w-3.5 h-3.5 text-orange-600 dark:text-amber-400" /> Quý Quân
-                  </div>
-                  <h4 className="text-base font-extrabold text-[#14213D] dark:text-white truncate max-w-[200px] m-0">{top3[2].fullName}</h4>
-                  <p className="text-xs text-[#64748B] dark:text-slate-400 font-medium">Lớp: {top3[2].className} • MSHS: {top3[2].mshs}</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[#E2E8F0] dark:border-slate-700/60 w-full flex justify-around text-xs">
-                  <div>
-                    <span className="block text-[10px] text-[#64748B] dark:text-slate-400">Điểm TB</span>
-                    <span className="font-black text-base text-[#1746D1] dark:text-cyan-300">{top3[2].avgScore}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#64748B] dark:text-slate-400">Điểm cao nhất</span>
-                    <span className="font-black text-base text-amber-600 dark:text-amber-300">{top3[2].maxScore}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[10px] text-[#64748B] dark:text-slate-400">Đã nộp</span>
-                    <span className="font-black text-base text-purple-600 dark:text-purple-300">{top3[2].examCount} đề</span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+          <Top3HonorPodium top3={top3} />
         </div>
       ) : (
         <div className="p-6 rounded-2xl bg-[#F8FAFC] dark:bg-[#0D2063]/60 border border-dashed border-[#CBD5E1] dark:border-[#1B317A] text-center space-y-2">
@@ -612,57 +518,7 @@ export default function StudentHomeLeaderboard({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {top7.map((student, idx) => {
-              const rankNum = idx + 4;
-              const honorConfig = TOP_7_HONORS[idx] || TOP_7_HONORS[TOP_7_HONORS.length - 1];
-
-              return (
-                <div
-                  key={student.studentId}
-                  className={`p-3.5 rounded-2xl bg-gradient-to-b ${honorConfig.badgeColor} border transition-all hover:shadow-md flex flex-col justify-between space-y-2.5 relative overflow-hidden group`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black border ${honorConfig.numberBadge}`}>
-                      {honorConfig.icon} #{rankNum}
-                    </span>
-                    <span className="text-[10px] font-bold text-[#64748B] dark:text-slate-300 truncate max-w-[110px]">
-                      {honorConfig.title}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-9 h-9 rounded-full border-2 flex items-center justify-center font-black text-sm shrink-0 ${honorConfig.avatarRing}`}>
-                      {student.fullName[0].toUpperCase()}
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-xs font-extrabold text-[#14213D] dark:text-white truncate m-0 group-hover:text-[#1746D1] dark:group-hover:text-cyan-300 transition-colors">
-                        {student.fullName}
-                      </h4>
-                      <p className="text-[10px] text-[#64748B] dark:text-slate-300 m-0 truncate">
-                        Lớp: <span className="font-bold text-[#14213D] dark:text-white">{student.className}</span> • {student.mshs}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-1 p-1.5 rounded-xl bg-white/90 dark:bg-[#0B1B55]/80 border border-[#E2E8F0] dark:border-[#1B317A] text-center text-xs">
-                    <div>
-                      <span className="block text-[8px] text-[#64748B] dark:text-slate-400">Điểm TB</span>
-                      <span className={`font-black text-[11px] ${honorConfig.statAccent}`}>{student.avgScore}</span>
-                    </div>
-                    <div>
-                      <span className="block text-[8px] text-[#64748B] dark:text-slate-400">Cao nhất</span>
-                      <span className="font-black text-[11px] text-amber-600 dark:text-amber-300">{student.maxScore}</span>
-                    </div>
-                    <div>
-                      <span className="block text-[8px] text-[#64748B] dark:text-slate-400">Đã nộp</span>
-                      <span className="font-black text-[11px] text-[#1746D1] dark:text-cyan-300">{student.examCount} đề</span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <Top7HonorGrid students={top7} />
         </div>
       )}
 
