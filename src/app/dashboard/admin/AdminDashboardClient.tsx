@@ -1,16 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { createSupabaseClient } from '@/lib/supabase';
 import { 
   Shield, ShieldCheck, Users, Activity, Settings, Database, 
   CheckCircle, AlertCircle, RefreshCw, Terminal, Check,
   ChevronRight, Calendar, Info, Building2, GraduationCap, BookOpen, Plus, Trash2, Edit3, Loader2,
   FileSpreadsheet, AlertTriangle, CheckSquare, Square, X, Filter, UserX, FolderX,
-  Image as ImageIcon, UploadCloud, Sparkles, ClipboardList, HelpCircle, TrendingUp, Award, BarChart3, Clock, Trophy, Search, Download
+  Image as ImageIcon, UploadCloud, Sparkles, ClipboardList, HelpCircle, TrendingUp, Award, BarChart3, Clock, Trophy, Search, Download,
+  Bell, Target
 } from 'lucide-react';
 import ExcelImportModal from '@/components/student/ExcelImportModal';
-import AdminElectiveStatsSection from '@/components/admin/AdminElectiveStatsSection';
+import QuickAccessCard from '@/components/shared/QuickAccessCard';
+import SectionHeading from '@/components/shared/SectionHeading';
 import { sortClassesNaturally, getTeacherDisplayName, getSubjectColorTheme, CLASS_BACKGROUND_PRESETS, getClassBackgroundUrl, getAcademicYearOptions } from '@/lib/schoolUtils';
 
 interface Profile {
@@ -1324,18 +1327,50 @@ export default function AdminDashboardClient({
           </div>
 
           {/* ========================================================================= */}
-          {/* PHÂN HỆ THỐNG KÊ HỌC SINH ĐĂNG KÝ 2 MÔN TỰ CHỌN TỐT NGHIỆP & TÌNH HÌNH NHÓM */}
+          {/* THƯ MỤC QUẢN TRỊ HỆ THỐNG (NHẤP VÀO MỞ TRANG CON RIÊNG BIỆT) */}
           {/* ========================================================================= */}
-          <AdminElectiveStatsSection
-            studentDetails={localStudentDetails}
-            classes={classes}
-            subjects={subjects}
-            auditLogs={auditLogs}
-            exams={exams}
-            examResults={examResults}
-            studyLogs={studyLogs}
-            studyProgress={studyProgress}
-          />
+          <div className="space-y-3">
+            <SectionHeading
+              badge="Danh Mục Quản Trị"
+              badgeIcon={<Sparkles className="w-3.5 h-3.5 text-[#1746D1]" />}
+              title="Trung Tâm Điều Hành"
+              subtitle="Chọn thư mục để mở trang quản lý tương ứng."
+            />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+              <QuickAccessCard
+                title="Tài Khoản & Lớp Học"
+                desc="Quản lý người dùng, phân quyền & tạo lớp theo năm học"
+                icon={<Users className="h-5 w-5" />}
+                href="/dashboard/admin/users"
+                badge={`${profiles.length} TK`}
+                accent="blue"
+              />
+              <QuickAccessCard
+                title="Thống Kê Môn Tự Chọn"
+                desc="Theo dõi 2 môn tự chọn tốt nghiệp & phân tầng HS"
+                icon={<Target className="h-5 w-5" />}
+                href="/dashboard/admin/electives"
+                badge={`${classes.length} lớp`}
+                accent="green"
+              />
+              <QuickAccessCard
+                title="Thông Báo Hệ Thống"
+                desc="Đăng & quản lý thông báo gửi toàn trường"
+                icon={<Bell className="h-5 w-5" />}
+                href="/dashboard/admin/announcements"
+                badge="Thông báo"
+                accent="orange"
+              />
+              <QuickAccessCard
+                title="Nhật Ký An Ninh"
+                desc="Theo dõi lịch sử thao tác & kiểm soát bảo mật"
+                icon={<Activity className="h-5 w-5" />}
+                href="/dashboard/admin/logs"
+                badge={`${auditLogs.length} log`}
+                accent="electric"
+              />
+            </div>
+          </div>
 
           {/* ========================================================================= */}
           {/* PHÂN HỆ THỐNG KÊ KHẢO THÍ CHUYÊN SÂU THEO MÔN & THỜI GIAN (ADMIN) */}

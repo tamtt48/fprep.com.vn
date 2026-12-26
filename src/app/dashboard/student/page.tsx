@@ -303,382 +303,64 @@ export default async function StudentDashboardPage() {
       />
 
       {/* =========================================================================
-          2. BẢNG VÀNG VINH DANH HỌC SINH KHẢO THÍ (TOP 3 + TOP 7 THEO TUẦN & THÁNG)
+          2. THƯ MỤC CHỨC NĂNG CHÍNH (NHẤP VÀO MỞ TRANG CON)
           ========================================================================= */}
-      <StudentHomeLeaderboard
-        students={allDetailsRes.data || []}
-        examResults={allExamResultsRes.data || []}
-        allSubjects={allSubjects}
-        currentStudentId={studentId}
-      />
-
-      {/* =========================================================================
-          3. QUICK ACCESS CARDS (4 THẺ ĐIỀU HƯỚNG NHANH)
-          ========================================================================= */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <QuickAccessCard
-          title="Học Liệu Số"
-          desc="Lý thuyết & Video bài giảng chi tiết"
-          icon={<BookOpen className="h-5 w-5" />}
-          href="/dashboard/student/subjects"
-          badge="Khối 12"
-          accent="blue"
-        />
-        <QuickAccessCard
-          title="Luyện Đề 2026"
-          desc="Kho đề thi trắc nghiệm theo chuẩn mới"
-          icon={<Target className="h-5 w-5" />}
-          href="/dashboard/student/exams"
-          badge="Đề mới"
-          accent="green"
-        />
-        <QuickAccessCard
-          title="Lớp Học Của Tôi"
-          desc="Danh sách thành viên & Giáo viên bộ môn"
-          icon={<Users className="h-5 w-5" />}
-          href="/dashboard/student/classroom"
-          badge={className}
-          accent="electric"
-        />
-        <QuickAccessCard
-          title="Hỏi Đáp Trực Tiếp"
-          desc="Gửi câu hỏi thắc mắc cho Thầy/Cô"
-          icon={<MessageSquare className="h-5 w-5" />}
-          href="/dashboard/student/support"
-          badge="Hỗ trợ"
-          accent="orange"
-        />
-      </div>
-
-      {/* =========================================================================
-          3. LEARNING STATISTICS (4 CHỈ SỐ HỌC TẬP TỔNG QUAN)
-          ========================================================================= */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <StatCard
-          label="Bài hoàn thành"
-          value={completedLessonsCount}
-          unit="bài"
-          subtitle="Tiến độ lý thuyết & bài tập"
-          icon={<CheckCircle2 className="h-5 w-5" />}
-          accent="blue"
-        />
-        <StatCard
-          label="Thời gian tự học"
-          value={totalStudyMinutes}
-          unit="phút"
-          subtitle={`Tương đương ${totalStudyHours} giờ học`}
-          icon={<Clock className="h-5 w-5" />}
-          accent="green"
-        />
-        <StatCard
-          label="Đề thi đã làm"
-          value={completedExamsCount}
-          unit="đề"
-          subtitle="Các lượt làm bài kiểm tra"
-          icon={<Award className="h-5 w-5" />}
-          accent="orange"
-        />
-        <StatCard
-          label="Điểm trung bình"
-          value={myAvgScore}
-          unit={myScores.length > 0 ? '/ 10đ' : ''}
-          subtitle="Khảo thí & Luyện tập"
-          icon={<BarChart3 className="h-5 w-5" />}
-          accent="cyan"
-        />
-      </div>
-
-      {/* =========================================================================
-          4. KẾ HOẠCH & NHIỆM VỤ HỌC TẬP (LEARNING PLAN)
-          ========================================================================= */}
-      <LearningPlanSection
-        lastAccessedLesson={lastAccessed}
-        subjects={subjects}
-        chapters={chapters}
-        progress={progress}
-        exams={exams}
-        examResults={examResults}
-      />
-
-      {/* =========================================================================
-          5. KHÔNG GIAN MÔN HỌC KHỐI 12 (MY SUBJECTS HUB)
-          ========================================================================= */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         <SectionHeading
-          badge="Không Gian Học Tập"
+          badge="Danh Mục Học Tập"
           badgeIcon={<Sparkles className="w-3.5 h-3.5 text-[#1746D1]" />}
-          title="Không Gian Môn Học Khối 12"
-          subtitle="Bấm chọn môn học để khám phá bài giảng số, sơ đồ lý thuyết và bài tập rèn luyện."
-          action={
-            <Link 
-              href="/dashboard/student/subjects" 
-              className="inline-flex items-center gap-1.5 text-xs font-black text-[#1746D1] hover:text-[#087CFF] transition-colors"
-            >
-              Xem chi tiết tất cả môn học <ChevronRight className="h-4 w-4" />
-            </Link>
-          }
+          title="Không Gian Của Bạn"
+          subtitle="Chọn thư mục để mở trang chức năng tương ứng."
         />
-
-        {/* Grid thẻ môn học với màu sắc riêng biệt */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {subjectsWithStats.map((sub: any) => {
-            const isMath = sub.name.toLowerCase().includes('toán');
-            const theme = sub.theme;
-
-            return (
-              <Link
-                key={sub.id}
-                href={`/dashboard/student/subjects`}
-                className={`group relative overflow-hidden rounded-2xl border ${theme.cardBorder} ${theme.cardBorderHover} ${theme.cardBg} p-5 shadow-2xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between gap-4`}
-              >
-                {/* Dải màu accent bên trái */}
-                <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${theme.borderAccent}`} />
-
-                <div className="space-y-3.5 pl-1">
-                  {/* Top Bar: Icon + Subject Badges */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className={`w-12 h-12 rounded-xl ${theme.iconBg} ${theme.iconColor} border ${theme.iconBorder} flex items-center justify-center font-black text-lg shadow-2xs group-hover:scale-110 transition-transform`}>
-                      <SubjectIcon name={sub.name} className="h-6 w-6" />
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}>
-                        {theme.shortCode}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Tên môn học & thông tin chương */}
-                  <div>
-                    <h3 className="font-black font-heading text-lg sm:text-xl text-foreground group-hover:text-primary transition-colors m-0">
-                      Môn {sub.name}
-                    </h3>
-                    <p className="text-xs text-muted-foreground font-semibold mt-1 m-0 flex items-center gap-2">
-                      <span>{sub.totalChapters} Chương học</span>
-                      <span>&bull;</span>
-                      <span>{sub.totalLessons} Bài giảng</span>
-                      <span>&bull;</span>
-                      <span>{sub.totalExams} Đề thi</span>
-                    </p>
-                  </div>
-                </div>
-
-                {/* Progress bar theo màu môn học */}
-                <div className="space-y-2 pt-3 border-t border-border/60 pl-1">
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-muted-foreground text-[11px]">Tiến độ học</span>
-                    <span className={`font-ui ${theme.textColor}`}>
-                      {sub.completedLessons}/{sub.totalLessons} bài ({sub.percent}%)
-                    </span>
-                  </div>
-                  
-                  <div className="w-full bg-muted/60 rounded-full h-2 overflow-hidden">
-                    <div 
-                      className={`h-full rounded-full transition-all duration-700 ${theme.progressBar}`}
-                      style={{ width: `${sub.percent}%` }}
-                    />
-                  </div>
-
-                  <div className="pt-1 flex items-center justify-between text-xs font-extrabold">
-                    <span className="text-muted-foreground text-[11px] group-hover:text-foreground transition-colors">
-                      {sub.percent === 100 ? 'Đã hoàn thành' : sub.percent > 0 ? 'Đang học' : 'Bắt đầu ngay'}
-                    </span>
-                    <span className={`inline-flex items-center gap-1 text-[11px] ${theme.textColor} group-hover:translate-x-1 transition-transform`}>
-                      Vào học <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </div>
-
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* =========================================================================
-          6. NỘI DUNG CHÍNH (2 CỘT DASHBOARD: BÀI ĐANG DỞ, THÔNG BÁO, HOẠT ĐỘNG)
-          ========================================================================= */}
-      <div className="grid gap-6 md:grid-cols-12 items-start">
-        
-        {/* CỘT TRÁI (COL-SPAN-8): BÀI HỌC DANG DỞ, THÔNG BÁO, HỎI ĐÁP */}
-        <div className="md:col-span-8 space-y-6">
-          
-          {/* WIDGET BÀI HỌC ĐANG HỌC DỞ VỚI MÀU SẮC RIÊNG BIỆT */}
-          {lastAccessed && lastAccessed.lessons && (
-            <div className="rounded-3xl border border-[#b6d4fe] dark:border-border bg-gradient-to-r from-[#e7f1ff]/60 via-card to-card p-5 sm:p-6 shadow-xs space-y-4 relative overflow-hidden">
-              <div className="flex items-center justify-between border-b border-border/80 pb-3">
-                <span className="text-xs font-extrabold text-[#084298] dark:text-blue-300 uppercase tracking-wider flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-blue-600 animate-ping" />
-                  <Clock className="h-4 w-4 text-primary" /> Tiếp tục bài học đang dở
-                </span>
-                <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                  {lastAccessed.lessons.chapters?.subjects?.name}
-                </span>
-              </div>
-              
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <h4 className="font-extrabold text-base sm:text-lg text-foreground m-0">
-                    {lastAccessed.lessons.title}
-                  </h4>
-                  <p className="text-xs text-muted-foreground font-semibold m-0">
-                    {lastAccessed.lessons.chapters?.title}
-                  </p>
-                </div>
-                
-                <Link 
-                  href={`/dashboard/student/lessons/${lastAccessed.lessons.id}`}
-                  className="btn-primary shrink-0 self-start sm:self-auto shadow-sm px-5 py-2.5 text-xs flex items-center gap-2"
-                >
-                  <PlayCircle className="h-4 w-4" /> Học tiếp ngay
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* BẢNG TIN THÔNG BÁO NHÀ TRƯỜNG & LỚP */}
-          <div className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs">
-            <AnnouncementManager
-              initialAnnouncements={announcements}
-              userRole={userRole}
-              token={token}
-              userEmail={studentDetail?.full_name || ''}
-            />
-          </div>
-
-          {/* BANNER HỎI ĐÁP HỖ TRỢ HỌC TẬP */}
-          <div className="rounded-3xl border border-[#b6d4fe]/70 dark:border-border bg-gradient-to-r from-[#e7f1ff]/40 via-card to-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
-              <div className="h-12 w-12 rounded-2xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-500/20 shrink-0">
-                <MessageSquare className="h-6 w-6" />
-              </div>
-              <div>
-                <h4 className="font-extrabold text-base text-foreground m-0">
-                  Có câu hỏi hoặc thắc mắc bài giảng?
-                </h4>
-                <p className="text-xs text-muted-foreground font-semibold m-0 mt-0.5">
-                  Gửi câu hỏi trực tiếp cho Giáo viên bộ môn để được giải đáp chi tiết.
-                </p>
-              </div>
-            </div>
-            <Link 
-              href="/dashboard/student/support"
-              className="btn-primary shrink-0 self-start sm:self-auto text-xs py-2.5 px-4"
-            >
-              Gửi câu hỏi <ChevronRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-        </div>
-
-        {/* CỘT PHẢI (COL-SPAN-4): BẢNG XẾP HẠNG & HOẠT ĐỘNG */}
-        <div className="md:col-span-4 space-y-6">
-          
-          {/* BẢNG VÀNG THI ĐUA HỌC TẬP (LEADERBOARD) */}
-          <div className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex justify-between items-center border-b border-border pb-3">
-              <h3 className="font-black text-base font-heading flex items-center gap-2 m-0 text-foreground">
-                <Trophy className="h-5 w-5 text-amber-500" /> Bảng Vàng Vinh Danh
-              </h3>
-              <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-400/30">
-                Top 5 Thi Đua
-              </span>
-            </div>
-            
-            {leaderboard.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic m-0">Chưa có dữ liệu xếp hạng học sinh.</p>
-            ) : (
-              <div className="space-y-3">
-                {leaderboard.map((item, index) => {
-                  let rankBadge = (
-                    <div className="h-7 w-7 rounded-lg bg-muted text-muted-foreground flex items-center justify-center text-xs font-bold border border-border shrink-0">
-                      {index + 1}
-                    </div>
-                  );
-
-                  if (index === 0) {
-                    rankBadge = (
-                      <div className="h-7 w-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs font-black shadow-2xs border border-amber-400/40 shrink-0">
-                        <Trophy className="h-3.5 w-3.5" />
-                      </div>
-                    );
-                  } else if (index === 1) {
-                    rankBadge = (
-                      <div className="h-7 w-7 rounded-lg bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center text-xs font-black shadow-2xs border border-slate-300 dark:border-slate-700 shrink-0">
-                        <Award className="h-3.5 w-3.5" />
-                      </div>
-                    );
-                  } else if (index === 2) {
-                    rankBadge = (
-                      <div className="h-7 w-7 rounded-lg bg-amber-700/15 text-amber-700 dark:text-amber-500 flex items-center justify-center text-xs font-black shadow-2xs border border-amber-600/30 shrink-0">
-                        <Award className="h-3.5 w-3.5" />
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div key={index} className="flex items-center justify-between text-xs border-b border-border/50 pb-2.5 last:border-b-0 last:pb-0 font-semibold">
-                      <div className="flex items-center gap-3 min-w-0">
-                        {rankBadge}
-                        <div className="min-w-0">
-                          <p className="font-extrabold text-foreground truncate m-0">{item.name}</p>
-                          <span className="block text-[10px] text-muted-foreground uppercase">{item.mshs}</span>
-                        </div>
-                      </div>
-                      
-                      <div className="text-right shrink-0">
-                        <span className="block text-xs font-black text-primary">{item.avgScore}đ TB</span>
-                        <span className="block text-[10px] text-muted-foreground">{item.completedCount} bài học</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* HOẠT ĐỘNG GẦN ĐÂY */}
-          <div className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
-            <h3 className="font-black text-base font-heading flex items-center gap-2 border-b border-border pb-3 m-0 text-foreground">
-              <CheckCircle2 className="h-5 w-5 text-emerald-500" /> Hoạt Động Gần Đây
-            </h3>
-
-            {(!recentProgress || recentProgress.length === 0) ? (
-              <p className="text-xs text-muted-foreground italic m-0">Chưa có bài học nào được hoàn thành gần đây.</p>
-            ) : (
-              <div className="space-y-3">
-                {recentProgress.map((prog: any) => {
-                  const subjectName = prog.lessons?.chapters?.subjects?.name || 'Môn học';
-                  const theme = getSubjectColorTheme(subjectName);
-
-                  return (
-                    <div key={prog.id} className="flex gap-3 items-start text-xs border-b border-border/50 pb-3 last:border-b-0 last:pb-0">
-                      <div className={`h-8 w-8 rounded-xl ${theme.iconBg} ${theme.iconColor} border ${theme.iconBorder} flex items-center justify-center shrink-0 mt-0.5`}>
-                        <SubjectIcon name={subjectName} className="h-4 w-4" />
-                      </div>
-                      <div className="min-w-0 space-y-1 flex-1">
-                        <p 
-                          className="font-extrabold text-foreground line-clamp-2 break-words leading-snug m-0"
-                          title={prog.lessons?.title}
-                        >
-                          {prog.lessons?.title}
-                        </p>
-                        <div className="flex items-center gap-2">
-                          <span className={`text-[10px] px-2 py-0.2 rounded-full font-bold border ${theme.badgeBg} ${theme.badgeText} ${theme.badgeBorder}`}>
-                            {subjectName}
-                          </span>
-                          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">
-                            Đã hoàn thành
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-          
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+          <QuickAccessCard
+            title="Học Liệu Số"
+            desc="Lý thuyết & Video bài giảng chi tiết"
+            icon={<BookOpen className="h-5 w-5" />}
+            href="/dashboard/student/subjects"
+            badge="Khối 12"
+            accent="blue"
+          />
+          <QuickAccessCard
+            title="Luyện Đề 2026"
+            desc="Kho đề thi trắc nghiệm theo chuẩn mới"
+            icon={<Target className="h-5 w-5" />}
+            href="/dashboard/student/exams"
+            badge="Đề mới"
+            accent="green"
+          />
+          <QuickAccessCard
+            title="Bảng Vàng Vinh Danh"
+            desc="Xếp hạng Top tuần & tháng toàn khối"
+            icon={<Trophy className="h-5 w-5" />}
+            href="/dashboard/student/leaderboard"
+            badge="Xếp hạng"
+            accent="orange"
+          />
+          <QuickAccessCard
+            title="Lớp Học Của Tôi"
+            desc="Danh sách thành viên & Giáo viên bộ môn"
+            icon={<Users className="h-5 w-5" />}
+            href="/dashboard/student/classroom"
+            badge={className}
+            accent="electric"
+          />
+          <QuickAccessCard
+            title="Tiến Độ & Kế Hoạch"
+            desc="Thống kê bài học, giờ tự học & ĐTB"
+            icon={<BarChart3 className="h-5 w-5" />}
+            href="/dashboard/student/progress"
+            badge={`${completedLessonsCount} bài`}
+            accent="blue"
+          />
+          <QuickAccessCard
+            title="Hỏi Đáp Trực Tiếp"
+            desc="Gửi câu hỏi thắc mắc cho Thầy/Cô"
+            icon={<MessageSquare className="h-5 w-5" />}
+            href="/dashboard/student/support"
+            badge="Hỗ trợ"
+            accent="orange"
+          />
         </div>
       </div>
     </div>
