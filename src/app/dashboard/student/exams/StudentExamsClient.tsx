@@ -310,16 +310,16 @@ export default function StudentExamsClient({
   };
 
   const categories = [
-    { id: 'topic', label: 'LUYỆN THEO CHỦ ĐỀ', icon: <BookOpen className="h-4 w-4" />, desc: 'Luyện tập theo từng bài học & chủ đề', count: exams.filter(e => categorizeExam(e) === 'topic').length },
-    { id: 'regular', label: 'KT THƯỜNG XUYÊN', icon: <Clock className="h-4 w-4" />, desc: 'Kiểm tra 15 phút, đánh giá thường xuyên', count: exams.filter(e => categorizeExam(e) === 'regular').length },
-    { id: 'mid_term_1', label: 'KT GIỮA KỲ 1', icon: <Calendar className="h-4 w-4" />, desc: 'Đề kiểm tra giữa học kỳ 1', count: exams.filter(e => categorizeExam(e) === 'mid_term_1').length },
-    { id: 'final_term_1', label: 'KT CUỐI KỲ 1', icon: <CheckCircle2 className="h-4 w-4" />, desc: 'Đề kiểm tra cuối học kỳ 1', count: exams.filter(e => categorizeExam(e) === 'final_term_1').length },
-    { id: 'mid_term_2', label: 'KT GIỮA KỲ 2', icon: <Calendar className="h-4 w-4" />, desc: 'Đề kiểm tra giữa học kỳ 2', count: exams.filter(e => categorizeExam(e) === 'mid_term_2').length },
-    { id: 'final_term_2', label: 'KT CUỐI KỲ 2', icon: <CheckCircle2 className="h-4 w-4" />, desc: 'Đề kiểm tra cuối học kỳ 2', count: exams.filter(e => categorizeExam(e) === 'final_term_2').length },
-    { id: 'thptqg', label: 'THI THỬ TỐT NGHIỆP', icon: <Target className="h-4 w-4" />, desc: 'Bộ đề thi thử Tốt nghiệp THPT Quốc Gia', count: exams.filter(e => categorizeExam(e) === 'thptqg').length },
-    { id: 'vsat', label: 'KỲ THI V-SAT', icon: <TrendingUp className="h-4 w-4" />, desc: 'Đề thi đánh giá năng lực đầu vào V-SAT', count: exams.filter(e => categorizeExam(e) === 'vsat').length },
-    { id: 'dgnl', label: 'ĐGNL / TSA', icon: <Sparkles className="h-4 w-4" />, desc: 'Bộ đề ôn luyện Đánh giá Năng lực HSA, TSA', count: exams.filter(e => categorizeExam(e) === 'dgnl').length },
-    { id: 'history', label: 'LỊCH SỬ LÀM BÀI', icon: <History className="h-4 w-4" />, desc: 'Xem lại bài thi & đáp án đã nộp', count: examResults.length },
+    { id: 'topic', label: 'Luyện Theo Chủ Đề', icon: <BookOpen className="h-5 w-5" />, desc: 'Theo từng bài học & chủ đề', count: exams.filter(e => categorizeExam(e) === 'topic').length },
+    { id: 'regular', label: 'Kiểm Tra Thường Xuyên', icon: <Clock className="h-5 w-5" />, desc: 'Kiểm tra 15 phút & thường xuyên', count: exams.filter(e => categorizeExam(e) === 'regular').length },
+    { id: 'mid_term_1', label: 'Kiểm Tra Giữa Kỳ 1', icon: <Calendar className="h-5 w-5" />, desc: 'Đề kiểm tra giữa học kỳ 1', count: exams.filter(e => categorizeExam(e) === 'mid_term_1').length },
+    { id: 'final_term_1', label: 'Kiểm Tra Cuối Kỳ 1', icon: <CheckCircle2 className="h-5 w-5" />, desc: 'Đề kiểm tra cuối học kỳ 1', count: exams.filter(e => categorizeExam(e) === 'final_term_1').length },
+    { id: 'mid_term_2', label: 'Kiểm Tra Giữa Kỳ 2', icon: <Calendar className="h-5 w-5" />, desc: 'Đề kiểm tra giữa học kỳ 2', count: exams.filter(e => categorizeExam(e) === 'mid_term_2').length },
+    { id: 'final_term_2', label: 'Kiểm Tra Cuối Kỳ 2', icon: <CheckCircle2 className="h-5 w-5" />, desc: 'Đề kiểm tra cuối học kỳ 2', count: exams.filter(e => categorizeExam(e) === 'final_term_2').length },
+    { id: 'thptqg', label: 'Thi Thử Tốt Nghiệp', icon: <Target className="h-5 w-5" />, desc: 'Chuẩn cấu trúc THPT Quốc Gia', count: exams.filter(e => categorizeExam(e) === 'thptqg').length },
+    { id: 'vsat', label: 'Kỳ Thi V-SAT', icon: <TrendingUp className="h-5 w-5" />, desc: 'Đánh giá năng lực V-SAT', count: exams.filter(e => categorizeExam(e) === 'vsat').length },
+    { id: 'dgnl', label: 'Đánh Giá Năng Lực', icon: <Sparkles className="h-5 w-5" />, desc: 'Ôn luyện kỳ thi HSA & TSA', count: exams.filter(e => categorizeExam(e) === 'dgnl').length },
+    { id: 'history', label: 'Lịch Sử Làm Bài', icon: <History className="h-5 w-5" />, desc: 'Xem lại bài thi & đáp án', count: examResults.length },
   ];
 
   const getCatTheme = (id: string, isActive: boolean) => {
@@ -493,44 +493,44 @@ export default function StudentExamsClient({
 
       {/* TRANG CHÍNH: BỘ CHỌN 10 DANH MỤC ĐỀ THI LỚN */}
       {!isSubPageOpen ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
           {categories.map((cat) => {
-            const hasExams = cat.count > 0;
+            const tilePalette: Record<string, { border: string; topBar: string; icon: string; badge: string; title: string; bg: string }> = {
+              topic:        { border: 'border-[#10B981]/65 hover:border-[#059669]', topBar: 'from-[#059669] to-[#10B981]', icon: 'from-[#059669] to-[#10B981]', badge: 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]', title: 'text-[#065F46] dark:text-emerald-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#F0FDF4] dark:from-[#0B1B55] dark:to-[#072B24]' },
+              regular:      { border: 'border-[#F59E0B]/70 hover:border-[#D97706]', topBar: 'from-[#D97706] to-[#F59E0B]', icon: 'from-[#D97706] to-[#F59E0B]', badge: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]', title: 'text-[#92400E] dark:text-amber-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#FFFBEB] dark:from-[#0B1B55] dark:to-[#2B1F07]' },
+              mid_term_1:   { border: 'border-[#EA580C]/65 hover:border-[#C2410C]', topBar: 'from-[#C2410C] to-[#FB923C]', icon: 'from-[#EA580C] to-[#FB923C]', badge: 'bg-[#FFF7ED] text-[#C2410C] border-[#FED7AA]', title: 'text-[#9A3412] dark:text-orange-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#FFF7ED] dark:from-[#0B1B55] dark:to-[#2B1407]' },
+              final_term_1: { border: 'border-[#E11D48]/60 hover:border-[#BE123C]', topBar: 'from-[#BE123C] to-[#F43F5E]', icon: 'from-[#E11D48] to-[#F43F5E]', badge: 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]', title: 'text-[#9F1239] dark:text-rose-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#FFF1F2] dark:from-[#0B1B55] dark:to-[#2B0A16]' },
+              mid_term_2:   { border: 'border-[#0284C7]/65 hover:border-[#0369A1]', topBar: 'from-[#0369A1] to-[#38BDF8]', icon: 'from-[#0284C7] to-[#38BDF8]', badge: 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]', title: 'text-[#075985] dark:text-sky-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#F0F9FF] dark:from-[#0B1B55] dark:to-[#072138]' },
+              final_term_2: { border: 'border-[#4F46E5]/65 hover:border-[#3730A3]', topBar: 'from-[#3730A3] to-[#6366F1]', icon: 'from-[#4F46E5] to-[#6366F1]', badge: 'bg-[#EEF2FF] text-[#4338CA] border-[#C7D2FE]', title: 'text-[#312E81] dark:text-indigo-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#EEF2FF] dark:from-[#0B1B55] dark:to-[#13143F]' },
+              thptqg:       { border: 'border-[#1746D1]/75 hover:border-[#0B1B55]', topBar: 'from-[#0B1B55] via-[#1746D1] to-[#2563EB]', icon: 'from-[#1746D1] to-[#2563EB]', badge: 'bg-[#EFF6FF] text-[#1746D1] border-[#BFDBFE]', title: 'text-[#0B1B55] dark:text-blue-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#EFF6FF] dark:from-[#0B1B55] dark:to-[#0A1F5C]' },
+              vsat:         { border: 'border-[#9333EA]/65 hover:border-[#7E22CE]', topBar: 'from-[#7E22CE] to-[#A855F7]', icon: 'from-[#9333EA] to-[#A855F7]', badge: 'bg-[#FAF5FF] text-[#7E22CE] border-[#E9D5FF]', title: 'text-[#581C87] dark:text-purple-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#FAF5FF] dark:from-[#0B1B55] dark:to-[#230E3D]' },
+              dgnl:         { border: 'border-[#DB2777]/65 hover:border-[#BE185D]', topBar: 'from-[#BE185D] to-[#EC4899]', icon: 'from-[#DB2777] to-[#EC4899]', badge: 'bg-[#FDF2F8] text-[#BE185D] border-[#FBCFE8]', title: 'text-[#831843] dark:text-pink-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#FDF2F8] dark:from-[#0B1B55] dark:to-[#2E0B1E]' },
+              history:      { border: 'border-[#0891B2]/65 hover:border-[#0E7490]', topBar: 'from-[#0E7490] to-[#22D3EE]', icon: 'from-[#0891B2] to-[#22D3EE]', badge: 'bg-[#ECFEFF] text-[#0E7490] border-[#A5F3FC]', title: 'text-[#155E75] dark:text-cyan-200', bg: 'bg-gradient-to-b from-[#FFFFFF] to-[#ECFEFF] dark:from-[#0B1B55] dark:to-[#072633]' },
+            };
+            const tp = tilePalette[cat.id] || tilePalette.thptqg;
+
             return (
               <button
                 key={cat.id}
                 onClick={() => openCategorySubPage(cat.id as StudentExamCategory)}
-                className={`group p-4 rounded-xl border text-left transition-all duration-150 flex flex-col justify-between gap-3.5 cursor-pointer ${
-                  hasExams
-                    ? 'bg-white dark:bg-[#0B1B55]/85 border-[#E5E7EB] dark:border-[#1B317A] hover:border-[#0F3D9E]/55 dark:hover:border-cyan-400/50 hover:shadow-[0_4px_14px_-4px_rgba(15,23,42,0.1)]'
-                    : 'bg-[#F8FAFC] dark:bg-[#0B1B55]/45 border-[#E5E7EB]/80 dark:border-[#1B317A]/60 opacity-65 hover:opacity-95'
-                }`}
+                className={`group relative overflow-hidden rounded-2xl border-2 min-h-[158px] text-center transition-all duration-200 flex flex-col cursor-pointer shadow-[0_4px_14px_-6px_rgba(15,23,42,0.12)] hover:-translate-y-1 hover:shadow-[0_12px_24px_-8px_rgba(15,23,42,0.2)] ${tp.border} ${tp.bg}`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className={`w-8 h-8 rounded-lg border flex items-center justify-center transition-colors ${
-                    hasExams
-                      ? 'bg-[#F8FAFC] dark:bg-[#0D2063] border-[#E5E7EB] dark:border-[#1E357E] text-[#334155] dark:text-slate-200 group-hover:bg-[#EEF4FF] group-hover:border-[#BFDBFE] group-hover:text-[#0F3D9E]'
-                      : 'bg-transparent border-[#E5E7EB] dark:border-[#1B317A] text-[#94A3B8]'
-                  }`}>
+                <div className={`h-1 w-full bg-gradient-to-r ${tp.topBar}`} />
+
+                {/* Số lượng đề góc phải trên */}
+                <span className={`absolute top-3.5 right-3 text-[11px] font-extrabold tabular-nums px-2 py-0.5 rounded-full border ${tp.badge}`}>
+                  {cat.count} đề
+                </span>
+
+                {/* Nội dung căn giữa: Icon tròn màu đậm + Tiêu đề lớn không viết tắt */}
+                <div className="flex-1 flex flex-col items-center justify-center gap-2.5 px-3.5 py-5">
+                  <div className={`w-11 h-11 rounded-xl bg-gradient-to-br text-white shadow-md flex items-center justify-center transition-transform duration-200 group-hover:scale-110 ${tp.icon}`}>
                     {cat.icon}
                   </div>
-                  <span className={`text-[11px] font-bold tabular-nums px-2 py-0.5 rounded-md ${
-                    hasExams
-                      ? 'bg-[#EEF4FF] dark:bg-[#1746D1]/25 text-[#0F3D9E] dark:text-cyan-300'
-                      : 'text-[#94A3B8] dark:text-slate-500'
-                  }`}>
-                    {cat.count} đề
-                  </span>
-                </div>
-                <div className="space-y-0.5">
-                  <span className={`block text-[13px] font-bold tracking-tight transition-colors ${
-                    hasExams
-                      ? 'text-[#0F172A] dark:text-white group-hover:text-[#0F3D9E] dark:group-hover:text-cyan-300'
-                      : 'text-[#64748B] dark:text-slate-400'
-                  }`}>
+                  <span className={`block text-[15px] sm:text-base font-black leading-snug tracking-tight ${tp.title}`}>
                     {cat.label}
                   </span>
-                  <span className="text-[11px] text-[#64748B] dark:text-slate-400 line-clamp-1 block">
+                  <span className="text-[11px] font-medium text-[#475569] dark:text-slate-300 leading-tight line-clamp-1">
                     {cat.desc}
                   </span>
                 </div>
