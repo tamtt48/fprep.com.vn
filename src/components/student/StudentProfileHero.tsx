@@ -112,10 +112,17 @@ export default function StudentProfileHero({
   const [avatarUrl, setAvatarUrl] = useState<string | null>(initialAvatarUrl);
   const [selectedElectiveIds, setSelectedElectiveIds] = useState<string[]>(defaultElectiveIds);
   const [draftElectiveIds, setDraftElectiveIds] = useState<string[]>(defaultElectiveIds);
-  const [showPicker, setShowPicker] = useState(false);
+  const [hasExplicitlyChosen, setHasExplicitlyChosen] = useState<boolean>(
+    resolvedInitialElectives.length >= 2
+  );
+  const [showElectiveGuideBanner, setShowElectiveGuideBanner] = useState<boolean>(true);
+  const [showPicker, setShowPicker] = useState<boolean>(
+    resolvedInitialElectives.length < 2
+  );
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingElectives, setSavingElectives] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const pickerSectionRef = useRef<HTMLDivElement>(null);
 
   // Mục tiêu tổng điểm thi thử 3 môn & Ngành - Trường Đại học
   const [targetScore, setTargetScore] = useState<string>(initialTargetScore);
@@ -308,6 +315,7 @@ export default function StudentProfileHero({
     setSavingElectives(true);
     try {
       setSelectedElectiveIds(draftElectiveIds);
+      setHasExplicitlyChosen(true);
       persistLocal(avatarUrl, draftElectiveIds);
 
       const res = await fetch('/api/student/profile-settings', {
@@ -594,7 +602,49 @@ export default function StudentProfileHero({
         {/* HÀNG 2: 4 MÔN THI TỐT NGHIỆP (TOÁN + NGỮ VĂN BẮT BUỘC & 2 MÔN TỰ CHỌN) */}
         {/* KÈM SỐ LẦN GIẢI ĐỀ & ĐIỂM TRUNG BÌNH TỪNG MÔN */}
         {/* ================================================================= */}
-        <div className="border-t border-white/15 pt-3.5 space-y-2.5">
+        <div
+          ref={pickerSectionRef}
+          className="border-t border-white/15 pt-3.5 space-y-2.5"
+        >
+          {/* Thông báo hướng dẫn cho học sinh chưa chọn đủ 2 môn tự chọn */}
+          {!hasExplicitlyChosen && showElectiveGuideBanner && (
+            <div className="rounded-xl bg-amber-400/20 border border-amber-300/60 backdrop-blur-sm px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white shadow-sm animate-fade-in">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-amber-400/30 border border-amber-200/50 flex items-center justify-center shrink-0 mt-0.5">
+                  <Sparkles className="h-4 w-4 text-amber-200" />
+                </div>
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-xs sm:text-sm font-extrabold text-amber-100 m-0">
+                    Bạn chưa chọn 2 môn tự chọn thi tốt nghiệp!
+                  </p>
+                  <p className="text-[11px] sm:text-xs text-blue-50/95 font-medium m-0 leading-relaxed">
+                    Trước khi bắt đầu học hoặc giải đề, hãy chọn đúng <strong>2 môn tự chọn</strong> ở bảng bên dưới (cùng với Toán và Ngữ văn bắt buộc) rồi bấm <strong>&ldquo;Lưu tổ hợp 4 môn&rdquo;</strong> để hệ thống cá nhân hoá lộ trình và ưu tiên đúng đề thi.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftElectiveIds(selectedElectiveIds);
+                    setShowPicker(true);
+                    pickerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }}
+                  className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#0B1B55] text-xs font-black transition-colors cursor-pointer shadow-xs"
+                >
+                  Chọn 2 môn ngay
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowElectiveGuideBanner(false)}
+                  className="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  Để sau
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-extrabold text-white tracking-tight">
@@ -612,9 +662,13 @@ export default function StudentProfileHero({
                 setDraftElectiveIds(selectedElectiveIds);
                 setShowPicker((prev) => !prev);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-[11px] font-bold transition-all cursor-pointer active:scale-95"
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border text-[11px] font-bold transition-all cursor-pointer active:scale-95 ${
+                !hasExplicitlyChosen
+                  ? 'bg-amber-400 hover:bg-amber-300 text-[#0B1B55] border-amber-200 shadow-sm'
+                  : 'bg-white/15 hover:bg-white/25 text-white border-white/25'
+              }`}
             >
-              <SlidersHorizontal className="h-3.5 w-3.5 text-[#00DFFF]" />
+              <SlidersHorizontal className={`h-3.5 w-3.5 ${!hasExplicitlyChosen ? 'text-[#0B1B55]' : 'text-[#00DFFF]'}`} />
               <span>{showPicker ? 'Đóng chọn môn' : 'Chọn 2 môn tự chọn'}</span>
             </button>
           </div>
