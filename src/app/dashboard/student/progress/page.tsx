@@ -4,10 +4,16 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, Clock, Award, BarChart3, Sparkles } from 'lucide-react';
 import StatCard from '@/components/shared/StatCard';
-import LearningPlanSection from '@/components/student/LearningPlanSection';
+import LearningPlanSection, { FocusSubjectEffort, PersonalPlanItem } from '@/components/student/LearningPlanSection';
 import SubjectIcon from '@/components/student/SubjectIcon';
 import { filterSubjectsForStudentClass, getSubjectColorTheme } from '@/lib/schoolUtils';
-import { sortSubjectsForStudent } from '@/lib/electiveUtils';
+import {
+  buildElectiveCatalog,
+  isMathSubjectName,
+  pickElectiveIdsWithDefaults,
+  resolveElectiveSubjectIds,
+  sortSubjectsForStudent,
+} from '@/lib/electiveUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,6 +37,7 @@ export default async function StudentProgressPage() {
     chaptersRes,
     examsRes,
     profileSettingsRes,
+    learningPlanRes,
     recentProgressRes,
   ] = await Promise.all([
     supabase
@@ -40,11 +47,11 @@ export default async function StudentProgressPage() {
       .maybeSingle(),
     supabase
       .from('study_progress')
-      .select('id, lesson_id, completed, last_accessed_at')
+      .select('id, lesson_id, completed, last_accessed_at, lessons(id, title, chapters(subjects(name)))')
       .eq('student_id', studentId),
     supabase
       .from('study_logs')
-      .select('id, duration_seconds, created_at')
+      .select('id, lesson_id, duration_seconds, created_at')
       .eq('student_id', studentId),
     supabase
       .from('exam_results')
@@ -58,6 +65,14 @@ export default async function StudentProgressPage() {
       .select('new_values, created_at')
       .eq('target_table', 'student_details')
       .eq('action', 'UPDATE_STUDENT_PROFILE_SETTINGS')
+      .eq('target_id', studentId)
+      .order('created_at', { ascending: false })
+      .limit(1),
+    supabase
+      .from('audit_logs')
+      .select('new_values, created_at')
+      .eq('target_table', 'student_details')
+      .eq('action', 'UPDATE_STUDENT_LEARNING_PLAN')
       .eq('target_id', studentId)
       .order('created_at', { ascending: false })
       .limit(1),
@@ -84,12 +99,114 @@ export default async function StudentProgressPage() {
   const recentProgress = recentProgressRes.data || [];
 
   const savedProfileSettings = profileSettingsRes.data?.[0]?.new_values || {};
-  const initialElectiveIds: string[] = Array.isArray(savedProfileSettings.elective_subject_ids)
+  const rawElectiveIds: string[] = Array.isArray(savedProfileSettings.elective_subject_ids)
     ? savedProfileSettings.elective_subject_ids.filter((id: any) => typeof id === 'string' && id.trim() !== '').slice(0, 2)
     : (Array.isArray(studentDetail?.graduation_subjects) ? studentDetail.graduation_subjects.slice(0, 2) : []);
 
   const filteredSubjects = filterSubjectsForStudentClass(allSubjects, className, groupType);
-  const subjects = sortSubjectsForStudent(filteredSubjects, initialElectiveIds, groupType);
+  const subjects = sortSubjectsForStudent(filteredSubjects, rawElectiveIds, groupType);
+
+  // Xác định 3 môn trọng tâm: Toán + 2 môn tự chọn
+  const { electivePool, subjectById } = buildElectiveCatalog(filteredSubjects.length > 0 ? filteredSubjects : allSubjects);
+  const resolvedElectives = resolveElectiveSubjectIds(rawElectiveIds, subjectById);
+  const hasCustomElectives = resolvedElectives.length === 2;
+  const topElectiveIds = pickElectiveIdsWithDefaults(resolvedElectives, electivePool, groupType);
+
+  const mathSubject =
+    subjects.find((s: any) => isMathSubjectName(s.name)) ||
+    allSubjects.find((s: any) => isMathSubjectName(s.name)) ||
+    null;
+
+  // Bản đồ lesson_id -> subject_id và exam_id -> subject_id
+  const lessonToSubjectId = new Map<string, string>();
+  const totalLessonsBySubject = new Map<string, number>();
+  for (const ch of chapters) {
+    const subId = String(ch.subject_id || '');
+    if (!subId) continue;
+    const chLessons = Array.isArray(ch.lessons) ? ch.lessons : [];
+    totalLessonsBySubject.set(subId, (totalLessonsBySubject.get(subId) || 0) + chLessons.length);
+    for (const l of chLessons) {
+      if (l?.id) lessonToSubjectId.set(String(l.id), subId);
+    }
+  }
+
+  const completedLessonsBySubject = new Map<string, number>();
+  for (const p of progress) {
+    if (!p?.completed || !p?.lesson_id) continue;
+    const subId = lessonToSubjectId.get(String(p.lesson_id));
+    if (subId) {
+      completedLessonsBySubject.set(subId, (completedLessonsBySubject.get(subId) || 0) + 1);
+    }
+  }
+
+  const studySecondsBySubject = new Map<string, number>();
+  for (const l of logs) {
+    const subId = l?.lesson_id ? lessonToSubjectId.get(String(l.lesson_id)) : undefined;
+    if (subId) {
+      studySecondsBySubject.set(subId, (studySecondsBySubject.get(subId) || 0) + (Number(l.duration_seconds) || 0));
+    }
+  }
+
+  const examToSubjectId = new Map<string, string>();
+  const totalExamsBySubject = new Map<string, number>();
+  for (const ex of exams) {
+    const subId = String(ex.subject_id || '');
+    if (!subId) continue;
+    examToSubjectId.set(String(ex.id), subId);
+    totalExamsBySubject.set(subId, (totalExamsBySubject.get(subId) || 0) + 1);
+  }
+
+  const examIdsDoneBySubject = new Map<string, Set<string>>();
+  const examScoresBySubject = new Map<string, number[]>();
+  for (const r of examResults) {
+    const subId = r?.exam_id ? examToSubjectId.get(String(r.exam_id)) : undefined;
+    if (!subId) continue;
+    const set = examIdsDoneBySubject.get(subId) || new Set<string>();
+    set.add(String(r.exam_id));
+    examIdsDoneBySubject.set(subId, set);
+
+    const scores = examScoresBySubject.get(subId) || [];
+    scores.push(Number(r.score) || 0);
+    examScoresBySubject.set(subId, scores);
+  }
+
+  const buildEffortEntry = (sub: { id: string; name: string }, roleLabel: string): FocusSubjectEffort => {
+    const id = String(sub.id);
+    const scores = examScoresBySubject.get(id) || [];
+    const avgScore = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
+    return {
+      id,
+      name: String(sub.name || ''),
+      roleLabel,
+      isPlaceholder: id.startsWith('__'),
+      completedLessons: completedLessonsBySubject.get(id) || 0,
+      totalLessons: totalLessonsBySubject.get(id) || 0,
+      studyMinutes: Math.round((studySecondsBySubject.get(id) || 0) / 60),
+      examsDone: examIdsDoneBySubject.get(id)?.size || 0,
+      totalExams: totalExamsBySubject.get(id) || 0,
+      avgScore,
+    };
+  };
+
+  const focusSubjects: FocusSubjectEffort[] = [];
+  if (mathSubject) {
+    focusSubjects.push(buildEffortEntry({ id: String(mathSubject.id), name: mathSubject.name }, 'Môn bắt buộc'));
+  }
+  topElectiveIds.slice(0, 2).forEach((electiveId, idx) => {
+    const found =
+      electivePool.find(e => e.id === electiveId) ||
+      subjects.find((s: any) => String(s.id) === electiveId) ||
+      allSubjects.find((s: any) => String(s.id) === electiveId);
+    if (found) {
+      focusSubjects.push(buildEffortEntry({ id: String(found.id), name: found.name }, `Tự chọn ${idx + 1}`));
+    }
+  });
+
+  const savedPlanPayload = learningPlanRes.data?.[0]?.new_values;
+  const initialPlanItems: PersonalPlanItem[] =
+    savedPlanPayload && typeof savedPlanPayload === 'object' && Array.isArray(savedPlanPayload.items)
+      ? savedPlanPayload.items
+      : [];
 
   const totalStudySeconds = logs.reduce((acc: number, curr: any) => acc + (curr.duration_seconds || 0), 0);
   const totalStudyMinutes = Math.round(totalStudySeconds / 60);
@@ -124,7 +241,7 @@ export default async function StudentProgressPage() {
               Tiến Độ &amp; Kế Hoạch Học Tập
             </h1>
             <p className="text-xs sm:text-[13px] text-[#475569] dark:text-slate-300 m-0 mt-0.5">
-              Theo dõi số bài hoàn thành, thời gian tự học, điểm trung bình và nhiệm vụ tiếp theo của bạn.
+              Cá nhân hoá lộ trình tự học, tự xác nhận hoàn thành và theo dõi nỗ lực ở môn Toán cùng 2 môn tự chọn.
             </p>
           </div>
         </div>
@@ -172,6 +289,9 @@ export default async function StudentProgressPage() {
         progress={progress}
         exams={exams}
         examResults={examResults}
+        focusSubjects={focusSubjects}
+        initialPlanItems={initialPlanItems}
+        hasCustomElectives={hasCustomElectives}
       />
 
       <div className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-4">
