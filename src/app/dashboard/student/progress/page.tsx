@@ -106,21 +106,27 @@ export default async function StudentProgressPage() {
     .sort((a: any, b: any) => new Date(b.last_accessed_at).getTime() - new Date(a.last_accessed_at).getTime())[0] || null;
 
   return (
-    <div className="space-y-6 w-full animate-fade-in pb-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link
-            href="/dashboard/student"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1746D1] dark:text-cyan-400 hover:underline mb-2"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Quay lại Trang chủ
-          </Link>
-          <h1 className="text-xl sm:text-2xl font-black font-heading text-[#14213D] dark:text-white flex items-center gap-2 m-0">
-            <Sparkles className="h-5 w-5 text-[#1746D1] dark:text-cyan-400" /> Tiến Độ &amp; Kế Hoạch Học Tập
-          </h1>
-          <p className="text-xs sm:text-sm text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
-            Theo dõi số bài hoàn thành, thời gian tự học, điểm trung bình và nhiệm vụ tiếp theo của bạn.
-          </p>
+    <div className="space-y-5 w-full animate-fade-in pb-10">
+      <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.07)]">
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#3730A3] to-[#6366F1]" />
+        <div className="px-5 py-4 sm:px-6 sm:py-5 flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#3730A3] to-[#6366F1] text-white shadow-[0_6px_14px_-4px_rgba(79,70,229,0.5)] flex items-center justify-center shrink-0">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <Link
+              href="/dashboard/student"
+              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#4338CA] dark:text-indigo-300 hover:underline"
+            >
+              <ArrowLeft className="h-3 w-3" /> Quay lại Trang chủ
+            </Link>
+            <h1 className="text-lg sm:text-xl font-extrabold font-heading text-[#0B1B55] dark:text-white tracking-tight m-0">
+              Tiến Độ &amp; Kế Hoạch Học Tập
+            </h1>
+            <p className="text-xs sm:text-[13px] text-[#475569] dark:text-slate-300 m-0 mt-0.5">
+              Theo dõi số bài hoàn thành, thời gian tự học, điểm trung bình và nhiệm vụ tiếp theo của bạn.
+            </p>
+          </div>
         </div>
       </div>
 

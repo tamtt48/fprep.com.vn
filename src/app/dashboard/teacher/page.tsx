@@ -489,7 +489,7 @@ export default async function TeacherDashboardPage() {
             icon={<BarChart3 className="h-5 w-5" />}
             href="/dashboard/teacher/analytics"
             badge={`TB ${averageScore}đ`}
-            accent="blue"
+            accent="navy"
           />
           <QuickAccessCard
             title="Hỏi Đáp Học Sinh"
@@ -497,7 +497,7 @@ export default async function TeacherDashboardPage() {
             icon={<MessageSquare className="h-5 w-5" />}
             href="/dashboard/teacher/support"
             badge="Hỗ trợ"
-            accent="orange"
+            accent="cyan"
           />
         </div>
       </div>

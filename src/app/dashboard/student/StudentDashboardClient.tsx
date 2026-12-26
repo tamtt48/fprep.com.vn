@@ -468,32 +468,35 @@ export default function StudentDashboardClient({
   return (
     <div className="space-y-6 animate-fade-in w-full pb-10">
       
-      {/* HEADER MÔN HỌC GỌN GÀNG, CHUYÊN NGHIỆP */}
-      <div className="rounded-xl border border-[#E5E7EB] dark:border-[#1B317A] bg-white dark:bg-[#0B1B55]/85 px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1E357E] flex items-center justify-center shrink-0 text-[#0F3D9E] dark:text-cyan-300">
-            <BookOpen className="h-5 w-5" />
+      {/* HEADER MÔN HỌC */}
+      <div className="relative overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[#1B317A] bg-white dark:bg-[#0B1B55]/90 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.07)]">
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#1746D1] via-[#2563EB] to-[#06B6D4]" />
+        <div className="px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1746D1] to-[#2563EB] text-white shadow-[0_6px_14px_-4px_rgba(23,70,209,0.5)] flex items-center justify-center shrink-0">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-[#1746D1] dark:text-cyan-400">
+                Chương trình Khối 12
+              </span>
+              <h1 className="text-lg sm:text-xl font-extrabold font-heading text-[#0B1B55] dark:text-white tracking-tight m-0">
+                Học Liệu &amp; Môn Học
+              </h1>
+              <p className="text-xs sm:text-[13px] text-[#475569] dark:text-slate-300 m-0 mt-0.5">
+                Chọn môn học để xem bài giảng, sơ đồ lý thuyết và bài tập rèn luyện.
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400">
-              Chương trình Khối 12
-            </span>
-            <h1 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
-              Học Liệu &amp; Môn Học
-            </h1>
-            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
-              Chọn môn học để xem bài giảng, sơ đồ lý thuyết và bài tập rèn luyện.
-            </p>
-          </div>
-        </div>
 
-        <Link
-          href="/dashboard/student/leaderboard"
-          className="px-3.5 py-2 rounded-lg bg-[#0F172A] dark:bg-[#1746D1] hover:bg-[#1E293B] dark:hover:bg-[#087CFF] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0 self-start sm:self-auto"
-        >
-          <Award className="h-4 w-4 text-amber-400" />
-          <span>Bảng vàng khảo thí &rarr;</span>
-        </Link>
+          <Link
+            href="/dashboard/student/leaderboard"
+            className="px-4 py-2 rounded-lg bg-gradient-to-r from-[#EA580C] to-[#F59E0B] hover:opacity-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-[0_4px_12px_-3px_rgba(234,88,12,0.45)] transition-all shrink-0 self-start sm:self-auto"
+          >
+            <Award className="h-4 w-4" />
+            <span>Bảng vàng khảo thí &rarr;</span>
+          </Link>
+        </div>
       </div>
 
       {/* CÁC TAB LỰA CHỌN PHÂN BAN */}

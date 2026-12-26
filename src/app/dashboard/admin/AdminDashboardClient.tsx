@@ -1226,90 +1226,96 @@ export default function AdminDashboardClient({
       {activeTab === 'home' && (
         <div className="space-y-6">
           {/* ==================================================== */}
-          {/* 6 THẺ CHỈ SỐ SYSTEM OVERVIEW ĐỒNG BỘ */}
+          {/* 6 THẺ CHỈ SỐ SYSTEM OVERVIEW NỔI BẬT, HÀI HOÀ */}
           {/* ==================================================== */}
           <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
             {/* Card 1: Tổng tài khoản */}
-            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Tài khoản</span>
-                <Users className="h-4 w-4 text-[#94A3B8] shrink-0" />
-              </div>
-              <div>
-                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
-                  {profiles.length}
-                </h4>
-                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Toàn hệ thống</span>
+            <div className="relative overflow-hidden bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-xl shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]">
+              <div className="h-[3px] w-full bg-gradient-to-r from-[#1746D1] to-[#2563EB]" />
+              <div className="p-4 flex flex-col justify-between gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#475569] dark:text-slate-300 uppercase tracking-wider">Tài khoản</span>
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1746D1] to-[#2563EB] text-white flex items-center justify-center shrink-0"><Users className="h-4 w-4" /></div>
+                </div>
+                <div>
+                  <h4 className="text-2xl font-extrabold tabular-nums font-heading text-[#0B1B55] dark:text-white m-0 tracking-tight">{profiles.length}</h4>
+                  <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Toàn hệ thống</span>
+                </div>
               </div>
             </div>
 
             {/* Card 2: Học sinh */}
-            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Học sinh</span>
-                <GraduationCap className="h-4 w-4 text-[#94A3B8] shrink-0" />
-              </div>
-              <div>
-                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
-                  {profiles.filter(p => p.role === 'student').length}
-                </h4>
-                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Khối 12 FPT School</span>
+            <div className="relative overflow-hidden bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-xl shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]">
+              <div className="h-[3px] w-full bg-gradient-to-r from-[#0284C7] to-[#06B6D4]" />
+              <div className="p-4 flex flex-col justify-between gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#475569] dark:text-slate-300 uppercase tracking-wider">Học sinh</span>
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0284C7] to-[#06B6D4] text-white flex items-center justify-center shrink-0"><GraduationCap className="h-4 w-4" /></div>
+                </div>
+                <div>
+                  <h4 className="text-2xl font-extrabold tabular-nums font-heading text-[#0B1B55] dark:text-white m-0 tracking-tight">{profiles.filter(p => p.role === 'student').length}</h4>
+                  <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Khối 12 FPT School</span>
+                </div>
               </div>
             </div>
 
             {/* Card 3: Giáo viên & HOD */}
-            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Giáo viên</span>
-                <Building2 className="h-4 w-4 text-[#94A3B8] shrink-0" />
-              </div>
-              <div>
-                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
-                  {profiles.filter(p => p.role === 'teacher' || p.role === 'head_of_department').length}
-                </h4>
-                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">GV &amp; Tổ trưởng</span>
+            <div className="relative overflow-hidden bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-xl shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]">
+              <div className="h-[3px] w-full bg-gradient-to-r from-[#059669] to-[#10B981]" />
+              <div className="p-4 flex flex-col justify-between gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#475569] dark:text-slate-300 uppercase tracking-wider">Giáo viên</span>
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#059669] to-[#10B981] text-white flex items-center justify-center shrink-0"><Building2 className="h-4 w-4" /></div>
+                </div>
+                <div>
+                  <h4 className="text-2xl font-extrabold tabular-nums font-heading text-[#0B1B55] dark:text-white m-0 tracking-tight">{profiles.filter(p => p.role === 'teacher' || p.role === 'head_of_department').length}</h4>
+                  <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">GV &amp; Tổ trưởng</span>
+                </div>
               </div>
             </div>
 
             {/* Card 4: Đề thi khảo thí */}
-            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Ngân hàng đề</span>
-                <ClipboardList className="h-4 w-4 text-[#0F3D9E] dark:text-cyan-400 shrink-0" />
-              </div>
-              <div>
-                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
-                  {exams.length}
-                </h4>
-                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Đề kiểm tra &amp; luyện thi</span>
+            <div className="relative overflow-hidden bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-xl shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]">
+              <div className="h-[3px] w-full bg-gradient-to-r from-[#3730A3] to-[#6366F1]" />
+              <div className="p-4 flex flex-col justify-between gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#475569] dark:text-slate-300 uppercase tracking-wider">Ngân hàng đề</span>
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#3730A3] to-[#6366F1] text-white flex items-center justify-center shrink-0"><ClipboardList className="h-4 w-4" /></div>
+                </div>
+                <div>
+                  <h4 className="text-2xl font-extrabold tabular-nums font-heading text-[#0B1B55] dark:text-white m-0 tracking-tight">{exams.length}</h4>
+                  <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Đề kiểm tra &amp; luyện thi</span>
+                </div>
               </div>
             </div>
 
             {/* Card 5: Câu hỏi trắc nghiệm */}
-            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Câu hỏi</span>
-                <HelpCircle className="h-4 w-4 text-[#94A3B8] shrink-0" />
-              </div>
-              <div>
-                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#0F172A] dark:text-white m-0 tracking-tight">
-                  {questions.length}
-                </h4>
-                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">MCQ / Đ-S / Điền số</span>
+            <div className="relative overflow-hidden bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-xl shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]">
+              <div className="h-[3px] w-full bg-gradient-to-r from-[#0891B2] to-[#22D3EE]" />
+              <div className="p-4 flex flex-col justify-between gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#475569] dark:text-slate-300 uppercase tracking-wider">Câu hỏi</span>
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#0891B2] to-[#22D3EE] text-white flex items-center justify-center shrink-0"><HelpCircle className="h-4 w-4" /></div>
+                </div>
+                <div>
+                  <h4 className="text-2xl font-extrabold tabular-nums font-heading text-[#0B1B55] dark:text-white m-0 tracking-tight">{questions.length}</h4>
+                  <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">MCQ / Đ-S / Điền số</span>
+                </div>
               </div>
             </div>
 
             {/* Card 6: Tổng lượt nộp bài */}
-            <div className="bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] rounded-xl p-4 flex flex-col justify-between gap-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Lượt làm bài</span>
-                <TrendingUp className="h-4 w-4 text-[#047857] dark:text-emerald-400 shrink-0" />
-              </div>
-              <div>
-                <h4 className="text-2xl font-bold tabular-nums font-heading text-[#047857] dark:text-emerald-400 m-0 tracking-tight">
-                  {examResults.length}
-                </h4>
-                <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Toàn thời gian</span>
+            <div className="relative overflow-hidden bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] rounded-xl shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)]">
+              <div className="h-[3px] w-full bg-gradient-to-r from-[#EA580C] to-[#F59E0B]" />
+              <div className="p-4 flex flex-col justify-between gap-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#475569] dark:text-slate-300 uppercase tracking-wider">Lượt làm bài</span>
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#EA580C] to-[#F59E0B] text-white flex items-center justify-center shrink-0"><TrendingUp className="h-4 w-4" /></div>
+                </div>
+                <div>
+                  <h4 className="text-2xl font-extrabold tabular-nums font-heading text-[#C2410C] dark:text-amber-300 m-0 tracking-tight">{examResults.length}</h4>
+                  <span className="text-[11px] text-[#64748B] dark:text-slate-400 block mt-0.5">Toàn thời gian</span>
+                </div>
               </div>
             </div>
           </div>

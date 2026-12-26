@@ -16,18 +16,18 @@ export default function SectionHeading({
   action
 }: SectionHeadingProps) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 mb-4 border-b border-[#E5E7EB] dark:border-[#1B317A]">
-      <div className="space-y-0.5">
+    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 mb-4 border-b border-[#E2E8F0] dark:border-[#1B317A]">
+      <div className="space-y-1">
         {badge && (
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400 font-body">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1746D1] dark:text-cyan-400 font-body">
             {badgeIcon} {badge}
           </span>
         )}
-        <h2 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
+        <h2 className="text-xl sm:text-[22px] font-extrabold font-heading text-[#0B1B55] dark:text-white tracking-tight m-0">
           {title}
         </h2>
         {subtitle && (
-          <p className="text-xs text-[#64748B] dark:text-slate-400 font-normal font-body m-0">
+          <p className="text-xs sm:text-[13px] text-[#475569] dark:text-slate-300 font-medium font-body m-0">
             {subtitle}
           </p>
         )}

@@ -178,33 +178,36 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-5 w-full animate-fade-in">
-      {/* HEADER QUẢN TRỊ VIÊN GỌN GÀNG, CHUYÊN NGHIỆP */}
-      <div className="rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1E357E] flex items-center justify-center shrink-0 text-[#0F3D9E] dark:text-cyan-300">
-            <Shield className="h-5 w-5" />
+      {/* HEADER QUẢN TRỊ VIÊN */}
+      <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.07)]">
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#1746D1] via-[#2563EB] to-[#06B6D4]" />
+        <div className="px-5 py-4 sm:px-6 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#1746D1] to-[#2563EB] text-white shadow-[0_6px_14px_-4px_rgba(23,70,209,0.5)] flex items-center justify-center shrink-0">
+              <Shield className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-[#1746D1] dark:text-cyan-400">
+                Trường THPT FPT Cần Thơ
+              </span>
+              <h1 className="text-lg sm:text-xl font-extrabold font-heading text-[#0B1B55] dark:text-white tracking-tight m-0">
+                Bảng Điều Khiển Quản Trị
+              </h1>
+              <p className="text-xs sm:text-[13px] text-[#475569] dark:text-slate-300 m-0 mt-0.5">
+                Giám sát vận hành, phân quyền tài khoản, quản lý lớp học và dữ liệu khảo thí toàn trường.
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400">
-              Trường THPT FPT Cần Thơ
-            </span>
-            <h1 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
-              Bảng Điều Khiển Quản Trị
-            </h1>
-            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
-              Giám sát vận hành, phân quyền tài khoản, quản lý lớp học và dữ liệu khảo thí toàn trường.
-            </p>
-          </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
-          <div className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1B317A] text-xs flex items-center gap-2">
-            <Calendar className="h-3.5 w-3.5 text-[#0F3D9E] dark:text-cyan-400" />
-            <span className="font-semibold text-[#0F172A] dark:text-white tabular-nums">Năm học {operatingAcademicYear}</span>
-          </div>
-          <div className="px-3 py-1.5 rounded-lg bg-[#ECFDF5] dark:bg-emerald-500/15 border border-[#A7F3D0] dark:border-emerald-500/30 text-xs text-[#047857] dark:text-emerald-300 font-semibold flex items-center gap-1.5">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            <span>Hệ thống ổn định</span>
+          <div className="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
+            <div className="px-3 py-1.5 rounded-lg bg-[#EFF6FF] dark:bg-[#1746D1]/20 border border-[#BFDBFE] dark:border-blue-500/30 text-xs flex items-center gap-2">
+              <Calendar className="h-3.5 w-3.5 text-[#1746D1] dark:text-cyan-400" />
+              <span className="font-bold text-[#0B1B55] dark:text-white tabular-nums">Năm học {operatingAcademicYear}</span>
+            </div>
+            <div className="px-3 py-1.5 rounded-lg bg-[#ECFDF5] dark:bg-emerald-500/15 border border-[#A7F3D0] dark:border-emerald-500/30 text-xs text-[#047857] dark:text-emerald-300 font-bold flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>Hệ thống ổn định</span>
+            </div>
           </div>
         </div>
       </div>

@@ -351,7 +351,7 @@ export default async function StudentDashboardPage() {
             icon={<BarChart3 className="h-5 w-5" />}
             href="/dashboard/student/progress"
             badge={`${completedLessonsCount} bài`}
-            accent="blue"
+            accent="navy"
           />
           <QuickAccessCard
             title="Hỏi Đáp Trực Tiếp"
@@ -359,7 +359,7 @@ export default async function StudentDashboardPage() {
             icon={<MessageSquare className="h-5 w-5" />}
             href="/dashboard/student/support"
             badge="Hỗ trợ"
-            accent="orange"
+            accent="cyan"
           />
         </div>
       </div>

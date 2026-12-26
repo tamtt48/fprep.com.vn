@@ -42,26 +42,29 @@ export default async function AdminLogsPage() {
 
   return (
     <div className="space-y-5 w-full animate-fade-in">
-      <div className="rounded-xl bg-white dark:bg-[#0B1B55]/85 border border-[#E5E7EB] dark:border-[#1B317A] px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-lg bg-[#F1F5F9] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1E357E] flex items-center justify-center shrink-0 text-[#0F3D9E] dark:text-cyan-300">
-            <ShieldAlert className="h-5 w-5" />
+      <div className="relative overflow-hidden rounded-xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] shadow-[0_2px_10px_-3px_rgba(15,23,42,0.07)]">
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#0284C7] to-[#06B6D4]" />
+        <div className="px-5 py-4 sm:px-6 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0284C7] to-[#06B6D4] text-white shadow-[0_6px_14px_-4px_rgba(2,132,199,0.5)] flex items-center justify-center shrink-0">
+              <ShieldAlert className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0369A1] dark:text-cyan-400">
+                Giám sát an ninh &amp; truy vết
+              </span>
+              <h1 className="text-lg sm:text-xl font-extrabold font-heading text-[#0B1B55] dark:text-white tracking-tight m-0">
+                Nhật Ký Bảo Mật (Audit Logs)
+              </h1>
+              <p className="text-xs sm:text-[13px] text-[#475569] dark:text-slate-300 m-0 mt-0.5">
+                Bản ghi đầy đủ các thao tác tạo, sửa, xóa dữ liệu kèm thông tin chi tiết.
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-[#0F3D9E] dark:text-cyan-400">
-              Giám sát an ninh &amp; truy vết
-            </span>
-            <h1 className="text-lg sm:text-xl font-bold font-heading text-[#0F172A] dark:text-white tracking-tight m-0">
-              Nhật Ký Bảo Mật (Audit Logs)
-            </h1>
-            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5">
-              Bản ghi đầy đủ các thao tác tạo, sửa, xóa dữ liệu kèm thông tin chi tiết.
-            </p>
-          </div>
+          <span className="px-3 py-1.5 rounded-lg bg-[#F0F9FF] dark:bg-cyan-500/20 border border-[#BAE6FD] dark:border-cyan-500/35 text-xs font-bold tabular-nums text-[#0369A1] dark:text-cyan-200 shrink-0 self-start sm:self-center">
+            {auditLogsRes.data?.length || 0} bản ghi
+          </span>
         </div>
-        <span className="px-3 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#0D2063] border border-[#E5E7EB] dark:border-[#1B317A] text-xs font-semibold tabular-nums text-[#0F172A] dark:text-white shrink-0 self-start sm:self-center">
-          {auditLogsRes.data?.length || 0} bản ghi
-        </span>
       </div>
 
       <AdminDashboardClient

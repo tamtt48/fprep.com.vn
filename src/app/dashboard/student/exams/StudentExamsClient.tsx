@@ -385,34 +385,37 @@ export default function StudentExamsClient({
   return (
     <div className="space-y-5 animate-fade-in">
       
-      {/* THANH TRUY CẬP BẢNG VÀNG GỌN GÀNG */}
-      <div className="rounded-xl border border-[#E5E7EB] dark:border-[#1B317A] bg-white dark:bg-[#0B1B55]/85 px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-[#FFFBEB] dark:bg-amber-400/15 border border-[#FDE68A] dark:border-amber-400/30 flex items-center justify-center shrink-0">
-            <Trophy className="h-4.5 w-4.5 text-[#D97706] dark:text-amber-400" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs sm:text-[13px] font-bold text-[#0F172A] dark:text-white">
-                Bảng vàng khảo thí tuần &amp; tháng
-              </span>
-              <span className="text-[11px] font-medium text-[#64748B] dark:text-slate-400 hidden sm:inline">
-                Top 3 &amp; Top 7 mỗi môn
-              </span>
+      {/* THANH TRUY CẬP BẢNG VÀNG */}
+      <div className="relative overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[#1B317A] bg-white dark:bg-[#0B1B55]/90 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.07)]">
+        <div className="h-[3px] w-full bg-gradient-to-r from-[#EA580C] via-[#F59E0B] to-[#FBBF24]" />
+        <div className="px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#EA580C] to-[#F59E0B] text-white shadow-[0_5px_12px_-3px_rgba(234,88,12,0.45)] flex items-center justify-center shrink-0">
+              <Trophy className="h-4.5 w-4.5" />
             </div>
-            <p className="text-xs text-[#64748B] dark:text-slate-400 m-0 mt-0.5 truncate">
-              Làm bài thi để tích lũy điểm số và ghi danh trên bảng xếp hạng.
-            </p>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs sm:text-[13px] font-bold text-[#0B1B55] dark:text-white">
+                  Bảng vàng khảo thí tuần &amp; tháng
+                </span>
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] hidden sm:inline">
+                  Top 3 + Top 7
+                </span>
+              </div>
+              <p className="text-xs text-[#475569] dark:text-slate-300 m-0 mt-0.5 truncate">
+                Làm bài thi để tích lũy điểm số và ghi danh trên bảng xếp hạng.
+              </p>
+            </div>
           </div>
-        </div>
 
-        <Link
-          href="/dashboard/student/leaderboard"
-          className="px-3.5 py-2 rounded-lg bg-[#0F172A] dark:bg-[#1746D1] hover:bg-[#1E293B] dark:hover:bg-[#087CFF] text-white font-semibold text-xs flex items-center gap-1.5 transition-colors shrink-0 self-start sm:self-auto"
-        >
-          <span>Xem bảng vàng</span>
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+          <Link
+            href="/dashboard/student/leaderboard"
+            className="px-3.5 py-2 rounded-lg bg-gradient-to-r from-[#1746D1] to-[#2563EB] hover:opacity-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-[0_4px_12px_-3px_rgba(23,70,209,0.45)] transition-all shrink-0 self-start sm:self-auto"
+          >
+            <span>Xem bảng vàng</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
       {/* BỘ CHỌN 2 CHẾ ĐỘ LÀM BÀI */}
