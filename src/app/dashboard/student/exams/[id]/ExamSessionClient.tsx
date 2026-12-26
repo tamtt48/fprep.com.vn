@@ -23,7 +23,8 @@ import {
   parseMatchingAnswer,
   isMatchingOptionsData,
   isMatchingAnswerData,
-  cleanOptionText
+  cleanOptionText,
+  getExamQuestionsInOrder
 } from '@/lib/examUtils';
 
 interface Question {
@@ -629,7 +630,7 @@ export default function ExamSessionClient({
   
   // Sắp xếp câu hỏi theo thứ tự chuẩn
   const questions = useMemo(() => {
-    return [...initialQuestions].sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
+    return getExamQuestionsInOrder(initialQuestions);
   }, [initialQuestions]);
 
   // Nhận diện đề thi chuẩn V-SAT (ĐH Cần Thơ)

@@ -11,7 +11,7 @@ import {
   Eye, CheckCircle2, MoreVertical, Link as LinkIcon
 } from 'lucide-react';
 import ExamEditorModal, { QuestionData } from '@/components/exam/ExamEditorModal';
-import { serializeMatchingOptionsToArray } from '@/lib/examUtils';
+import { serializeMatchingOptionsToArray, getExamQuestionsInOrder } from '@/lib/examUtils';
 import MathRenderer from '@/components/MathRenderer';
 import TheoryEditor from '@/components/theory/TheoryEditor';
 import { useAutoRefreshOnExamResults } from '@/hooks/useAutoRefreshOnExamResults';
@@ -2035,7 +2035,7 @@ export default function TeacherDashboardClient({
                           </div>
                         ) : (
                           activeExams.map(exam => {
-                            const examQuestions = localQuestions.filter(q => q.exam_id === exam.id);
+                            const examQuestions = getExamQuestionsInOrder(localQuestions, exam.id);
 
                             return (
                               <div key={exam.id} className="border border-border bg-card rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs hover:border-primary/40 transition-colors">
@@ -2305,7 +2305,7 @@ export default function TeacherDashboardClient({
           isOpen={!!editingExamModal}
           onClose={() => setEditingExamModal(null)}
           exam={editingExamModal}
-          initialQuestions={localQuestions.filter(q => q.exam_id === editingExamModal.id)}
+          initialQuestions={getExamQuestionsInOrder(localQuestions, editingExamModal.id)}
           onSave={handleSaveExamModal}
           lessonTitle={activeLesson?.title}
           subjectName={assignments.find(a => a.subject_id === selectedSubjectId)?.subjects?.name}

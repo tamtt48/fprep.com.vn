@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { buildExamShareUrl } from '@/lib/authRedirect';
 import ExamEditorModal, { QuestionData } from '@/components/exam/ExamEditorModal';
-import { QuestionType, parseMatchingOptions, parseMatchingAnswer, serializeMatchingOptionsToArray, cleanOptionText, normalizeOptionItem } from '@/lib/examUtils';
+import { QuestionType, parseMatchingOptions, parseMatchingAnswer, serializeMatchingOptionsToArray, cleanOptionText, normalizeOptionItem, getExamQuestionsInOrder } from '@/lib/examUtils';
 import AssignExamModal, { AssignmentPayload, ClassItem } from '@/components/exam/AssignExamModal';
 import { getTeacherDisplayName } from '@/lib/schoolUtils';
 import { useAutoRefreshOnExamResults } from '@/hooks/useAutoRefreshOnExamResults';
@@ -800,7 +800,7 @@ export default function TeacherExamsClient({
   };
 
   const handleDuplicateExam = async (exam: Exam) => {
-    const questionsToClone = localQuestions.filter(q => q.exam_id === exam.id);
+    const questionsToClone = getExamQuestionsInOrder(localQuestions, exam.id);
     const newExamTitle = `${exam.title} (Bản sao)`;
     
     try {
@@ -3372,7 +3372,7 @@ export default function TeacherExamsClient({
             exam_type: editingExamModal.exam_type || 'test',
             subject_id: editingExamModal.subject_id
           }}
-          initialQuestions={localQuestions.filter(q => q.exam_id === editingExamModal.id).map(q => {
+          initialQuestions={getExamQuestionsInOrder(localQuestions, editingExamModal.id).map(q => {
             const qType = (q.question_type || q.type || 'mcq') as any;
             const isTfQ = qType === 'tf';
             const fallbackIds = isTfQ ? ['a', 'b', 'c', 'd'] : ['A', 'B', 'C', 'D'];
@@ -3405,7 +3405,7 @@ export default function TeacherExamsClient({
           isOpen={Boolean(inspectingSubmission)}
           onClose={() => setInspectingSubmission(null)}
           submission={inspectingSubmission}
-          questions={localQuestions.filter(q => q.exam_id === inspectingSubmission.exam_id)}
+          questions={getExamQuestionsInOrder(localQuestions, inspectingSubmission.exam_id)}
         />
       )}
 

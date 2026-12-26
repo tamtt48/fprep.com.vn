@@ -10,7 +10,7 @@ import {
 import MathRenderer from '@/components/MathRenderer';
 import { parseAndRepairJson } from '@/lib/jsonRepair';
 import { createSupabaseClient } from '@/lib/supabase';
-import { QuestionType, parseMatchingOptions, parseMatchingAnswer, isMatchingOptionsData, isMatchingAnswerData } from '@/lib/examUtils';
+import { QuestionType, parseMatchingOptions, parseMatchingAnswer, isMatchingOptionsData, isMatchingAnswerData, getExamQuestionsInOrder } from '@/lib/examUtils';
 
 export interface QuestionDetail {
   id: string;
@@ -225,7 +225,7 @@ export default function StudentSubmissionDetailModal({
   if (!isOpen || !submission) return null;
   if (typeof document === 'undefined') return null;
 
-  const sortedQuestions = [...internalQuestions].sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
+  const sortedQuestions = getExamQuestionsInOrder(internalQuestions);
   const userAnswers: Record<string, any> = typeof submission.answers === 'object' && submission.answers !== null
     ? submission.answers
     : (typeof submission.answers === 'string' ? (() => { try { return JSON.parse(submission.answers); } catch(e) { return {}; } })() : {});

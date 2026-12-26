@@ -13,7 +13,7 @@ import {
 import MathRenderer, { cleanMathContent, fixDoubleEscapedLatex } from '@/components/MathRenderer';
 import { uploadImageToCloudinary, getImageFromClipboardEvent } from '@/lib/cloudinary';
 import { parseAndRepairJson } from '@/lib/jsonRepair';
-import { QuestionType, parseMatchingOptions, parseMatchingAnswer, isMatchingOptionsData, isMatchingAnswerData, cleanOptionText, normalizeOptionItem } from '@/lib/examUtils';
+import { QuestionType, parseMatchingOptions, parseMatchingAnswer, isMatchingOptionsData, isMatchingAnswerData, cleanOptionText, normalizeOptionItem, getExamQuestionsInOrder } from '@/lib/examUtils';
 
 const AI_PROMPT_FPREP = `Bạn là một chuyên gia giáo dục và kỹ sư dữ liệu khảo thí cấp cao của hệ thống FPREP LMS. 
 Nhiệm vụ: Chuyển đổi chính xác 100% đề thi dưới đây sang định dạng mảng JSON chuẩn khảo thí 2026 của Bộ GD&ĐT.
@@ -265,7 +265,7 @@ export default function ExamEditorModal({
   // Danh sách câu hỏi
   const [questions, setQuestions] = useState<QuestionData[]>(() => {
     if (initialQuestions && initialQuestions.length > 0) {
-      return initialQuestions.map((q, idx) => {
+      return getExamQuestionsInOrder(initialQuestions).map((q, idx) => {
         let qType: QuestionType = q.question_type || q.type || 'mcq';
         let rawOpts = q.options;
         if (typeof rawOpts === 'string') {
@@ -794,31 +794,28 @@ export default function ExamEditorModal({
       }
 
       // 2. BẢO TOÀN CHÍNH XÁC 100% THỨ TỰ CÂU HỎI NHƯ ĐỀ GỐC (Câu 1 -> Câu 2 -> ... -> Câu N)
-      // Nếu các phần tử có trường thứ tự rõ ràng (question_number, order_index, number, cau, index...)
-      // thì sắp xếp đúng trật tự tăng dần để không bao giờ bị nhảy câu hay đảo lộn.
-      const hasOrderField = parsed.length > 1 && parsed.some((item: any) => 
-        item && typeof item === 'object' && (
-          item.question_number !== undefined || item.order_index !== undefined || 
-          item.order !== undefined || item.number !== undefined || 
-          item.index !== undefined || item.cau !== undefined
-        )
-      );
-      if (hasOrderField) {
-        parsed.sort((a: any, b: any) => {
-          const getOrder = (item: any) => {
-            if (!item || typeof item !== 'object') return 0;
-            const val = item.question_number ?? item.order_index ?? item.order ?? item.number ?? item.index ?? item.cau;
-            if (val !== undefined && val !== null) {
-              const num = typeof val === 'number' ? val : parseInt(String(val).replace(/\D/g, ''), 10);
-              if (!isNaN(num) && num > 0) return num;
-            }
-            return 0;
-          };
-          const orderA = getOrder(a);
-          const orderB = getOrder(b);
-          if (orderA > 0 && orderB > 0) return orderA - orderB;
-          return 0; // Giữ nguyên thứ tự ban đầu nếu không có số thứ tự
-        });
+      // Chỉ sắp xếp theo trường thứ tự nếu TẤT CẢ phần tử đều có số thứ tự dương và KHÔNG BỊ TRÙNG NHAU.
+      // Nếu đề chia nhiều phần và AI đánh số lại từ 1 cho mỗi phần (VD: Phần I: 1..12, Phần II: 1..4, Phần III: 1..6),
+      // việc sort toàn cục sẽ làm trộn lẫn/đảo thứ tự các câu giữa các phần -> giữ nguyên thứ tự mảng gốc.
+      const getOrder = (item: any): number | null => {
+        if (!item || typeof item !== 'object') return null;
+        const val = item.question_number ?? item.order_index ?? item.order ?? item.number ?? item.index ?? item.cau;
+        if (val !== undefined && val !== null && val !== '') {
+          const num = typeof val === 'number' ? val : parseInt(String(val).replace(/\D/g, ''), 10);
+          if (!isNaN(num) && num > 0) return num;
+        }
+        return null;
+      };
+      if (parsed.length > 1) {
+        const orderValues = parsed.map((item: any) => getOrder(item));
+        const allHaveOrder = orderValues.every((v): v is number => v !== null);
+        const allUnique = allHaveOrder && new Set(orderValues).size === orderValues.length;
+        if (allUnique) {
+          parsed = parsed
+            .map((item: any, idx: number) => ({ item, order: orderValues[idx] as number }))
+            .sort((a, b) => a.order - b.order)
+            .map(entry => entry.item);
+        }
       }
 
       let batchImgCursor = 0;

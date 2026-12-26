@@ -466,3 +466,36 @@ export function parseMatchingAnswer(rawAnswer: any): Record<string, string> {
   });
   return normalized;
 }
+
+/**
+ * Lấy danh sách câu hỏi của một đề thi theo đúng thứ tự chuẩn (order_index tăng dần).
+ * Nếu truyền examId thì lọc đúng câu hỏi thuộc đề đó trước khi sắp xếp.
+ * Giữ nguyên thứ tự gốc khi thiếu order_index hoặc hai câu có cùng order_index (stable sort).
+ */
+export function getExamQuestionsInOrder<T extends { exam_id?: string | null; order_index?: number | null }>(
+  questions: T[] | null | undefined,
+  examId?: string | null
+): T[] {
+  if (!Array.isArray(questions) || questions.length === 0) return [];
+  const filtered = examId
+    ? questions.filter(q => q.exam_id === examId)
+    : questions;
+
+  const parseOrder = (val: unknown): number | null => {
+    if (val === null || val === undefined || val === '') return null;
+    const num = Number(val);
+    return Number.isFinite(num) && num >= 0 ? num : null;
+  };
+
+  return filtered
+    .map((item, idx) => ({ item, idx, order: parseOrder(item.order_index) }))
+    .sort((a, b) => {
+      if (a.order !== null && b.order !== null && a.order !== b.order) {
+        return a.order - b.order;
+      }
+      if (a.order !== null && b.order === null) return -1;
+      if (a.order === null && b.order !== null) return 1;
+      return a.idx - b.idx;
+    })
+    .map(entry => entry.item);
+}
