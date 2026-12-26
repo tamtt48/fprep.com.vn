@@ -19,6 +19,9 @@ function writeDb(data: any) {
 }
 
 export async function POST(request: Request) {
+  if (process.env.NODE_ENV === 'production') {
+    return NextResponse.json({ error: 'Not Found' }, { status: 404 });
+  }
   try {
     const body = await request.json();
     const { table, action, data: payload, filters, onConflict } = body;

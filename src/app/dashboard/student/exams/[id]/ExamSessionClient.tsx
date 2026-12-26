@@ -15,7 +15,8 @@ import {
 import { createSupabaseClient } from '@/lib/supabase';
 import MathRenderer from '@/components/MathRenderer';
 import { parseAndRepairJson } from '@/lib/jsonRepair';
-import { generateGuidedHint } from '@/lib/guidedHintHelper';
+import { generateGuidedHint, GuidedHintResult } from '@/lib/guidedHintHelper';
+import { gradeExamQuestions } from '@/lib/examGrading';
 import {
   QuestionType,
   isVsatExam,
@@ -24,7 +25,8 @@ import {
   isMatchingOptionsData,
   isMatchingAnswerData,
   cleanOptionText,
-  getExamQuestionsInOrder
+  getExamQuestionsInOrder,
+  resolveQuestionType
 } from '@/lib/examUtils';
 
 interface Question {
@@ -35,6 +37,7 @@ interface Question {
   correct_option_index?: number;
   correct_answer?: any;
   explanation?: string;
+  guided_hint?: GuidedHintResult;
   level?: string;
   points?: number;
   order_index: number;
@@ -60,64 +63,8 @@ interface ExamSessionClientProps {
 
 // cleanOptionText được import từ @/lib/examUtils
 
-// Helpers nhận diện loại câu hỏi
-const getQuestionType = (q: Question): QuestionType => {
-  const declaredType = q.question_type || (q as any).type;
-  if (declaredType === 'matching') return 'matching';
-
-  let rawOpts: any = q.options;
-  if (typeof rawOpts === 'string') {
-    try { rawOpts = parseAndRepairJson(rawOpts); } catch (e) {}
-  }
-  if (isMatchingOptionsData(rawOpts) || isMatchingAnswerData(q.correct_answer)) {
-    return 'matching';
-  }
-
-  if (declaredType === 'tf' || declaredType === 'saq') return declaredType;
-  if (declaredType === 'mcq') {
-    const opts = parseOptions(q.options, 'mcq');
-    if (opts.length === 0) return 'saq';
-    const contentLower = (q.content || '').toLowerCase();
-    if (
-      contentLower.includes('đúng hoặc sai') || 
-      contentLower.includes('đúng sai') || 
-      contentLower.includes('tính đúng/sai') || 
-      contentLower.includes('tính đúng sai') || 
-      contentLower.includes('xét tính đúng') ||
-      contentLower.includes('mệnh đề sau')
-    ) {
-      return 'tf';
-    }
-    return 'mcq';
-  }
-
-  const contentLower = (q.content || '').toLowerCase();
-  if (
-    contentLower.includes('đúng hoặc sai') || 
-    contentLower.includes('đúng sai') || 
-    contentLower.includes('tính đúng/sai') || 
-    contentLower.includes('tính đúng sai') || 
-    contentLower.includes('xét tính đúng') ||
-    contentLower.includes('mệnh đề sau')
-  ) {
-    return 'tf';
-  }
-
-  if (typeof q.correct_answer === 'object' && q.correct_answer !== null && !Array.isArray(q.correct_answer)) {
-    return 'tf';
-  }
-  if (typeof q.correct_answer === 'string') {
-    try {
-      const parsedCa = parseAndRepairJson(q.correct_answer);
-      if (typeof parsedCa === 'object' && parsedCa !== null && !Array.isArray(parsedCa)) return 'tf';
-    } catch (e) {}
-  }
-
-  const opts = parseOptions(q.options, 'mcq');
-  if (opts.length === 0) return 'saq';
-
-  return 'mcq';
-};
+// Helpers nhận diện loại câu hỏi (dùng chung với Server)
+const getQuestionType = (q: Question): QuestionType => resolveQuestionType(q);
 
 const parseOptions = (rawOptions: any, type?: QuestionType): { id: string; text: string }[] => {
   if (!rawOptions || type === 'matching') return [];
@@ -260,6 +207,7 @@ const QuestionCard = React.memo(function QuestionCard({
   const matchingOpts = useMemo(() => (qType === 'matching' ? parseMatchingOptions(q.options) : { left: [], right: [] }), [q.options, qType]);
   const guidedHint = useMemo(() => {
     if (!isGuidedMode || !isHintOpen) return null;
+    if (q.guided_hint) return q.guided_hint;
     return generateGuidedHint({ ...q, question_type: qType }, subjectName);
   }, [isGuidedMode, isHintOpen, q, qType, subjectName]);
 
@@ -628,10 +576,50 @@ export default function ExamSessionClient({
   const router = useRouter();
   const supabase = createSupabaseClient();
   
-  // Sắp xếp câu hỏi theo thứ tự chuẩn
+  const [answersKeyMap, setAnswersKeyMap] = useState<
+    Record<string, { correct_answer?: any; correct_option_index?: number; explanation?: string }>
+  >({});
+
+  // Sắp xếp câu hỏi theo thứ tự chuẩn và gắn đáp án/lời giải sau khi nộp hoặc xem lại
   const questions = useMemo(() => {
-    return getExamQuestionsInOrder(initialQuestions);
-  }, [initialQuestions]);
+    return getExamQuestionsInOrder(initialQuestions).map(q => {
+      const keyEntry = answersKeyMap[q.id];
+      if (!keyEntry) return q;
+      return {
+        ...q,
+        correct_answer: keyEntry.correct_answer,
+        correct_option_index: keyEntry.correct_option_index,
+        explanation: keyEntry.explanation,
+      };
+    });
+  }, [initialQuestions, answersKeyMap]);
+
+  const loadAnswersKeyForReview = useCallback(async () => {
+    if (isTeacherPreview) return;
+    try {
+      const res = await fetch(`/api/student/exams/${exam.id}/review`, {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.success && Array.isArray(data.answersKey)) {
+        const nextMap: Record<string, { correct_answer?: any; correct_option_index?: number; explanation?: string }> = {};
+        data.answersKey.forEach((item: any) => {
+          if (item?.id) {
+            nextMap[item.id] = {
+              correct_answer: item.correct_answer,
+              correct_option_index: item.correct_option_index,
+              explanation: item.explanation,
+            };
+          }
+        });
+        setAnswersKeyMap(nextMap);
+      }
+    } catch (err) {
+      console.warn('Không thể tải đáp án xem lại:', err);
+    }
+  }, [exam.id, isTeacherPreview]);
 
   // Nhận diện đề thi chuẩn V-SAT (ĐH Cần Thơ)
   const isVsat = useMemo(
@@ -703,8 +691,9 @@ export default function ExamSessionClient({
     setSelectedAttemptIdx(attemptIdx);
     setIsReviewingHistory(true);
     setIsSubmitted(true);
+    void loadAnswersKeyForReview();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [questions.length]);
+  }, [questions.length, loadAnswersKeyForReview]);
 
   // Tự động mở bài làm cũ nếu có URL param ?mode=review, hoặc khôi phục bài đang làm dở khi mất mạng/thoát ra
   useEffect(() => {
@@ -992,133 +981,59 @@ export default function ExamSessionClient({
 
     setSubmitting(true);
 
-    let earnedPoints = 0;
-    let correctCount = 0;
-    let part1Score = 0;
-    let part2Score = 0;
-    let part3Score = 0;
-    let totalMaxScore = 0;
-
-    // Chấm điểm chuẩn Bộ GD&ĐT 2026 & V-SAT
-    questions.forEach(q => {
-      const qType = getQuestionType(q);
-      const qPoints = q.points !== undefined && q.points !== null && !isNaN(Number(q.points)) && Number(q.points) > 0
-        ? Number(q.points)
-        : (isVsat ? 6 : (qType === 'tf' || qType === 'matching' ? 1.0 : qType === 'saq' ? 0.5 : 0.25));
-
-      totalMaxScore += qPoints;
-      const userAns = answers[q.id];
-      if (userAns === undefined || userAns === null) return;
-
-      if (qType === 'mcq') {
-        const correctOpt = q.correct_answer 
-          ? String(q.correct_answer).toUpperCase().trim() 
-          : (q.correct_option_index !== undefined ? ['A', 'B', 'C', 'D'][q.correct_option_index] : 'A');
-        
-        if (String(userAns).toUpperCase().trim() === correctOpt) {
-          correctCount++;
-          earnedPoints += qPoints;
-          part1Score += qPoints;
-        }
-      } else if (qType === 'tf') {
-        let correctTarget: Record<string, boolean> = {};
-        if (typeof q.correct_answer === 'object' && q.correct_answer !== null) {
-          correctTarget = q.correct_answer;
-        } else if (typeof q.correct_answer === 'string') {
-          try { correctTarget = JSON.parse(q.correct_answer); } catch (e) {}
-        }
-
-        let matchingSubs = 0;
-        const opts = parseOptions(q.options, 'tf');
-        const subKeys = opts.length > 0 ? opts.map(o => o.id.toLowerCase()) : ['a', 'b', 'c', 'd'];
-
-        subKeys.forEach(k => {
-          if (userAns[k] === correctTarget[k]) matchingSubs++;
-        });
-
-        let qEarned = 0;
-        if (matchingSubs === 4) { qEarned = qPoints * 1.0; correctCount++; }
-        else if (matchingSubs === 3) { qEarned = qPoints * 0.5; }
-        else if (matchingSubs === 2) { qEarned = qPoints * 0.25; }
-        else if (matchingSubs === 1) { qEarned = qPoints * 0.1; }
-
-        earnedPoints += qEarned;
-        part2Score += qEarned;
-      } else if (qType === 'matching') {
-        const mOpts = parseMatchingOptions(q.options);
-        const correctTarget = parseMatchingAnswer(q.correct_answer);
-        const totalPairs = mOpts.left.length || Object.keys(correctTarget).length;
-        if (totalPairs > 0) {
-          let matchedPairs = 0;
-          mOpts.left.forEach(item => {
-            if (String(userAns[item.id] || '').toUpperCase().trim() === (correctTarget[item.id] || '')) {
-              matchedPairs++;
-            }
-          });
-          if (matchedPairs === totalPairs) {
-            correctCount++;
-            earnedPoints += qPoints;
-            part3Score += qPoints;
-          } else if (matchedPairs > 0) {
-            const partial = qPoints * (matchedPairs / totalPairs);
-            earnedPoints += partial;
-            part3Score += partial;
-          }
-        }
-      } else if (qType === 'saq') {
-        const cleanUser = String(userAns).trim().replace(/,/g, '.').toLowerCase();
-        const cleanCorrect = String(q.correct_answer || '').trim().replace(/,/g, '.').toLowerCase();
-        if (cleanUser === cleanCorrect) {
-          correctCount++;
-          earnedPoints += qPoints;
-          part3Score += qPoints;
-        }
-      }
-    });
-
-    const totalCount = questions.length;
-    const maxScoreScale = isVsat ? 150 : 10;
-    const score = totalMaxScore > 0 
-      ? Math.round((earnedPoints / totalMaxScore) * maxScoreScale * 100) / 100 
-      : 0;
-    const timeSpent = (exam.duration_minutes || 45) * 60 - timeLeftRef.current;
+    const timeSpent = Math.max(0, (exam.duration_minutes || 45) * 60 - timeLeftRef.current);
 
     try {
-      if (!isTeacherPreview) {
-        const resultPayload: any = {
-          student_id: studentId,
-          exam_id: exam.id,
-          score,
-          correct_answers: correctCount,
-          total_questions: totalCount,
-          time_spent_seconds: Math.max(0, timeSpent),
-          answers: answers
-        };
-
-        let { error: insertErr } = await supabase
-          .from('exam_results')
-          .insert(resultPayload);
-
-        if (insertErr && (insertErr.message?.includes('answers') || insertErr.message?.includes('schema cache'))) {
-          const { answers: _unused, ...fallbackPayload } = resultPayload;
-          const resFallback = await supabase
-            .from('exam_results')
-            .insert(fallbackPayload);
-          if (resFallback.error) throw resFallback.error;
-        } else if (insertErr) {
-          throw insertErr;
+      if (isTeacherPreview) {
+        const graded = gradeExamQuestions(questions, answers, isVsat);
+        setResult({
+          score: graded.score,
+          correctCount: graded.correctCount,
+          totalCount: graded.totalCount,
+          timeSpent,
+          part1Correct: graded.part1Score,
+          part2Correct: graded.part2Score,
+          part3Correct: graded.part3Score,
+        });
+      } else {
+        const res = await fetch(`/api/student/exams/${exam.id}/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            answers,
+            time_spent_seconds: timeSpent,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.success || !data?.result) {
+          throw new Error(data?.error || 'Không thể lưu kết quả bài làm.');
         }
+
+        if (Array.isArray(data.answersKey)) {
+          const nextMap: Record<string, { correct_answer?: any; correct_option_index?: number; explanation?: string }> = {};
+          data.answersKey.forEach((item: any) => {
+            if (item?.id) {
+              nextMap[item.id] = {
+                correct_answer: item.correct_answer,
+                correct_option_index: item.correct_option_index,
+                explanation: item.explanation,
+              };
+            }
+          });
+          setAnswersKeyMap(nextMap);
+        }
+
+        setResult({
+          score: Number(data.result.score) || 0,
+          correctCount: Number(data.result.correctCount) || 0,
+          totalCount: Number(data.result.totalCount) || questions.length,
+          timeSpent: Number(data.result.timeSpent) || timeSpent,
+          part1Correct: Number(data.result.part1Correct) || 0,
+          part2Correct: Number(data.result.part2Correct) || 0,
+          part3Correct: Number(data.result.part3Correct) || 0,
+        });
       }
 
-      setResult({
-        score,
-        correctCount,
-        totalCount,
-        timeSpent: Math.max(0, timeSpent),
-        part1Correct: part1Score,
-        part2Correct: part2Score,
-        part3Correct: part3Score
-      });
       setIsSubmitted(true);
       setPendingAutoSubmit(false);
       setDraftRestoredNotice(null);

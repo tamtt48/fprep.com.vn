@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { supabaseAdmin, JWT_SECRET } from '@/lib/supabase';
+import { supabaseAdmin, verifySessionToken } from '@/lib/supabase';
 import { calculateGamification } from '@/lib/gamification';
-import jwt from 'jsonwebtoken';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -16,13 +15,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
     }
 
-    let decoded: any = null;
-    try {
-      decoded = jwt.verify(token, JWT_SECRET);
-    } catch {
-      decoded = jwt.decode(token);
-    }
-
+    const decoded = verifySessionToken(token);
     if (!decoded || !decoded.sub) {
       return NextResponse.json({ error: 'Phiên đăng nhập không hợp lệ' }, { status: 401 });
     }
