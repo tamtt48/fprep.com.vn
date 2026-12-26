@@ -12,6 +12,8 @@ import { sortClassesNaturally, getSubjectColorTheme } from '@/lib/schoolUtils';
 import {
   buildElectiveCatalog,
   ElectiveSubjectOption,
+  isLiteratureSubjectName,
+  isMathSubjectName,
   pickElectiveIdsWithDefaults,
   resolveElectiveSubjectIds,
 } from '@/lib/electiveUtils';
@@ -55,6 +57,12 @@ interface EnrichedElectiveStudent {
   elective2Attempts: number;
   elective2Avg: number | null;
   elective2TierAvg: number | null;
+  mathAttempts: number;
+  mathAvg: number | null;
+  mathTierAvg: number | null;
+  litAttempts: number;
+  litAvg: number | null;
+  litTierAvg: number | null;
   electiveTotalAttempts: number;
   electiveMockAttempts: number;
   electiveAvgScore: number | null;
@@ -180,6 +188,24 @@ export default function AdminElectiveStatsSection({
     () => buildElectiveCatalog(subjects),
     [subjects]
   );
+
+  // 1b. Nhận diện 2 môn bắt buộc: Toán & Ngữ văn
+  const { mathSubject, litSubject, mathIdSet, litIdSet } = useMemo(() => {
+    const mathMatches = (subjects || []).filter((s: any) => isMathSubjectName(s?.name || ''));
+    const litMatches = (subjects || []).filter((s: any) => isLiteratureSubjectName(s?.name || ''));
+    const mathPrimary = mathMatches[0]
+      ? { id: String(mathMatches[0].id), name: String(mathMatches[0].name || 'Toán') }
+      : { id: '__mandatory_math__', name: 'Toán' };
+    const litPrimary = litMatches[0]
+      ? { id: String(litMatches[0].id), name: String(litMatches[0].name || 'Ngữ văn') }
+      : { id: '__mandatory_lit__', name: 'Ngữ văn' };
+    return {
+      mathSubject: mathPrimary,
+      litSubject: litPrimary,
+      mathIdSet: new Set(mathMatches.map((s: any) => String(s.id))),
+      litIdSet: new Set(litMatches.map((s: any) => String(s.id))),
+    };
+  }, [subjects]);
 
   // 2. Tra cứu lựa chọn 2 môn tự chọn mới nhất của từng học sinh từ audit_logs & student_details
   const explicitChoicesMap = useMemo(() => {
@@ -318,6 +344,8 @@ export default function AdminElectiveStatsSection({
       const comboLabel = `${sortedForCombo[0].name} + ${sortedForCombo[1].name}`;
 
       const stResults = resultsByStudent.get(sid) || [];
+      const mathResults = stResults.filter((r) => r.subjectId !== null && mathIdSet.has(r.subjectId));
+      const litResults = stResults.filter((r) => r.subjectId !== null && litIdSet.has(r.subjectId));
       const e1Results = stResults.filter((r) => r.subjectId === pair[0].id);
       const e2Results = stResults.filter((r) => r.subjectId === pair[1].id);
       const electiveResults = stResults.filter(
@@ -331,6 +359,10 @@ export default function AdminElectiveStatsSection({
         return Number((sum / items.length).toFixed(2));
       };
 
+      const mathAvg = calcAvg(mathResults);
+      const mathTierAvg = calcAvg(mathResults.filter((r) => r.isMock));
+      const litAvg = calcAvg(litResults);
+      const litTierAvg = calcAvg(litResults.filter((r) => r.isMock));
       const elective1Avg = calcAvg(e1Results);
       const elective1TierAvg = calcAvg(e1Results.filter((r) => r.isMock));
       const elective2Avg = calcAvg(e2Results);
@@ -370,6 +402,12 @@ export default function AdminElectiveStatsSection({
         elective2Attempts: e2Results.length,
         elective2Avg,
         elective2TierAvg,
+        mathAttempts: mathResults.length,
+        mathAvg,
+        mathTierAvg,
+        litAttempts: litResults.length,
+        litAvg,
+        litTierAvg,
         electiveTotalAttempts: electiveResults.length,
         electiveMockAttempts: electiveMockResults.length,
         electiveAvgScore,
@@ -401,6 +439,8 @@ export default function AdminElectiveStatsSection({
     sortedClasses,
     electivePool,
     subjectById,
+    mathIdSet,
+    litIdSet,
     explicitChoicesMap,
     exams,
     examResults,
@@ -538,6 +578,8 @@ export default function AdminElectiveStatsSection({
     return regFilteredStudents.filter((st) => {
       if (
         selectedSubjectId !== 'all' &&
+        selectedSubjectId !== mathSubject.id &&
+        selectedSubjectId !== litSubject.id &&
         st.elective1.id !== selectedSubjectId &&
         st.elective2.id !== selectedSubjectId
       ) {
@@ -562,6 +604,8 @@ export default function AdminElectiveStatsSection({
   }, [
     regFilteredStudents,
     selectedSubjectId,
+    mathSubject.id,
+    litSubject.id,
     selectedComboKey,
     selectedClassId,
     searchQuery,
@@ -570,6 +614,8 @@ export default function AdminElectiveStatsSection({
   // Tính toán "Tình hình của nhóm đang chọn" (dựa trên activeCohortBeforeTier)
   const cohortSituation = useMemo(() => {
     const getSubjectSpecificTier = (st: EnrichedElectiveStudent): TierKey => {
+      if (selectedSubjectId === mathSubject.id) return computeTier(st.mathTierAvg);
+      if (selectedSubjectId === litSubject.id) return computeTier(st.litTierAvg);
       if (selectedSubjectId !== 'all') {
         const subAvg =
           st.elective1.id === selectedSubjectId
@@ -583,6 +629,8 @@ export default function AdminElectiveStatsSection({
     const getSubjectSpecificScore = (
       st: EnrichedElectiveStudent
     ): number | null => {
+      if (selectedSubjectId === mathSubject.id) return st.mathTierAvg;
+      if (selectedSubjectId === litSubject.id) return st.litTierAvg;
       if (selectedSubjectId !== 'all') {
         return st.elective1.id === selectedSubjectId
           ? st.elective1TierAvg
@@ -617,7 +665,11 @@ export default function AdminElectiveStatsSection({
       totalStudySessions += st.studySessions;
       totalStudyMinutes += st.studyMinutes;
 
-      if (selectedSubjectId !== 'all') {
+      if (selectedSubjectId === mathSubject.id) {
+        totalElectiveAttempts += st.mathAttempts;
+      } else if (selectedSubjectId === litSubject.id) {
+        totalElectiveAttempts += st.litAttempts;
+      } else if (selectedSubjectId !== 'all') {
         totalElectiveAttempts +=
           st.elective1.id === selectedSubjectId
             ? st.elective1Attempts
@@ -656,7 +708,7 @@ export default function AdminElectiveStatsSection({
       getSubjectSpecificTier,
       getSubjectSpecificScore,
     };
-  }, [activeCohortBeforeTier, selectedSubjectId]);
+  }, [activeCohortBeforeTier, selectedSubjectId, mathSubject.id, litSubject.id]);
 
   // Danh sách cuối cùng hiển thị trong bảng (sau khi áp dụng thêm bộ lọc Nhóm năng lực)
   const finalFilteredStudents = useMemo(() => {
@@ -692,7 +744,11 @@ export default function AdminElectiveStatsSection({
   // Nhãn mô tả nhóm đang xem
   const activeGroupTitle = useMemo(() => {
     const parts: string[] = [];
-    if (selectedSubjectId !== 'all') {
+    if (selectedSubjectId === mathSubject.id) {
+      parts.push(`Môn ${mathSubject.name} (bắt buộc)`);
+    } else if (selectedSubjectId === litSubject.id) {
+      parts.push(`Môn ${litSubject.name} (bắt buộc)`);
+    } else if (selectedSubjectId !== 'all') {
       const s = subjectById.get(selectedSubjectId);
       if (s) parts.push(`Môn ${s.name}`);
     }
@@ -1468,7 +1524,7 @@ export default function AdminElectiveStatsSection({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 w-full lg:w-auto">
-            {/* Lọc theo Môn tự chọn */}
+            {/* Lọc theo Môn thi (2 môn bắt buộc + các môn tự chọn) */}
             <select
               value={selectedSubjectId}
               onChange={(e) => {
@@ -1477,12 +1533,22 @@ export default function AdminElectiveStatsSection({
               }}
               className="rounded-xl border border-[#CBD5E1] dark:border-[#1B317A] bg-white dark:bg-[#091540] px-3 py-2 text-xs font-bold text-[#14213D] dark:text-white focus:outline-none focus:border-[#1746D1]"
             >
-              <option value="all">Tất cả môn tự chọn</option>
-              {subjectBreakdown.map((item) => (
-                <option key={item.subject.id} value={item.subject.id}>
-                  {item.subject.name} ({item.countInMode} HS)
+              <option value="all">Tất cả môn thi (Toán, Văn &amp; TC)</option>
+              <optgroup label="2 môn bắt buộc">
+                <option value={mathSubject.id}>
+                  {mathSubject.name} ({regFilteredStudents.length} HS • bắt buộc)
                 </option>
-              ))}
+                <option value={litSubject.id}>
+                  {litSubject.name} ({regFilteredStudents.length} HS • bắt buộc)
+                </option>
+              </optgroup>
+              <optgroup label="Môn tự chọn">
+                {subjectBreakdown.map((item) => (
+                  <option key={item.subject.id} value={item.subject.id}>
+                    {item.subject.name} ({item.countInMode} HS)
+                  </option>
+                ))}
+              </optgroup>
             </select>
 
             {/* Lọc theo Lớp */}
@@ -1567,6 +1633,8 @@ export default function AdminElectiveStatsSection({
                   const rowNum = (safePage - 1) * pageSize + idx + 1;
                   const rowTier = cohortSituation.getSubjectSpecificTier(st);
                   const tierMeta = TIER_META[rowTier];
+                  const tMath = getSubjectColorTheme(mathSubject.name);
+                  const tLit = getSubjectColorTheme(litSubject.name);
                   const t1 = getSubjectColorTheme(st.elective1.name);
                   const t2 = getSubjectColorTheme(st.elective2.name);
 
@@ -1593,6 +1661,30 @@ export default function AdminElectiveStatsSection({
                       </td>
                       <td className="py-3 px-3.5">
                         <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${tMath.badgeBg} ${tMath.badgeText} ${tMath.badgeBorder}`}
+                          >
+                            <span>{mathSubject.name}</span>
+                            <span className="opacity-85 font-extrabold">
+                              ({st.mathAttempts} đề •{' '}
+                              {st.mathAvg !== null
+                                ? st.mathAvg.toFixed(1)
+                                : '—'}
+                              )
+                            </span>
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${tLit.badgeBg} ${tLit.badgeText} ${tLit.badgeBorder}`}
+                          >
+                            <span>{litSubject.name}</span>
+                            <span className="opacity-85 font-extrabold">
+                              ({st.litAttempts} đề •{' '}
+                              {st.litAvg !== null
+                                ? st.litAvg.toFixed(1)
+                                : '—'}
+                              )
+                            </span>
+                          </span>
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold border ${t1.badgeBg} ${t1.badgeText} ${t1.badgeBorder}`}
                           >
