@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { getSupabaseServerClient, verifySessionToken } from '@/lib/supabase';
+import { META_STORE_TITLE } from '@/lib/examAssignmentsStore';
 import AnnouncementManager from '../../teacher/AnnouncementManager';
 import { Bell } from 'lucide-react';
 
@@ -35,7 +36,7 @@ export default async function AdminAnnouncementsPage() {
     supabase.from('profiles').select('id, email, role').order('email', { ascending: true })
   ]);
 
-  const dbAnnouncements = announcementsRes.data || [];
+  const dbAnnouncements = (announcementsRes.data || []).filter((a: any) => a?.title !== META_STORE_TITLE);
   const announcements = dbAnnouncements.map((a: any) => ({
     id: a.id,
     title: a.title,

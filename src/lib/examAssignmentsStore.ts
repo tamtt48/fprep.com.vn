@@ -18,7 +18,7 @@ export interface ExamMetadataPayload {
   updated_at?: string;
 }
 
-const META_STORE_TITLE = '__FPREP_EXAM_METADATA_STORE__';
+export const META_STORE_TITLE = '__FPREP_EXAM_METADATA_STORE__';
 
 /**
  * Đọc toàn bộ phân công đề thi và tác giả đề thi từ Supabase Store bền vững

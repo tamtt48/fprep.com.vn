@@ -1,4 +1,5 @@
 import { getSupabaseServerClient, verifySessionToken } from '@/lib/supabase';
+import { META_STORE_TITLE } from '@/lib/examAssignmentsStore';
 import { 
   Clock, ChevronRight, GraduationCap, Award,
   Bell, FileText, Calendar, CheckCircle2, BookOpen,
@@ -144,7 +145,7 @@ export default async function StudentDashboardPage() {
   const progress = progressRes.data || [];
   const logs = logsRes.data || [];
   const lastAccessed = lastAccessedRes.data;
-  const announcements = announcementsRes.data || [];
+  const announcements = (announcementsRes.data || []).filter((a: any) => a?.title !== META_STORE_TITLE);
   const recentProgress = recentProgressRes.data || [];
   const examResults = examResultsRes.data || [];
   const rawSubjects = subjectsRes.data || [];
@@ -322,7 +323,7 @@ export default async function StudentDashboardPage() {
             accent="blue"
           />
           <QuickAccessCard
-            title="Luyện Đề 2026"
+            title="Luyện Đề 2027"
             desc="Kho đề thi trắc nghiệm theo chuẩn mới"
             icon={<Target className="h-5 w-5" />}
             href="/dashboard/student/exams"

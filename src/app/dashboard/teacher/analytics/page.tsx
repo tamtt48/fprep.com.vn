@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import AnnouncementManager from '../AnnouncementManager';
 import AdminElectiveStatsSection from '@/components/admin/AdminElectiveStatsSection';
-import { getExamMetadataStore } from '@/lib/examAssignmentsStore';
+import { getExamMetadataStore, META_STORE_TITLE } from '@/lib/examAssignmentsStore';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +52,7 @@ export default async function TeacherAnalyticsPage() {
 
   const userRole = profileRes.data?.role || payload.role || 'teacher';
   const assignments = assignmentsRes.data || [];
-  const announcements = announcementsRes.data || [];
+  const announcements = (announcementsRes.data || []).filter((a: any) => a?.title !== META_STORE_TITLE);
   const allSubjects = allSubjectsRes.data || [];
 
   const classIds = Array.from(new Set(assignments.map((a: any) => a.class_id).filter(Boolean)));
@@ -304,7 +304,7 @@ export default async function TeacherAnalyticsPage() {
 
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-bold text-[#14213D] dark:text-white">
-                <span>Phân bố mức điểm học sinh</span>
+                <span>Phân bố điểm theo lượt làm bài</span>
                 <span className="text-[#64748B] font-semibold">Tỷ lệ đạt chuẩn: {100 - distPercent.weak}%</span>
               </div>
               <div className="h-4 w-full rounded-full bg-[#E2E8F0] dark:bg-slate-800 flex overflow-hidden p-0.5 shadow-inner">
@@ -317,23 +317,23 @@ export default async function TeacherAnalyticsPage() {
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 text-xs">
                 <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/20">
                   <span className="block text-[10px] text-purple-700 dark:text-purple-300 font-bold">Xuất sắc (≥9)</span>
-                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.excellent} HS ({distPercent.excellent}%)</strong>
+                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.excellent} lượt ({distPercent.excellent}%)</strong>
                 </div>
                 <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20">
                   <span className="block text-[10px] text-emerald-700 dark:text-emerald-300 font-bold">Giỏi (8-8.9)</span>
-                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.good} HS ({distPercent.good}%)</strong>
+                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.good} lượt ({distPercent.good}%)</strong>
                 </div>
                 <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-500/10 border border-blue-200 dark:border-blue-500/20">
                   <span className="block text-[10px] text-blue-700 dark:text-blue-300 font-bold">Khá (6.5-7.9)</span>
-                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.fair} HS ({distPercent.fair}%)</strong>
+                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.fair} lượt ({distPercent.fair}%)</strong>
                 </div>
                 <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20">
                   <span className="block text-[10px] text-amber-700 dark:text-amber-300 font-bold">TB (5-6.4)</span>
-                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.average} HS ({distPercent.average}%)</strong>
+                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.average} lượt ({distPercent.average}%)</strong>
                 </div>
                 <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/20">
                   <span className="block text-[10px] text-rose-700 dark:text-rose-300 font-bold">Yếu (&lt;5)</span>
-                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.weak} HS ({distPercent.weak}%)</strong>
+                  <strong className="text-xs text-[#14213D] dark:text-white">{distribution.weak} lượt ({distPercent.weak}%)</strong>
                 </div>
               </div>
             </div>

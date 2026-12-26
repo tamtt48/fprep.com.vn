@@ -952,7 +952,7 @@ export default function AdminElectiveStatsSection({
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-[#E2E8F0] dark:border-[#1B317A] pb-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F26F21]/15 border border-[#F26F21]/30 px-3 py-0.5 text-[11px] font-extrabold text-[#D95B12] dark:text-[#FF9E64]">
-            <Target className="h-3.5 w-3.5" /> Kỳ thi Tốt nghiệp THPT 2026 • Toán & Ngữ văn bắt buộc + 2 Môn tự chọn
+            <Target className="h-3.5 w-3.5" /> Kỳ thi Tốt nghiệp THPT 2027 • Toán & Ngữ văn bắt buộc + 2 Môn tự chọn
           </div>
           <h3 className="font-extrabold font-heading text-base sm:text-xl text-[#14213D] dark:text-white tracking-tight m-0 flex items-center gap-2">
             Thống kê Học sinh Đăng ký 2 Môn Tự chọn & Tình hình Học tập – Luyện đề
