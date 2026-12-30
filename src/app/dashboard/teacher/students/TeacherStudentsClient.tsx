@@ -875,15 +875,21 @@ export default function TeacherStudentsClient({
 
     const totalStudentsCount = targetStudents.length;
     const submittedCount = rows.filter(s => s.isSubmitted).length;
+    const submittedStudentsCount = new Set(
+      rows.filter(s => s.isSubmitted).map(s => s.student.student_id)
+    ).size;
     const unsubmittedCount = rows.filter(s => !s.isSubmitted).length;
     const rate = totalStudentsCount > 0
-      ? Math.round((new Set(rows.filter(s => s.isSubmitted).map(s => s.student.student_id)).size / totalStudentsCount) * 100)
+      ? Math.round((submittedStudentsCount / totalStudentsCount) * 100)
       : 0;
 
-    const validScores = rows.filter(s => s.result).map(s => Number(s.result.score));
+    const validScores = rows
+      .filter(s => s.result && s.result.score !== null && s.result.score !== undefined)
+      .map(s => Number(s.result.score))
+      .filter(s => Number.isFinite(s) && s >= 0 && s <= 10);
     const avg = validScores.length > 0 ? (validScores.reduce((a, b) => a + b, 0) / validScores.length).toFixed(1) : '0.0';
-    const max = validScores.length > 0 ? Math.max(...validScores) : 0;
-    const min = validScores.length > 0 ? Math.min(...validScores) : 0;
+    const max = validScores.length > 0 ? Number(Math.max(...validScores).toFixed(2)) : 0;
+    const min = validScores.length > 0 ? Number(Math.min(...validScores).toFixed(2)) : 0;
 
     const handleExportCSV = () => {
       let csvContent = `STT,MSHS,Họ và tên,Lớp,Đề thi,Điểm số,Số câu đúng,Thời gian làm bài,Thời điểm nộp bài,Số lần làm,Trạng thái\n`;
@@ -927,7 +933,7 @@ export default function TeacherStudentsClient({
             <div className="h-[3px] w-full absolute top-0 left-0 bg-gradient-to-r from-[#1746D1] to-[#087CFF]" />
             <span className="text-[10px] font-bold text-[#1746D1] dark:text-blue-300 uppercase tracking-wider">Tỷ lệ nộp bài</span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-xl sm:text-2xl font-black text-[#1746D1] dark:text-cyan-400 tabular-nums">{submittedCount}/{totalStudentsCount}</span>
+              <span className="text-xl sm:text-2xl font-black text-[#1746D1] dark:text-cyan-400 tabular-nums">{submittedStudentsCount}/{totalStudentsCount}</span>
               <span className="text-xs font-bold text-[#64748B] dark:text-slate-400">({rate}%)</span>
             </div>
           </div>
