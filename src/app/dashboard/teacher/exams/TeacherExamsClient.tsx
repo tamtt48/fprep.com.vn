@@ -414,51 +414,138 @@ export default function TeacherExamsClient({
     if (isActive) {
       return {
         card: 'bg-gradient-to-br from-[#0B1B55] via-[#1746D1] to-[#087CFF] border-[#087CFF] text-white shadow-lg shadow-blue-500/25 ring-2 ring-[#00DFFF]/40',
+        topBar: 'from-[#00DFFF] to-[#60A5FA]',
         icon: 'bg-white/15 text-[#00DFFF] border-white/25',
         badge: 'bg-white text-[#0B1B55] font-black shadow-2xs',
         title: 'text-white',
         desc: 'text-blue-100/90',
+        watermark: 'text-white/10',
         pill: 'bg-[#1746D1]/10 text-[#1746D1] border-[#1746D1]/25'
       };
     }
-    if (id === 'topic') {
-      return {
-        card: 'bg-white dark:bg-[#0B1B55]/90 border-[#E2E8F0] dark:border-[#1B317A] hover:border-emerald-400 hover:shadow-md shadow-sm',
-        icon: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-200/70 dark:border-emerald-500/30',
-        badge: 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/35',
-        title: 'text-[#14213D] dark:text-white',
-        desc: 'text-[#64748B] dark:text-slate-400',
-        pill: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
-      };
+    switch (id) {
+      case 'all':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#F0F6FF] to-[#DBEAFE]/80 dark:from-[#0B1B55] dark:via-[#102775] dark:to-[#173699] border-[#93C5FD]/80 dark:border-blue-400/40 hover:border-[#1746D1] hover:shadow-xl hover:shadow-blue-500/20 shadow-sm',
+          topBar: 'from-[#0B1B55] via-[#1746D1] to-[#087CFF]',
+          icon: 'bg-gradient-to-br from-[#0B1B55] to-[#1746D1] text-white border-transparent shadow-md shadow-blue-600/30',
+          badge: 'bg-[#1746D1] text-white border border-[#1746D1] shadow-xs',
+          title: 'text-[#0B1B55] dark:text-white',
+          desc: 'text-[#334155] dark:text-blue-100/80',
+          watermark: 'text-[#1746D1]/[0.07] dark:text-blue-300/10',
+          pill: 'bg-blue-50 dark:bg-blue-500/15 text-[#1746D1] dark:text-cyan-300 border-blue-200 dark:border-cyan-500/30'
+        };
+      case 'topic':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#ECFDF5]/80 to-[#D1FAE5]/70 dark:from-[#0B1B55] dark:via-[#0B2D42] dark:to-[#0A3A40] border-emerald-300/80 dark:border-emerald-400/35 hover:border-emerald-500 hover:shadow-xl hover:shadow-emerald-500/20 shadow-sm',
+          topBar: 'from-emerald-600 to-teal-400',
+          icon: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-transparent shadow-md shadow-emerald-600/30',
+          badge: 'bg-emerald-600 text-white border border-emerald-600 shadow-xs',
+          title: 'text-emerald-950 dark:text-emerald-100',
+          desc: 'text-emerald-800/80 dark:text-emerald-200/75',
+          watermark: 'text-emerald-600/[0.08] dark:text-emerald-300/10',
+          pill: 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+        };
+      case 'regular':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#FFFBEB]/85 to-[#FEF3C7]/75 dark:from-[#0B1B55] dark:via-[#262344] dark:to-[#3A2B1C] border-amber-300/85 dark:border-amber-400/35 hover:border-amber-500 hover:shadow-xl hover:shadow-amber-500/20 shadow-sm',
+          topBar: 'from-amber-500 to-orange-500',
+          icon: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white border-transparent shadow-md shadow-amber-500/30',
+          badge: 'bg-amber-500 text-white border border-amber-500 shadow-xs',
+          title: 'text-amber-950 dark:text-amber-100',
+          desc: 'text-amber-900/75 dark:text-amber-200/75',
+          watermark: 'text-amber-600/[0.09] dark:text-amber-300/10',
+          pill: 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
+        };
+      case 'mid_term_1':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#F0F9FF]/90 to-[#E0F2FE]/80 dark:from-[#0B1B55] dark:via-[#0B2A5E] dark:to-[#0C356A] border-sky-300/85 dark:border-sky-400/35 hover:border-sky-500 hover:shadow-xl hover:shadow-sky-500/20 shadow-sm',
+          topBar: 'from-sky-500 to-blue-600',
+          icon: 'bg-gradient-to-br from-sky-500 to-blue-600 text-white border-transparent shadow-md shadow-sky-500/30',
+          badge: 'bg-sky-600 text-white border border-sky-600 shadow-xs',
+          title: 'text-sky-950 dark:text-sky-100',
+          desc: 'text-sky-900/75 dark:text-sky-200/75',
+          watermark: 'text-sky-600/[0.08] dark:text-sky-300/10',
+          pill: 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30'
+        };
+      case 'final_term_1':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#EEF2FF]/90 to-[#E0E7FF]/80 dark:from-[#0B1B55] dark:via-[#161F63] dark:to-[#1E1B5E] border-indigo-300/85 dark:border-indigo-400/35 hover:border-indigo-500 hover:shadow-xl hover:shadow-indigo-500/20 shadow-sm',
+          topBar: 'from-indigo-600 to-blue-600',
+          icon: 'bg-gradient-to-br from-indigo-500 to-blue-700 text-white border-transparent shadow-md shadow-indigo-500/30',
+          badge: 'bg-indigo-600 text-white border border-indigo-600 shadow-xs',
+          title: 'text-indigo-950 dark:text-indigo-100',
+          desc: 'text-indigo-900/75 dark:text-indigo-200/75',
+          watermark: 'text-indigo-600/[0.08] dark:text-indigo-300/10',
+          pill: 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30'
+        };
+      case 'mid_term_2':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#ECFEFF]/90 to-[#CFFAFE]/75 dark:from-[#0B1B55] dark:via-[#082E4A] dark:to-[#0A3B54] border-cyan-300/85 dark:border-cyan-400/35 hover:border-cyan-500 hover:shadow-xl hover:shadow-cyan-500/20 shadow-sm',
+          topBar: 'from-cyan-500 to-teal-500',
+          icon: 'bg-gradient-to-br from-cyan-500 to-teal-600 text-white border-transparent shadow-md shadow-cyan-500/30',
+          badge: 'bg-cyan-600 text-white border border-cyan-600 shadow-xs',
+          title: 'text-cyan-950 dark:text-cyan-100',
+          desc: 'text-cyan-900/75 dark:text-cyan-200/75',
+          watermark: 'text-cyan-600/[0.08] dark:text-cyan-300/10',
+          pill: 'bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-200 dark:border-cyan-500/30'
+        };
+      case 'final_term_2':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#FFF1F2]/90 to-[#FFE4E6]/80 dark:from-[#0B1B55] dark:via-[#2D1742] dark:to-[#3E1638] border-rose-300/85 dark:border-rose-400/35 hover:border-rose-500 hover:shadow-xl hover:shadow-rose-500/20 shadow-sm',
+          topBar: 'from-rose-500 to-orange-500',
+          icon: 'bg-gradient-to-br from-rose-500 to-orange-500 text-white border-transparent shadow-md shadow-rose-500/30',
+          badge: 'bg-rose-600 text-white border border-rose-600 shadow-xs',
+          title: 'text-rose-950 dark:text-rose-100',
+          desc: 'text-rose-900/75 dark:text-rose-200/75',
+          watermark: 'text-rose-600/[0.08] dark:text-rose-300/10',
+          pill: 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-500/30'
+        };
+      case 'thptqg':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#FFF7ED]/90 to-[#FFEDD5]/85 dark:from-[#0B1B55] dark:via-[#2E2228] dark:to-[#422818] border-orange-300/90 dark:border-orange-400/40 hover:border-orange-500 hover:shadow-xl hover:shadow-orange-500/25 shadow-sm',
+          topBar: 'from-orange-600 via-amber-500 to-yellow-400',
+          icon: 'bg-gradient-to-br from-orange-500 to-amber-500 text-white border-transparent shadow-md shadow-orange-500/35',
+          badge: 'bg-orange-600 text-white border border-orange-600 shadow-xs',
+          title: 'text-orange-950 dark:text-orange-100',
+          desc: 'text-orange-900/80 dark:text-orange-200/75',
+          watermark: 'text-orange-600/[0.09] dark:text-orange-300/10',
+          pill: 'bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-500/30'
+        };
+      case 'vsat':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#F5F3FF]/90 to-[#EDE9FE]/80 dark:from-[#0B1B55] dark:via-[#22185C] dark:to-[#2D186B] border-violet-300/85 dark:border-violet-400/35 hover:border-violet-500 hover:shadow-xl hover:shadow-violet-500/20 shadow-sm',
+          topBar: 'from-violet-600 to-indigo-500',
+          icon: 'bg-gradient-to-br from-violet-500 to-indigo-600 text-white border-transparent shadow-md shadow-violet-500/30',
+          badge: 'bg-violet-600 text-white border border-violet-600 shadow-xs',
+          title: 'text-violet-950 dark:text-violet-100',
+          desc: 'text-violet-900/75 dark:text-violet-200/75',
+          watermark: 'text-violet-600/[0.08] dark:text-violet-300/10',
+          pill: 'bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-500/30'
+        };
+      case 'dgnl':
+        return {
+          card: 'bg-gradient-to-br from-white via-[#FDF4FF]/90 to-[#FAE8FF]/80 dark:from-[#0B1B55] dark:via-[#2A1454] dark:to-[#3E1352] border-fuchsia-300/85 dark:border-fuchsia-400/35 hover:border-fuchsia-500 hover:shadow-xl hover:shadow-fuchsia-500/20 shadow-sm',
+          topBar: 'from-fuchsia-600 to-pink-500',
+          icon: 'bg-gradient-to-br from-fuchsia-500 to-pink-600 text-white border-transparent shadow-md shadow-fuchsia-500/30',
+          badge: 'bg-fuchsia-600 text-white border border-fuchsia-600 shadow-xs',
+          title: 'text-fuchsia-950 dark:text-fuchsia-100',
+          desc: 'text-fuchsia-900/75 dark:text-fuchsia-200/75',
+          watermark: 'text-fuchsia-600/[0.08] dark:text-fuchsia-300/10',
+          pill: 'bg-fuchsia-50 dark:bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border-fuchsia-200 dark:border-fuchsia-500/30'
+        };
+      default:
+        return {
+          card: 'bg-gradient-to-br from-white via-[#F4F8FF] to-[#E6EFFF]/80 dark:from-[#0B1B55] dark:to-[#0D2166] border-[#BFDBFE] dark:border-[#1B317A] hover:border-[#087CFF] hover:shadow-xl shadow-sm',
+          topBar: 'from-[#1746D1] to-[#087CFF]',
+          icon: 'bg-gradient-to-br from-[#1746D1] to-[#087CFF] text-white border-transparent shadow-md shadow-blue-500/25',
+          badge: 'bg-[#1746D1] text-white border border-[#1746D1]',
+          title: 'text-[#0B1B55] dark:text-white',
+          desc: 'text-[#475569] dark:text-slate-300',
+          watermark: 'text-[#1746D1]/[0.06] dark:text-blue-300/10',
+          pill: 'bg-blue-50 dark:bg-blue-500/15 text-[#1746D1] dark:text-cyan-300 border-blue-200 dark:border-cyan-500/30'
+        };
     }
-    if (id.includes('term') || id === 'regular') {
-      return {
-        card: 'bg-white dark:bg-[#0B1B55]/90 border-[#E2E8F0] dark:border-[#1B317A] hover:border-orange-400 hover:shadow-md shadow-sm',
-        icon: 'bg-orange-50 dark:bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-200/70 dark:border-orange-500/30',
-        badge: 'bg-orange-50 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 border border-orange-200 dark:border-orange-500/35',
-        title: 'text-[#14213D] dark:text-white',
-        desc: 'text-[#64748B] dark:text-slate-400',
-        pill: 'bg-orange-50 dark:bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-200 dark:border-orange-500/30'
-      };
-    }
-    if (id === 'vsat' || id === 'dgnl') {
-      return {
-        card: 'bg-white dark:bg-[#0B1B55]/90 border-[#E2E8F0] dark:border-[#1B317A] hover:border-purple-400 hover:shadow-md shadow-sm',
-        icon: 'bg-purple-50 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400 border-purple-200/70 dark:border-purple-500/30',
-        badge: 'bg-purple-50 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/35',
-        title: 'text-[#14213D] dark:text-white',
-        desc: 'text-[#64748B] dark:text-slate-400',
-        pill: 'bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-500/30'
-      };
-    }
-    return {
-      card: 'bg-white dark:bg-[#0B1B55]/90 border-[#E2E8F0] dark:border-[#1B317A] hover:border-[#087CFF] hover:shadow-md shadow-sm',
-      icon: 'bg-blue-50 dark:bg-blue-500/15 text-[#1746D1] dark:text-cyan-400 border-blue-200/70 dark:border-cyan-500/30',
-      badge: 'bg-blue-50 dark:bg-blue-500/20 text-[#1746D1] dark:text-cyan-300 border border-blue-200 dark:border-cyan-500/35',
-      title: 'text-[#14213D] dark:text-white',
-      desc: 'text-[#64748B] dark:text-slate-400',
-      pill: 'bg-blue-50 dark:bg-blue-500/15 text-[#1746D1] dark:text-cyan-300 border-blue-200 dark:border-cyan-500/30'
-    };
   };
 
   // Helper phân loại đề thi theo 9 nhóm chuyên biệt chuẩn FPREP
@@ -1453,66 +1540,78 @@ export default function TeacherExamsClient({
         </div>
 
         {/* KHUNG THỐNG KÊ ĐÓNG GÓP ĐỀ THI & CÂU HỎI CỦA GIÁO VIÊN */}
-        <div className="rounded-2xl bg-white/85 dark:bg-[#081642]/75 border border-[#1746D1]/20 dark:border-[#00DFFF]/20 p-3.5 sm:p-4 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1746D1] to-[#087CFF] text-white flex items-center justify-center shrink-0 shadow-sm">
-              <Award className="h-5 w-5" />
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0B1B55] via-[#133291] to-[#1746D1] border border-[#00DFFF]/25 p-4 sm:p-5 shadow-lg shadow-blue-950/20 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          {/* Hiệu ứng ánh sáng & họa tiết chìm nền hero */}
+          <div className="pointer-events-none absolute -top-12 -right-12 w-48 h-48 rounded-full bg-[#00DFFF]/20 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-16 left-1/3 w-56 h-56 rounded-full bg-[#087CFF]/25 blur-3xl" />
+          <Award className="pointer-events-none absolute -right-4 -bottom-4 w-32 h-32 text-white/[0.06] -rotate-12" />
+
+          <div className="relative z-10 flex items-start sm:items-center gap-4 min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-[#00DFFF]/25 to-white/15 border border-white/25 text-[#00DFFF] flex items-center justify-center shrink-0 shadow-lg backdrop-blur-sm">
+              <Award className="h-6 w-6 sm:h-7 sm:w-7" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-black uppercase tracking-wider text-[#1746D1] dark:text-[#00DFFF]">
+                <span className="text-xs sm:text-[13px] font-heading font-black uppercase tracking-wider text-white">
                   Đóng góp của Thầy/Cô
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/10 border border-blue-500/25 text-[11px] font-extrabold text-[#0B1B55] dark:text-white">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-sm text-xs font-extrabold text-white tabular-nums">
                   {teacherContributionStats.myStats.examsCount.toLocaleString('vi-VN')} đề thi
-                  <span className="text-[#1746D1] dark:text-[#00DFFF]">({teacherContributionStats.examPercent}%)</span>
+                  <span className="text-[#00DFFF]">({teacherContributionStats.examPercent}%)</span>
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/40 backdrop-blur-sm text-xs font-extrabold text-emerald-200 tabular-nums">
                   {teacherContributionStats.myStats.questionsCount.toLocaleString('vi-VN')} câu hỏi
-                  <span>({teacherContributionStats.questionPercent}%)</span>
+                  <span className="text-emerald-100">({teacherContributionStats.questionPercent}%)</span>
                 </span>
               </div>
-              <p className="text-[11px] text-[#64748B] dark:text-slate-300 font-medium m-0 mt-0.5">
-                Tổng ngân hàng môn phụ trách: <strong className="text-[#14213D] dark:text-white">{localExams.length.toLocaleString('vi-VN')} đề</strong> &bull; <strong className="text-[#14213D] dark:text-white">{localQuestions.length.toLocaleString('vi-VN')} câu hỏi</strong> &bull; <strong className="text-[#14213D] dark:text-white">{localExamResults.length.toLocaleString('vi-VN')} lượt nộp</strong>
+              <p className="text-xs sm:text-[13px] text-blue-100/90 font-medium m-0">
+                Tổng ngân hàng môn phụ trách:{' '}
+                <strong className="text-white font-extrabold tabular-nums">{localExams.length.toLocaleString('vi-VN')} đề</strong>{' '}
+                &bull;{' '}
+                <strong className="text-white font-extrabold tabular-nums">{localQuestions.length.toLocaleString('vi-VN')} câu hỏi</strong>{' '}
+                &bull;{' '}
+                <strong className="text-[#00DFFF] font-extrabold tabular-nums">{localExamResults.length.toLocaleString('vi-VN')} lượt nộp</strong>
               </p>
             </div>
           </div>
 
           {teacherContributionStats.contributors.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 lg:justify-end">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#64748B] dark:text-slate-400 mr-1">
-                Đóng góp GV:
+            <div className="relative z-10 flex flex-wrap items-center gap-2 xl:justify-end">
+              <span className="text-[11px] font-black uppercase tracking-wider text-blue-200/90 mr-0.5">
+                Top đóng góp:
               </span>
               {teacherContributionStats.contributors.slice(0, 5).map((c, idx) => (
                 <span
                   key={c.teacherId}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border backdrop-blur-sm transition-transform hover:scale-[1.03] ${
                     c.isMe
-                      ? 'bg-[#1746D1]/10 border-[#1746D1]/40 text-[#0B1B55] dark:bg-[#00DFFF]/15 dark:border-[#00DFFF]/40 dark:text-white'
-                      : 'bg-[#F8FAFC] dark:bg-[#0D2063]/60 border-[#E2E8F0] dark:border-[#1B317A] text-[#334155] dark:text-slate-200'
+                      ? 'bg-white text-[#0B1B55] border-[#00DFFF]/60 shadow-md shadow-cyan-500/20'
+                      : 'bg-white/10 border-white/20 text-white hover:bg-white/15'
                   }`}
                   title={`${c.name}: ${c.examsCount} đề thi, ${c.questionsCount} câu hỏi`}
                 >
-                  <span className={`w-4 h-4 rounded-full text-[9px] font-black flex items-center justify-center shrink-0 ${
+                  <span className={`w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 shadow-xs ${
                     idx === 0
-                      ? 'bg-amber-400 text-[#0B1B55]'
+                      ? 'bg-gradient-to-br from-amber-300 to-amber-500 text-[#0B1B55]'
                       : idx === 1
-                        ? 'bg-slate-300 text-[#0B1B55]'
+                        ? 'bg-gradient-to-br from-slate-100 to-slate-300 text-[#0B1B55]'
                         : idx === 2
-                          ? 'bg-orange-300 text-[#0B1B55]'
-                          : 'bg-blue-100 text-[#1746D1]'
+                          ? 'bg-gradient-to-br from-orange-200 to-orange-400 text-[#0B1B55]'
+                          : c.isMe
+                            ? 'bg-blue-100 text-[#1746D1]'
+                            : 'bg-white/20 text-white'
                   }`}>
                     {idx + 1}
                   </span>
-                  <span className="truncate max-w-[120px]">{c.isMe ? `${c.name} (Bạn)` : c.name}</span>
-                  <span className="text-[10px] font-black text-[#1746D1] dark:text-[#00DFFF]">
-                    {c.examsCount} đề • {c.questionsCount.toLocaleString('vi-VN')} câu
+                  <span className="truncate max-w-[125px]">{c.isMe ? `${c.name} (Bạn)` : c.name}</span>
+                  <span className={`text-[11px] font-black tabular-nums ${c.isMe ? 'text-[#1746D1]' : 'text-[#00DFFF]'}`}>
+                    {c.examsCount} đề &bull; {c.questionsCount.toLocaleString('vi-VN')} câu
                   </span>
                 </span>
               ))}
               {teacherContributionStats.unattributedExams > 0 && (
                 <span
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800/70 border border-slate-300/70 dark:border-slate-700 text-[#64748B] dark:text-slate-400"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 border border-white/20 text-blue-100"
                   title="Các đề thi được tạo trước khi hệ thống lưu thông tin tác giả"
                 >
                   Chưa gắn tác giả: {teacherContributionStats.unattributedExams} đề
@@ -1524,18 +1623,18 @@ export default function TeacherExamsClient({
 
         {/* 10 THẺ PHÂN LOẠI NGÂN HÀNG ĐỀ THI CHUYÊN BIỆT -> ĐẶT NGAY TRONG KHUNG NỔI BẬT */}
         {mainTab === 'bank' && !isCategorySubPageOpen && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4 pt-1">
             {[
-              { id: 'all', count: stats.total, icon: <Layers className="h-4 w-4" /> },
-              { id: 'topic', count: stats.topic, icon: <BookOpen className="h-4 w-4" /> },
-              { id: 'regular', count: stats.regular, icon: <Clock className="h-4 w-4" /> },
-              { id: 'mid_term_1', count: stats.mid_term_1, icon: <Calendar className="h-4 w-4" /> },
-              { id: 'final_term_1', count: stats.final_term_1, icon: <CheckCircle2 className="h-4 w-4" /> },
-              { id: 'mid_term_2', count: stats.mid_term_2, icon: <Calendar className="h-4 w-4" /> },
-              { id: 'final_term_2', count: stats.final_term_2, icon: <CheckCircle2 className="h-4 w-4" /> },
-              { id: 'thptqg', count: stats.thptqg, icon: <Award className="h-4 w-4" /> },
-              { id: 'vsat', count: stats.vsat, icon: <TrendingUp className="h-4 w-4" /> },
-              { id: 'dgnl', count: stats.dgnl, icon: <Sparkles className="h-4 w-4" /> }
+              { id: 'all', count: stats.total, icon: <Layers className="h-5 w-5" />, watermark: <Layers className="w-20 h-20" /> },
+              { id: 'topic', count: stats.topic, icon: <BookOpen className="h-5 w-5" />, watermark: <BookOpen className="w-20 h-20" /> },
+              { id: 'regular', count: stats.regular, icon: <Clock className="h-5 w-5" />, watermark: <Clock className="w-20 h-20" /> },
+              { id: 'mid_term_1', count: stats.mid_term_1, icon: <Calendar className="h-5 w-5" />, watermark: <Calendar className="w-20 h-20" /> },
+              { id: 'final_term_1', count: stats.final_term_1, icon: <CheckCircle2 className="h-5 w-5" />, watermark: <CheckCircle2 className="w-20 h-20" /> },
+              { id: 'mid_term_2', count: stats.mid_term_2, icon: <Calendar className="h-5 w-5" />, watermark: <Calendar className="w-20 h-20" /> },
+              { id: 'final_term_2', count: stats.final_term_2, icon: <CheckCircle2 className="h-5 w-5" />, watermark: <CheckCircle2 className="w-20 h-20" /> },
+              { id: 'thptqg', count: stats.thptqg, icon: <Award className="h-5 w-5" />, watermark: <Trophy className="w-20 h-20" /> },
+              { id: 'vsat', count: stats.vsat, icon: <TrendingUp className="h-5 w-5" />, watermark: <TrendingUp className="w-20 h-20" /> },
+              { id: 'dgnl', count: stats.dgnl, icon: <Sparkles className="h-5 w-5" />, watermark: <Sparkles className="w-20 h-20" /> }
             ].map((cat) => {
               const meta = EXAM_CATEGORY_META[cat.id as ExamCategory];
               const themeStyle = getCategoryTheme(cat.id, false);
@@ -1544,21 +1643,28 @@ export default function TeacherExamsClient({
                 <button
                   key={cat.id}
                   onClick={() => openCategorySubPage(cat.id as ExamCategory)}
-                  className={`p-4 rounded-2xl border-2 text-left transition-all relative overflow-hidden flex flex-col justify-between gap-3 cursor-pointer hover:-translate-y-0.5 hover:border-[#1746D1] hover:shadow-lg shadow-xs ${themeStyle.card}`}
+                  className={`group p-4 sm:p-5 rounded-2xl border-2 text-left transition-all duration-200 relative overflow-hidden flex flex-col justify-between gap-4 cursor-pointer hover:-translate-y-1 min-h-[140px] ${themeStyle.card}`}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className={`p-2 rounded-xl border ${themeStyle.icon}`}>
+                  {/* Thanh màu nhấn trên đỉnh thẻ */}
+                  <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${themeStyle.topBar}`} />
+                  {/* Hình minh họa vector chìm góc phải dưới */}
+                  <div className={`pointer-events-none absolute -right-3 -bottom-3 rotate-12 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6 ${themeStyle.watermark}`}>
+                    {cat.watermark}
+                  </div>
+
+                  <div className="relative z-10 flex items-center justify-between gap-2 w-full">
+                    <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${themeStyle.icon}`}>
                       {cat.icon}
                     </div>
-                    <span className={`text-[11px] font-black px-2.5 py-0.5 rounded-full ${themeStyle.badge}`}>
+                    <span className={`text-xs sm:text-[13px] font-black tabular-nums px-3 py-1 rounded-full shrink-0 ${themeStyle.badge}`}>
                       {cat.count} đề
                     </span>
                   </div>
-                  <div>
-                    <span className={`block text-xs sm:text-[13px] font-extrabold tracking-tight ${themeStyle.title}`}>
+                  <div className="relative z-10">
+                    <span className={`block font-heading text-sm sm:text-[15px] font-black tracking-tight leading-snug ${themeStyle.title}`}>
                       {meta.label}
                     </span>
-                    <span className={`text-[11px] font-medium line-clamp-1 mt-0.5 block ${themeStyle.desc}`}>
+                    <span className={`text-xs font-medium line-clamp-2 mt-1 block leading-relaxed ${themeStyle.desc}`}>
                       {meta.desc}
                     </span>
                   </div>
