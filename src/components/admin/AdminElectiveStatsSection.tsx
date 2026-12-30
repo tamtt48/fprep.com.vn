@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import * as XLSX from 'xlsx';
 import {
   Target, Users, Award, BookOpen, ClipboardList, BarChart3,
@@ -1817,13 +1818,13 @@ export default function AdminElectiveStatsSection({
       {/* =================================================================== */}
       {/* MODAL CHI TIẾT NHÓM HỌC SINH CHỌN MÔN (MỞ KHI NHẤN VÀO THẺ MÔN) */}
       {/* =================================================================== */}
-      {inspectedSubjectItem && inspectedSubjectDetails && (
+      {inspectedSubjectItem && inspectedSubjectDetails && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-6 animate-fade-in"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/65 backdrop-blur-sm p-3 sm:p-6 animate-fade-in"
           onClick={() => setInspectedSubjectId(null)}
         >
           <div
-            className="w-full max-w-5xl max-h-[90vh] flex flex-col rounded-2xl bg-white dark:bg-[#0B1B55] border border-[#CBD5E1] dark:border-[#1B317A] shadow-2xl overflow-hidden"
+            className="w-full max-w-5xl max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-[#0B1B55] border border-[#CBD5E1] dark:border-[#1B317A] shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -2132,7 +2133,8 @@ export default function AdminElectiveStatsSection({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
