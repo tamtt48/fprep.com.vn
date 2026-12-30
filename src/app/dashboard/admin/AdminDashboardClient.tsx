@@ -638,8 +638,11 @@ export default function AdminDashboardClient({
     if (currentUserRole === 'head_of_department') {
       setNewUserRole('teacher');
       setEditingUserRole('teacher');
+      if (subjects.length > 0 && !newUserSubjectId) {
+        setNewUserSubjectId(subjects[0].id);
+      }
     }
-  }, [currentUserRole]);
+  }, [currentUserRole, subjects, newUserSubjectId]);
 
   const handleDeleteClass = async (classId: string) => {
     if (!confirm('Bạn có chắc chắn muốn xóa lớp học này? Tất cả học sinh thuộc lớp này sẽ tạm thời bị hủy xếp lớp.')) return;
@@ -2811,7 +2814,9 @@ export default function AdminDashboardClient({
                         >
                           <option value="teacher">Giáo viên bộ môn (Teacher)</option>
                           <option value="head_of_department">Trưởng bộ môn (HOD)</option>
-                          <option value="admin">Quản trị viên (Admin)</option>
+                          {currentUserRole === 'admin' && (
+                            <option value="admin">Quản trị viên (Admin)</option>
+                          )}
                         </select>
                       </div>
                     </div>

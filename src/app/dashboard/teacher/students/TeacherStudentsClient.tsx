@@ -679,7 +679,7 @@ export default function TeacherStudentsClient({
       case 'X':
         return <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded">Xã hội</span>;
       default:
-        return <span className="text-[10px] font-bold uppercase tracking-wider text-purple-500 bg-purple-500/10 px-2 py-0.5 rounded">Khai phóng</span>;
+        return <span className="text-[10px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded">Khai phóng</span>;
     }
   };
 
@@ -917,44 +917,48 @@ export default function TeacherStudentsClient({
       <div className="space-y-5 animate-fade-in">
         {/* Thẻ thống kê tổng quan */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-          <div className="flat-card p-4 space-y-1">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Sĩ số theo dõi</span>
-            <div className="text-xl sm:text-2xl font-black text-foreground">{totalStudentsCount} học sinh</div>
+          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] p-4 space-y-1 shadow-sm">
+            <div className="h-[3px] w-full absolute top-0 left-0 bg-gradient-to-r from-[#0B1B55] to-[#1746D1]" />
+            <span className="text-[10px] font-bold text-[#64748B] dark:text-slate-400 uppercase tracking-wider">Sĩ số theo dõi</span>
+            <div className="text-xl sm:text-2xl font-black text-[#0B1B55] dark:text-white tabular-nums">{totalStudentsCount} học sinh</div>
           </div>
 
-          <div className="flat-card p-4 space-y-1">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Tỷ lệ nộp bài</span>
+          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#BFDBFE] dark:border-blue-500/30 p-4 space-y-1 shadow-sm">
+            <div className="h-[3px] w-full absolute top-0 left-0 bg-gradient-to-r from-[#1746D1] to-[#087CFF]" />
+            <span className="text-[10px] font-bold text-[#1746D1] dark:text-blue-300 uppercase tracking-wider">Tỷ lệ nộp bài</span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-xl sm:text-2xl font-black text-primary">{submittedCount}/{totalStudentsCount}</span>
-              <span className="text-xs font-bold text-muted-foreground">({rate}%)</span>
+              <span className="text-xl sm:text-2xl font-black text-[#1746D1] dark:text-cyan-400 tabular-nums">{submittedCount}/{totalStudentsCount}</span>
+              <span className="text-xs font-bold text-[#64748B] dark:text-slate-400">({rate}%)</span>
             </div>
           </div>
 
-          <div className="flat-card p-4 space-y-1">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Điểm trung bình</span>
+          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#BBF7D0] dark:border-emerald-500/30 p-4 space-y-1 shadow-sm">
+            <div className="h-[3px] w-full absolute top-0 left-0 bg-gradient-to-r from-[#16A34A] to-[#10B981]" />
+            <span className="text-[10px] font-bold text-[#15803D] dark:text-emerald-300 uppercase tracking-wider">Điểm trung bình</span>
             <div className="flex items-baseline gap-1">
-              <span className="text-xl sm:text-2xl font-black text-green-600">{avg}</span>
-              <span className="text-xs font-bold text-muted-foreground">/ 10</span>
+              <span className="text-xl sm:text-2xl font-black text-[#16A34A] dark:text-emerald-400 tabular-nums">{avg}</span>
+              <span className="text-xs font-bold text-[#64748B] dark:text-slate-400">/ 10</span>
             </div>
           </div>
 
-          <div className="flat-card p-4 space-y-1">
-            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Cao nhất / Thấp nhất</span>
-            <div className="text-lg sm:text-xl font-black text-foreground">
-              <span className="text-green-600">{max}</span> / <span className="text-orange-500">{min}</span>
+          <div className="relative overflow-hidden rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#FDE68A] dark:border-amber-500/30 p-4 space-y-1 shadow-sm">
+            <div className="h-[3px] w-full absolute top-0 left-0 bg-gradient-to-r from-[#16A34A] via-[#F59E0B] to-[#EA580C]" />
+            <span className="text-[10px] font-bold text-[#B45309] dark:text-amber-300 uppercase tracking-wider">Cao nhất / Thấp nhất</span>
+            <div className="text-lg sm:text-xl font-black text-[#14213D] dark:text-white tabular-nums">
+              <span className="text-[#16A34A] dark:text-emerald-400">{max}</span> / <span className="text-[#EA580C] dark:text-amber-400">{min}</span>
             </div>
           </div>
         </div>
 
         {/* Thanh công cụ và bộ lọc nhanh */}
-        <div className="flat-card flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div className="rounded-2xl bg-white dark:bg-[#0B1B55]/90 border border-[#E2E8F0] dark:border-[#1B317A] p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div className="flex flex-wrap items-center gap-2.5">
             {/* Lọc Lớp nếu không bị khóa */}
             {!isLocked && (
               <select
                 value={quickClassFilterId}
                 onChange={(e) => setQuickClassFilterId(e.target.value)}
-                className="px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-bold text-foreground focus:outline-none"
+                className="px-3 py-1.5 rounded-xl border border-[#CBD5E1] dark:border-[#1B317A] bg-[#F8FAFC] dark:bg-[#081736] text-xs font-bold text-[#0B1B55] dark:text-white focus:outline-none focus:border-[#1746D1]"
               >
                 <option value="all">Tất cả các lớp phụ trách</option>
                 {managedClasses.map(c => (
@@ -967,7 +971,7 @@ export default function TeacherStudentsClient({
             <select
               value={quickExamFilterId}
               onChange={(e) => setQuickExamFilterId(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-border bg-background text-xs font-bold text-foreground focus:outline-none max-w-xs truncate"
+              className="px-3 py-1.5 rounded-xl border border-[#CBD5E1] dark:border-[#1B317A] bg-[#F8FAFC] dark:bg-[#081736] text-xs font-bold text-[#0B1B55] dark:text-white focus:outline-none focus:border-[#1746D1] max-w-xs truncate"
             >
               <option value="all">Tất cả đề thi ({availableExamsList.length})</option>
               {availableExamsList.map((ex: any) => (
@@ -979,30 +983,30 @@ export default function TeacherStudentsClient({
             <div className="flex items-center gap-1 overflow-x-auto">
               <button
                 onClick={() => setQuickStatusFilter('all')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   quickStatusFilter === 'all'
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'bg-muted/40 hover:bg-muted text-muted-foreground'
+                    ? 'bg-[#1746D1] text-white shadow-sm'
+                    : 'bg-[#F1F5F9] dark:bg-[#0D226B] hover:bg-[#E2E8F0] text-[#475569] dark:text-slate-300'
                 }`}
               >
                 Tất cả ({totalStudentsCount})
               </button>
               <button
                 onClick={() => setQuickStatusFilter('submitted')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   quickStatusFilter === 'submitted'
-                    ? 'bg-green-500 text-white shadow-sm'
-                    : 'bg-green-500/10 text-green-600 hover:bg-green-500/20'
+                    ? 'bg-[#16A34A] text-white shadow-sm'
+                    : 'bg-emerald-500/10 text-[#15803D] dark:text-emerald-300 border border-emerald-500/20 hover:bg-emerald-500/20'
                 }`}
               >
                 Đã nộp ({submittedCount})
               </button>
               <button
                 onClick={() => setQuickStatusFilter('unsubmitted')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   quickStatusFilter === 'unsubmitted'
-                    ? 'bg-red-500 text-white shadow-sm'
-                    : 'bg-red-500/10 text-red-600 hover:bg-red-500/20'
+                    ? 'bg-[#DC2626] text-white shadow-sm'
+                    : 'bg-rose-500/10 text-[#BE123C] dark:text-rose-300 border border-rose-500/20 hover:bg-rose-500/20'
                 }`}
               >
                 Chưa làm ({unsubmittedCount})
@@ -1010,13 +1014,13 @@ export default function TeacherStudentsClient({
             </div>
 
             {/* Chế độ xem điểm */}
-            <div className="flex items-center gap-1 p-0.5 bg-muted/60 rounded-xl border border-border">
+            <div className="flex items-center gap-1 p-0.5 bg-[#F1F5F9] dark:bg-[#0D226B] rounded-xl border border-[#E2E8F0] dark:border-[#1B317A]">
               <button
                 onClick={() => setQuickScoreMode('best')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
                   quickScoreMode === 'best'
-                    ? 'bg-amber-500 text-white shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-[#F59E0B] text-white shadow-xs'
+                    : 'text-[#64748B] dark:text-slate-300 hover:text-[#0B1B55]'
                 }`}
                 title="Học sinh làm nhiều lần thì hiện điểm cao nhất và nhấn xem để xem các lần nộp"
               >
@@ -1024,10 +1028,10 @@ export default function TeacherStudentsClient({
               </button>
               <button
                 onClick={() => setQuickScoreMode('all')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
                   quickScoreMode === 'all'
-                    ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-[#1746D1] text-white shadow-xs'
+                    : 'text-[#64748B] dark:text-slate-300 hover:text-[#0B1B55]'
                 }`}
                 title="Hiển thị tất cả các lượt nộp bài rời rạc"
               >
@@ -1038,19 +1042,19 @@ export default function TeacherStudentsClient({
 
           <div className="flex items-center gap-2">
             <div className="relative flex-1 sm:flex-initial">
-              <Search className="h-3.5 w-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search className="h-3.5 w-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
               <input
                 type="text"
                 placeholder="Tìm tên hoặc MSHS..."
                 value={quickSearchKeyword}
                 onChange={(e) => setQuickSearchKeyword(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-lg border border-border bg-background text-xs font-semibold text-foreground focus:outline-none w-full sm:w-48"
+                className="pl-8 pr-3 py-1.5 rounded-xl border border-[#CBD5E1] dark:border-[#1B317A] bg-[#F8FAFC] dark:bg-[#081736] text-xs font-semibold text-[#0B1B55] dark:text-white focus:outline-none focus:border-[#1746D1] w-full sm:w-48"
               />
             </div>
 
             <button
               onClick={handleExportCSV}
-              className="btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5 shrink-0"
+              className="inline-flex items-center gap-1.5 shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 px-3.5 shadow-sm transition-colors cursor-pointer"
               title="Xuất bảng điểm ra file CSV"
             >
               <Download className="h-3.5 w-3.5" /> Xuất CSV
@@ -1059,18 +1063,18 @@ export default function TeacherStudentsClient({
         </div>
 
         {/* Bảng Danh Sách Nộp Bài Nhanh */}
-        <div className="flat-card overflow-hidden p-0 border border-border">
-          <div className="p-3.5 border-b border-border bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h4 className="font-extrabold text-xs uppercase tracking-wider text-foreground flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-primary" />
+        <div className="rounded-2xl bg-white dark:bg-[#0B1B55]/90 overflow-hidden border border-[#E2E8F0] dark:border-[#1B317A] shadow-sm">
+          <div className="p-3.5 border-b border-[#E2E8F0] dark:border-[#1B317A] bg-[#F4F7FC] dark:bg-[#0D226B] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h4 className="font-extrabold text-xs uppercase tracking-wider text-[#0B1B55] dark:text-white flex items-center gap-2">
+              <ClipboardList className="h-4 w-4 text-[#1746D1] dark:text-cyan-400" />
               Sổ Theo Dõi Nộp Bài Nhanh
             </h4>
             <div className="flex items-center gap-2 text-xs font-bold">
-              <span className="text-muted-foreground">
+              <span className="text-[#64748B] dark:text-slate-300">
                 Hiển thị {filteredRows.length} kết quả
               </span>
               {quickScoreMode === 'best' && (
-                <span className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 px-2 py-0.5 rounded-full text-[10px] font-black">
+                <span className="bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] font-black">
                   Điểm Cao Nhất
                 </span>
               )}
@@ -1564,7 +1568,16 @@ export default function TeacherStudentsClient({
                           return (
                             <tr key={student.student_id} className="border-b border-border hover:bg-muted/5 transition-colors">
                               <td className="p-4 font-bold text-foreground">{student.mshs}</td>
-                              <td className="p-4 font-semibold text-foreground">{student.full_name}</td>
+                              <td className="p-4 font-semibold text-foreground">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedStudentDetail(student as any)}
+                                  className="text-left font-semibold text-foreground hover:text-primary hover:underline transition-colors"
+                                  title="Chọn học sinh để xem thống kê số đề đã giải và điểm trung bình"
+                                >
+                                  {student.full_name}
+                                </button>
+                              </td>
                               <td className="p-4">
                                 <span className="font-bold text-foreground">{student.percent}% hoàn thành</span>
                               </td>
@@ -1790,6 +1803,57 @@ export default function TeacherStudentsClient({
 
               {/* Body Modal (Scrollable) */}
               <div className="flex-1 overflow-y-auto pr-1 space-y-4 text-xs">
+                {/* Thống kê đề thi & điểm trung bình của học sinh */}
+                {(() => {
+                  const targetSubjectId = classAss?.subject_id;
+                  const subjectResults = examResults.filter(r => {
+                    if (r.student_id !== selectedStudentDetail.student_id) return false;
+                    if (!targetSubjectId) return true;
+                    const resultSubjectId = r.exams?.subject_id || localExams.find((e: any) => e.id === r.exam_id)?.subject_id;
+                    return !resultSubjectId || resultSubjectId === targetSubjectId;
+                  });
+
+                  const groupedByExam = new Map<string, any[]>();
+                  subjectResults.forEach(r => {
+                    const key = r.exam_id || 'unknown';
+                    if (!groupedByExam.has(key)) groupedByExam.set(key, []);
+                    groupedByExam.get(key)!.push(r);
+                  });
+
+                  const uniqueExamsCount = groupedByExam.size;
+                  const totalAttemptsCount = subjectResults.length;
+                  const bestScores = Array.from(groupedByExam.values()).map(attempts =>
+                    attempts.reduce((max, cur) => Math.max(max, Number(cur.score) || 0), 0)
+                  );
+                  const avgScore = bestScores.length > 0
+                    ? (bestScores.reduce((sum, s) => sum + s, 0) / bestScores.length)
+                    : null;
+                  const maxScore = bestScores.length > 0 ? Math.max(...bestScores) : null;
+
+                  return (
+                    <div className="grid grid-cols-3 gap-2.5">
+                      <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-center space-y-0.5">
+                        <p className="text-[10px] font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider">Số đề đã giải</p>
+                        <p className="text-xl font-black text-[#14213D] dark:text-white tabular-nums">{uniqueExamsCount}</p>
+                        <p className="text-[10px] text-muted-foreground font-semibold">{totalAttemptsCount} lượt nộp bài</p>
+                      </div>
+                      <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center space-y-0.5">
+                        <p className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">Điểm trung bình</p>
+                        <p className="text-xl font-black text-[#14213D] dark:text-white tabular-nums">
+                          {avgScore !== null ? `${avgScore.toFixed(2)}` : '--'}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground font-semibold">{avgScore !== null ? 'Thang điểm 10' : 'Chưa có bài nộp'}</p>
+                      </div>
+                      <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center space-y-0.5">
+                        <p className="text-[10px] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">Điểm cao nhất</p>
+                        <p className="text-xl font-black text-[#14213D] dark:text-white tabular-nums">
+                          {maxScore !== null ? `${maxScore.toFixed(2)}` : '--'}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground font-semibold">{classSubjectName || 'Bộ môn'}</p>
+                      </div>
+                    </div>
+                  );
+                })()}
                 
                 {/* Tiến trình học tập lý thuyết */}
                 <div className="space-y-2">
@@ -1832,9 +1896,15 @@ export default function TeacherStudentsClient({
                     <Award className="h-4 w-4 text-secondary" /> Kết quả đề tự luyện & khảo thí
                   </h4>
                   {(() => {
-                    const studentResults = examResults.filter(r => r.student_id === selectedStudentDetail.student_id);
+                    const targetSubjectId = classAss?.subject_id;
+                    const studentResults = examResults.filter(r => {
+                      if (r.student_id !== selectedStudentDetail.student_id) return false;
+                      if (!targetSubjectId) return true;
+                      const resultSubjectId = r.exams?.subject_id || localExams.find((e: any) => e.id === r.exam_id)?.subject_id;
+                      return !resultSubjectId || resultSubjectId === targetSubjectId;
+                    });
                     if (studentResults.length === 0) {
-                      return <p className="text-xs text-muted-foreground italic leading-relaxed pl-2">Học sinh này chưa thực hiện đề luyện tập nào.</p>;
+                      return <p className="text-xs text-muted-foreground italic leading-relaxed pl-2">Học sinh này chưa thực hiện đề luyện tập nào của môn {classSubjectName}.</p>;
                     }
 
                     // Nhóm theo đề thi
@@ -2182,14 +2252,7 @@ export default function TeacherStudentsClient({
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#E2E8F0] dark:border-[#1B317A] flex flex-wrap gap-2 justify-between items-center text-xs z-10">
-                  <div className="space-y-1">
-                    <p className="font-bold text-[#14213D] dark:text-white">{analytics.avgPercent}% tiến độ học</p>
-                    <div className="w-24 bg-[#E2E8F0] dark:bg-[#1B317A] rounded-full h-1.5">
-                      <div className="bg-gradient-to-r from-[#1746D1] to-[#087CFF] h-1.5 rounded-full" style={{ width: `${analytics.avgPercent}%` }} />
-                    </div>
-                  </div>
-
+                <div className="pt-4 border-t border-[#E2E8F0] dark:border-[#1B317A] flex flex-wrap gap-2 justify-end items-center text-xs z-10">
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => {

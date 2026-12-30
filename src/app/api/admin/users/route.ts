@@ -38,6 +38,68 @@ async function verifyAdminContext(): Promise<{ userId: string; role: 'admin' | '
   return { userId: payload.sub, role: payload.role };
 }
 
+// Helper: Lấy phạm vi bộ môn và lớp giảng dạy của Trưởng bộ môn (HOD)
+async function getHodScope(hodUserId: string): Promise<{ subjectIds: Set<string>; classIds: Set<string> }> {
+  const subjectIds = new Set<string>();
+  const classIds = new Set<string>();
+  if (!supabaseAdmin) return { subjectIds, classIds };
+
+  const { data: myRows } = await supabaseAdmin
+    .from('teacher_classes')
+    .select('subject_id, class_id')
+    .eq('teacher_id', hodUserId);
+
+  for (const row of myRows || []) {
+    if (row.subject_id) subjectIds.add(row.subject_id);
+    if (row.class_id) classIds.add(row.class_id);
+  }
+
+  if (subjectIds.size > 0) {
+    const { data: deptRows } = await supabaseAdmin
+      .from('teacher_classes')
+      .select('class_id')
+      .in('subject_id', Array.from(subjectIds))
+      .not('class_id', 'is', null);
+
+    for (const row of deptRows || []) {
+      if (row.class_id) classIds.add(row.class_id);
+    }
+  }
+
+  return { subjectIds, classIds };
+}
+
+async function isTargetInHodScope(
+  targetUserId: string,
+  targetRole: string | undefined,
+  hodScope: { subjectIds: Set<string>; classIds: Set<string> }
+): Promise<boolean> {
+  if (!supabaseAdmin) return false;
+  if (targetRole === 'admin') return false;
+
+  if (targetRole === 'student') {
+    const { data: std } = await supabaseAdmin
+      .from('student_details')
+      .select('class_id')
+      .eq('student_id', targetUserId)
+      .maybeSingle();
+    return Boolean(std?.class_id && hodScope.classIds.has(std.class_id));
+  }
+
+  if (targetRole === 'teacher' || targetRole === 'head_of_department') {
+    const { data: tcRows } = await supabaseAdmin
+      .from('teacher_classes')
+      .select('subject_id')
+      .eq('teacher_id', targetUserId);
+
+    const rows = (tcRows || []).filter(r => r.subject_id);
+    if (rows.length === 0) return false;
+    return rows.every(r => hodScope.subjectIds.has(r.subject_id));
+  }
+
+  return false;
+}
+
 // 1. POST: Tạo tài khoản mới & phân quyền sẵn (Admin)
 export async function POST(request: Request) {
   try {
@@ -72,6 +134,27 @@ export async function POST(request: Request) {
 
     const normalizedEmail = email.trim().toLowerCase();
 
+    // Kiểm tra phạm vi quyền của Trưởng bộ môn (HOD)
+    let hodScope: { subjectIds: Set<string>; classIds: Set<string> } | null = null;
+    if (actor.role === 'head_of_department') {
+      hodScope = await getHodScope(actor.userId);
+      if (hodScope.subjectIds.size === 0) {
+        return NextResponse.json({ error: 'Tài khoản Trưởng bộ môn của bạn chưa được phân công bộ môn nào.' }, { status: 403 });
+      }
+      if (role === 'teacher' || role === 'head_of_department') {
+        if (!subjectId || !hodScope.subjectIds.has(subjectId)) {
+          return NextResponse.json({ error: 'Trưởng bộ môn chỉ được phân quyền giáo viên trong bộ môn của mình.' }, { status: 403 });
+        }
+        if (Array.isArray(classIds) && classIds.some((cid: string) => cid && !hodScope!.classIds.has(cid))) {
+          return NextResponse.json({ error: 'Trưởng bộ môn chỉ được phân công các lớp thuộc bộ môn giảng dạy.' }, { status: 403 });
+        }
+      } else if (role === 'student') {
+        if (!classId || !hodScope.classIds.has(classId)) {
+          return NextResponse.json({ error: 'Trưởng bộ môn chỉ được phân quyền học sinh thuộc các lớp giảng dạy.' }, { status: 403 });
+        }
+      }
+    }
+
     // Kiểm tra nếu profile đã tồn tại (không phân biệt hoa/thường)
     let { data: existingProfile } = await supabaseAdmin
       .from('profiles')
@@ -86,6 +169,9 @@ export async function POST(request: Request) {
     if (existingProfile) {
       if (existingProfile.role === 'admin' && actor.role !== 'admin') {
         return NextResponse.json({ error: 'Bạn không có quyền ghi đè tài khoản Quản trị viên.' }, { status: 403 });
+      }
+      if (hodScope && !(await isTargetInHodScope(existingProfile.id, existingProfile.role, hodScope))) {
+        return NextResponse.json({ error: 'Trưởng bộ môn chỉ được phân quyền giáo viên trong bộ môn và học sinh các lớp giảng dạy.' }, { status: 403 });
       }
       targetUserId = existingProfile.id;
       isUpdate = true;
@@ -300,6 +386,29 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Bạn không có quyền chỉnh sửa tài khoản Quản trị viên.' }, { status: 403 });
     }
 
+    // Kiểm tra phạm vi quyền của Trưởng bộ môn (HOD)
+    if (actor.role === 'head_of_department') {
+      const hodScope = await getHodScope(actor.userId);
+      if (hodScope.subjectIds.size === 0) {
+        return NextResponse.json({ error: 'Tài khoản Trưởng bộ môn của bạn chưa được phân công bộ môn nào.' }, { status: 403 });
+      }
+      if (!(await isTargetInHodScope(userId, oldProfile?.role, hodScope))) {
+        return NextResponse.json({ error: 'Trưởng bộ môn chỉ được phân quyền giáo viên trong bộ môn và học sinh các lớp giảng dạy.' }, { status: 403 });
+      }
+      if (role === 'teacher' || role === 'head_of_department') {
+        if (!subjectId || !hodScope.subjectIds.has(subjectId)) {
+          return NextResponse.json({ error: 'Trưởng bộ môn chỉ được phân quyền giáo viên trong bộ môn của mình.' }, { status: 403 });
+        }
+        if (Array.isArray(classIds) && classIds.some((cid: string) => cid && !hodScope.classIds.has(cid))) {
+          return NextResponse.json({ error: 'Trưởng bộ môn chỉ được phân công các lớp thuộc bộ môn giảng dạy.' }, { status: 403 });
+        }
+      } else if (role === 'student') {
+        if (!classId || !hodScope.classIds.has(classId)) {
+          return NextResponse.json({ error: 'Trưởng bộ môn chỉ được phân quyền học sinh thuộc các lớp giảng dạy.' }, { status: 403 });
+        }
+      }
+    }
+
     // 1. Cập nhật profile (Email, Role)
     const updatePayload: any = { role };
     if (email) updatePayload.email = email.trim().toLowerCase();
@@ -467,6 +576,13 @@ export async function DELETE(request: Request) {
 
     if (targetProfile?.role === 'admin' && actor.role !== 'admin') {
       return NextResponse.json({ error: 'Bạn không có quyền xóa tài khoản Quản trị viên.' }, { status: 403 });
+    }
+
+    if (actor.role === 'head_of_department') {
+      const hodScope = await getHodScope(actor.userId);
+      if (!(await isTargetInHodScope(userId, targetProfile?.role, hodScope))) {
+        return NextResponse.json({ error: 'Trưởng bộ môn chỉ được quản lý giáo viên trong bộ môn và học sinh các lớp giảng dạy.' }, { status: 403 });
+      }
     }
 
     // Xóa từ bảng profiles (tự động cascade xóa student_details, logs...)

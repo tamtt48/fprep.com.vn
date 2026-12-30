@@ -66,7 +66,11 @@ export default async function TeacherStudentsPage() {
 
   const assignments = assignmentsRes.data || [];
   const allClasses = allClassesRes.data || [];
-  const allTeachers = allTeachersRes.data || [];
+  const deptTeacherIds = new Set(assignments.map((a: any) => a.teacher_id).filter(Boolean));
+  deptTeacherIds.add(teacherId);
+  const allTeachers = isHOD && mySubjectId
+    ? (allTeachersRes.data || []).filter((t: any) => deptTeacherIds.has(t.id))
+    : (allTeachersRes.data || []);
   const chapters = chaptersRes.data || [];
   const allExams = allExamsRes.data || [];
   const examAssignments = examAssignmentsRes.data || [];
