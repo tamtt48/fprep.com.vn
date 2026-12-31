@@ -45,10 +45,10 @@ export default async function StudentExamsPage() {
     examResultsRes,
     profileSettingsRes
   ] = await Promise.all([
-    supabase.from('subjects').select('*').order('name'),
-    supabase.from('chapters').select('*, lessons(*)').order('order_index', { ascending: true }),
-    supabase.from('exams').select('*, subjects(*), lessons(*)'),
-    supabase.from('exam_results').select('*, exams(*, subjects(*))').eq('student_id', studentId).order('created_at', { ascending: false }),
+    supabase.from('subjects').select('id, name, group_type').order('name'),
+    supabase.from('chapters').select('id, subject_id, title, order_index, lessons(id, chapter_id, title, order_index)').order('order_index', { ascending: true }),
+    supabase.from('exams').select('id, subject_id, lesson_id, title, duration_minutes, exam_type, subjects(name), lessons(title, chapter_id)'),
+    supabase.from('exam_results').select('id, exam_id, score, correct_answers, total_questions, time_spent_seconds, created_at, exams(id, title, subject_id, exam_type, subjects(name))').eq('student_id', studentId).order('created_at', { ascending: false }),
     supabase
       .from('audit_logs')
       .select('new_values, created_at')
@@ -120,10 +120,10 @@ export default async function StudentExamsPage() {
       </div>
 
       <StudentExamsClient
-        subjects={subjects}
-        chapters={chapters}
-        exams={exams}
-        examResults={examResults}
+        subjects={subjects as any}
+        chapters={chapters as any}
+        exams={exams as any}
+        examResults={examResults as any}
         studentId={studentId}
       />
     </div>

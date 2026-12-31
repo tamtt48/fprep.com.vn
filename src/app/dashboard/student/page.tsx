@@ -99,23 +99,22 @@ export default async function StudentDashboardPage() {
     subjectsRes,
     chaptersRes,
     examsRes,
-    allSubjectsRes,
     profileSettingsRes
   ] = await Promise.all([
     // Tiến độ của học sinh
-    supabase.from('study_progress').select('*').eq('student_id', studentId || crypto.randomUUID()),
+    supabase.from('study_progress').select('lesson_id, completed, last_accessed_at, completed_at').eq('student_id', studentId || crypto.randomUUID()),
     // Thời gian học
     supabase.from('study_logs').select('duration_seconds').eq('student_id', studentId || crypto.randomUUID()),
-    // Bài học dang dở gần nhất
-    supabase.from('study_progress').select('*, lessons(*, chapters(*, subjects(*)))').eq('student_id', studentId || crypto.randomUUID()).order('last_accessed_at', { ascending: false }).limit(1).maybeSingle(),
+    // Bài học dang dở gần nhất (chỉ lấy metadata bài học, bỏ trường nội dung nặng)
+    supabase.from('study_progress').select('id, lesson_id, completed, last_accessed_at, lessons(id, title, chapters(id, subject_id, subjects(name)))').eq('student_id', studentId || crypto.randomUUID()).order('last_accessed_at', { ascending: false }).limit(1).maybeSingle(),
     // Thông báo
-    supabase.from('announcements').select('*').or(`target_type.eq.all,and(target_type.eq.individual,target_user_id.eq.${studentId}),target_type.is.null`).order('created_at', { ascending: false }),
-    // Hoạt động gần đây
-    supabase.from('study_progress').select('*, lessons(*, chapters(*, subjects(*)))').eq('student_id', studentId || crypto.randomUUID()).eq('completed', true).order('completed_at', { ascending: false }).limit(4),
-    // Đề thi đã làm (kèm thông tin môn học để tính số lần giải đề & điểm TB từng môn)
+    supabase.from('announcements').select('id, title, content, image_url, date, sender, target_type, target_user_id, created_at').or(`target_type.eq.all,and(target_type.eq.individual,target_user_id.eq.${studentId}),target_type.is.null`).order('created_at', { ascending: false }),
+    // Hoạt động gần đây (chỉ lấy metadata bài học, bỏ trường nội dung nặng)
+    supabase.from('study_progress').select('id, lesson_id, completed, completed_at, lessons(id, title, chapters(id, subject_id, subjects(name)))').eq('student_id', studentId || crypto.randomUUID()).eq('completed', true).order('completed_at', { ascending: false }).limit(4),
+    // Đề thi đã làm (bỏ cột JSON answers nặng)
     supabase
       .from('exam_results')
-      .select('*, exams(id, subject_id, title)')
+      .select('id, exam_id, student_id, score, correct_answers, total_questions, time_spent_seconds, created_at, exams(id, subject_id, title)')
       .or(`student_id.eq.${actualStudentId},student_id.eq.${studentId || actualStudentId}`),
     // Bảng vàng: Học sinh
     supabase.from('student_details').select('student_id, full_name, mshs, class_id, classes(id, name)'),
@@ -123,14 +122,12 @@ export default async function StudentDashboardPage() {
     supabase.from('study_progress').select('student_id, completed').eq('completed', true),
     // Bảng vàng: Điểm thi tất cả
     supabase.from('exam_results').select('id, student_id, exam_id, score, correct_answers, total_questions, time_spent_seconds, created_at, exams(id, title, subject_id, exam_type)').order('created_at', { ascending: false }),
-    // Toàn bộ môn học (sẽ lọc chuẩn theo lớp & phân ban bằng filterSubjectsForStudentClass)
-    supabase.from('subjects').select('*').order('name'),
+    // Toàn bộ môn học (dùng chung — đã bỏ truy vấn subjects trùng lặp thứ 2)
+    supabase.from('subjects').select('id, name, group_type').order('name'),
     // Danh sách chương & bài học
     supabase.from('chapters').select('id, subject_id, lessons(id)').order('order_index', { ascending: true }),
     // Danh sách đề thi
     supabase.from('exams').select('id, subject_id'),
-    // Toàn bộ danh sách môn học (cho chọn 4 môn thi TN & Bảng vàng)
-    supabase.from('subjects').select('*').order('name'),
     // Thiết lập ảnh đại diện & 2 môn thi tốt nghiệp tự chọn của học sinh
     supabase
       .from('audit_logs')
@@ -151,7 +148,7 @@ export default async function StudentDashboardPage() {
   const rawSubjects = subjectsRes.data || [];
   const chapters = chaptersRes.data || [];
   const exams = examsRes.data || [];
-  const allSubjects = (allSubjectsRes.data || []).length > 0 ? (allSubjectsRes.data || []) : rawSubjects;
+  const allSubjects = rawSubjects;
   const filteredSubjects = filterSubjectsForStudentClass(allSubjects, className, groupType);
 
   // Ảnh đại diện & 2 môn tự chọn đã lưu của học sinh

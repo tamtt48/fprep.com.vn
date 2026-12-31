@@ -44,10 +44,10 @@ export default async function StudentSubjectsPage() {
     examsRes,
     profileSettingsRes
   ] = await Promise.all([
-    supabase.from('subjects').select('*').order('name'),
-    supabase.from('chapters').select('*, lessons(*)').order('order_index', { ascending: true }),
-    supabase.from('study_progress').select('*').eq('student_id', studentId),
-    supabase.from('exams').select('*'),
+    supabase.from('subjects').select('id, name, group_type').order('name'),
+    supabase.from('chapters').select('id, subject_id, title, order_index, lessons(id, chapter_id, title, order_index)').order('order_index', { ascending: true }),
+    supabase.from('study_progress').select('lesson_id, completed').eq('student_id', studentId),
+    supabase.from('exams').select('id, subject_id, lesson_id, title, duration_minutes, exam_type'),
     supabase
       .from('audit_logs')
       .select('new_values, created_at')

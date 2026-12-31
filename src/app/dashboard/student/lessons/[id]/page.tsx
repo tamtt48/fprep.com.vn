@@ -13,10 +13,10 @@ export default async function LessonViewerPage({ params }: PageProps) {
   const { id: lessonId } = await params;
   const supabase = await getSupabaseServerClient();
 
-  // 1. Lấy thông tin bài học hiện tại kèm Chương và Môn học
+  // 1. Lấy thông tin bài học hiện tại kèm Chương và Môn học (chỉ bài đang mở mới cần nội dung đầy đủ)
   const { data: lesson, error: lessonError } = await supabase
     .from('lessons')
-    .select('*, chapters(*, subjects(*))')
+    .select('*, chapters(id, title, subject_id, subjects(id, name))')
     .eq('id', lessonId)
     .maybeSingle();
 
@@ -27,14 +27,14 @@ export default async function LessonViewerPage({ params }: PageProps) {
   // 2. Lấy tất cả học liệu của bài học này
   const { data: materials } = await supabase
     .from('lesson_materials')
-    .select('*')
+    .select('id, title, material_type, source_url, order_index')
     .eq('lesson_id', lessonId)
     .order('order_index', { ascending: true });
 
-  // 3. Lấy tất cả chương và bài học cùng môn học để hiển thị danh sách bài học bên trái (Sidebar)
+  // 3. Lấy danh sách chương và bài học cùng môn học (CHỈ metadata cho Sidebar, bỏ trường text/theory nặng)
   const { data: allChapters } = await supabase
     .from('chapters')
-    .select('*, lessons(*)')
+    .select('id, title, order_index, lessons(id, title, order_index)')
     .eq('subject_id', lesson.chapters.subject_id)
     .order('order_index', { ascending: true });
 
@@ -47,12 +47,12 @@ export default async function LessonViewerPage({ params }: PageProps) {
     userId = payload?.sub || '';
   }
 
-  // 4. Lấy trạng thái tiến độ bài học, danh sách đề trắc nghiệm và kết quả làm bài
+  // 4. Lấy trạng thái tiến độ bài học, danh sách đề trắc nghiệm và kết quả làm bài (chỉ cột cần dùng)
   const [progressRes, allProgressRes, examsRes, examResultsRes] = await Promise.all([
-    supabase.from('study_progress').select('*').eq('lesson_id', lessonId).eq('student_id', userId || '').maybeSingle(),
-    supabase.from('study_progress').select('*').eq('student_id', userId || ''),
-    supabase.from('exams').select('*').eq('subject_id', lesson.chapters.subject_id),
-    supabase.from('exam_results').select('*').eq('student_id', userId || '')
+    supabase.from('study_progress').select('id, lesson_id, completed, last_accessed_at').eq('lesson_id', lessonId).eq('student_id', userId || '').maybeSingle(),
+    supabase.from('study_progress').select('id, lesson_id, completed, last_accessed_at').eq('student_id', userId || ''),
+    supabase.from('exams').select('id, subject_id, lesson_id, title, duration_minutes, exam_type').eq('subject_id', lesson.chapters.subject_id),
+    supabase.from('exam_results').select('id, exam_id, score, correct_answers, total_questions, time_spent_seconds, created_at').eq('student_id', userId || '')
   ]);
 
   const progress = progressRes.data;
