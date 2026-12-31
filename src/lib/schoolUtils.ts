@@ -77,40 +77,82 @@ export function getTeacherDisplayName(
 }
 
 /**
- * Sắp xếp danh sách lớp học theo thứ tự tự nhiên của trường THPT
+ * Tách họ tên tiếng Việt thành { lastName (tên chính - từ cuối cùng), rest (họ và tên đệm) }.
+ * VD: "Nguyễn Văn An" -> { lastName: "An", rest: "Nguyễn Văn" }
+ */
+export function splitVietnameseName(fullName?: string | null): { lastName: string; rest: string } {
+  const clean = String(fullName || '').trim().replace(/\s+/g, ' ');
+  if (!clean) return { lastName: '', rest: '' };
+  const parts = clean.split(' ');
+  const lastName = parts[parts.length - 1] || '';
+  const rest = parts.slice(0, -1).join(' ');
+  return { lastName, rest };
+}
+
+/**
+ * So sánh 2 họ tên học sinh theo chuẩn tiếng Việt:
+ * 1. Từ cuối cùng trong tên (tên gọi)
+ * 2. Nếu trùng -> so sánh theo họ và tên đệm
+ * 3. Nếu vẫn trùng -> so sánh toàn bộ họ tên
+ */
+export function compareVietnameseStudentNames(nameA?: string | null, nameB?: string | null): number {
+  const a = splitVietnameseName(nameA);
+  const b = splitVietnameseName(nameB);
+  const lastCmp = a.lastName.localeCompare(b.lastName, 'vi', { sensitivity: 'base' });
+  if (lastCmp !== 0) return lastCmp;
+  const restCmp = a.rest.localeCompare(b.rest, 'vi', { sensitivity: 'base' });
+  if (restCmp !== 0) return restCmp;
+  return String(nameA || '').localeCompare(String(nameB || ''), 'vi', { sensitivity: 'base' });
+}
+
+/**
+ * So sánh 2 tên lớp theo thứ tự tự nhiên của trường THPT
  * (Ban T: 12T1 -> 12T6, Ban X: 12X1 -> 12X4, Ban K: 12K, ...)
  */
-export function sortClassesNaturally<T extends { name?: string; group_type?: string }>(classesList: T[]): T[] {
+export function compareClassNamesNaturally(
+  classA?: { name?: string | null; group_type?: string | null } | string | null,
+  classB?: { name?: string | null; group_type?: string | null } | string | null
+): number {
   const groupOrder: Record<string, number> = {
     T: 1,
     X: 2,
     K: 3
   };
 
-  return [...classesList].sort((a, b) => {
-    const nameA = (a.name || '').trim().toUpperCase();
-    const nameB = (b.name || '').trim().toUpperCase();
+  const rawNameA = typeof classA === 'string' ? classA : classA?.name || '';
+  const rawNameB = typeof classB === 'string' ? classB : classB?.name || '';
+  const nameA = rawNameA.trim().toUpperCase();
+  const nameB = rawNameB.trim().toUpperCase();
 
-    const groupA = (a.group_type || nameA.charAt(2) || 'Z').toUpperCase();
-    const groupB = (b.group_type || nameB.charAt(2) || 'Z').toUpperCase();
+  const rawGroupA = typeof classA === 'string' ? '' : classA?.group_type || '';
+  const rawGroupB = typeof classB === 'string' ? '' : classB?.group_type || '';
+  const groupA = (rawGroupA || nameA.charAt(2) || 'Z').toUpperCase();
+  const groupB = (rawGroupB || nameB.charAt(2) || 'Z').toUpperCase();
 
-    const orderA = groupOrder[groupA] ?? 99;
-    const orderB = groupOrder[groupB] ?? 99;
+  const orderA = groupOrder[groupA] ?? 99;
+  const orderB = groupOrder[groupB] ?? 99;
 
-    if (orderA !== orderB) {
-      return orderA - orderB;
-    }
+  if (orderA !== orderB) {
+    return orderA - orderB;
+  }
 
-    // Cùng ban -> sắp xếp theo số thứ tự trong tên lớp (12T1 < 12T2 < ... < 12T10)
-    const numA = parseInt(nameA.replace(/\D/g, '').slice(2) || '0', 10);
-    const numB = parseInt(nameB.replace(/\D/g, '').slice(2) || '0', 10);
+  // Cùng ban -> sắp xếp theo số thứ tự trong tên lớp (12T1 < 12T2 < ... < 12T10)
+  const numA = parseInt(nameA.replace(/\D/g, '').slice(2) || '0', 10);
+  const numB = parseInt(nameB.replace(/\D/g, '').slice(2) || '0', 10);
 
-    if (numA !== numB) {
-      return numA - numB;
-    }
+  if (numA !== numB) {
+    return numA - numB;
+  }
 
-    return nameA.localeCompare(nameB);
-  });
+  return nameA.localeCompare(nameB, 'vi');
+}
+
+/**
+ * Sắp xếp danh sách lớp học theo thứ tự tự nhiên của trường THPT
+ * (Ban T: 12T1 -> 12T6, Ban X: 12X1 -> 12X4, Ban K: 12K, ...)
+ */
+export function sortClassesNaturally<T extends { name?: string; group_type?: string }>(classesList: T[]): T[] {
+  return [...classesList].sort((a, b) => compareClassNamesNaturally(a, b));
 }
 
 export interface SubjectTheme {

@@ -14,7 +14,7 @@ import {
 import ExcelImportModal from '@/components/student/ExcelImportModal';
 import QuickAccessCard from '@/components/shared/QuickAccessCard';
 import SectionHeading from '@/components/shared/SectionHeading';
-import { sortClassesNaturally, getTeacherDisplayName, getSubjectColorTheme, CLASS_BACKGROUND_PRESETS, getClassBackgroundUrl, getAcademicYearOptions } from '@/lib/schoolUtils';
+import { sortClassesNaturally, compareClassNamesNaturally, compareVietnameseStudentNames, getTeacherDisplayName, getSubjectColorTheme, CLASS_BACKGROUND_PRESETS, getClassBackgroundUrl, getAcademicYearOptions } from '@/lib/schoolUtils';
 
 interface Profile {
   id: string;
@@ -3328,6 +3328,19 @@ export default function AdminDashboardClient({
                         if (!matchEmail && !matchName && !matchMshs) return false;
                       }
                       return true;
+                    })
+                    .sort((a, b) => {
+                      const dA = localStudentDetails.find(s => s.student_id === a.id);
+                      const dB = localStudentDetails.find(s => s.student_id === b.id);
+                      const cA = classes.find(c => c.id === dA?.class_id);
+                      const cB = classes.find(c => c.id === dB?.class_id);
+                      if (cA && !cB) return -1;
+                      if (!cA && cB) return 1;
+                      if (cA && cB) {
+                        const clsCmp = compareClassNamesNaturally(cA, cB);
+                        if (clsCmp !== 0) return clsCmp;
+                      }
+                      return compareVietnameseStudentNames(dA?.full_name || a.email, dB?.full_name || b.email);
                     });
 
                   const isAllFilteredSelected = filteredStudents.length > 0 && filteredStudents.every(s => selectedStudentIds.includes(s.id));

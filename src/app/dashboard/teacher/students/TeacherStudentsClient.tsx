@@ -14,6 +14,7 @@ import ExcelImportModal from '@/components/student/ExcelImportModal';
 import StudentSubmissionDetailModal, { SubmissionData } from '@/components/exam/StudentSubmissionDetailModal';
 import StudentAttemptsModal, { StudentAttemptItem } from '@/components/exam/StudentAttemptsModal';
 import { useAutoRefreshOnExamResults } from '@/hooks/useAutoRefreshOnExamResults';
+import { compareVietnameseStudentNames } from '@/lib/schoolUtils';
 
 interface Assignment {
   id: string;
@@ -1285,7 +1286,9 @@ export default function TeacherStudentsClient({
       .reduce((acc, c) => [...acc, ...(c.lessons || [])], [] as any[]);
     const classLessonIds = classLessons.map((l: any) => l.id);
 
-    const filteredStudents = localStudents.filter(s => s.class_id === selectedClassId);
+    const filteredStudents = localStudents
+      .filter(s => s.class_id === selectedClassId)
+      .sort((a, b) => compareVietnameseStudentNames(a.full_name, b.full_name));
     const analytics = getClassStats(selectedClassId);
 
     // Chuẩn bị dữ liệu hiển thị bảng

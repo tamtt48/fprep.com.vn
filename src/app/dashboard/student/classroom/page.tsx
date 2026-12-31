@@ -4,7 +4,7 @@ import { supabaseAdmin, getSupabaseServerClient, verifySessionToken } from '@/li
 import { META_STORE_TITLE } from '@/lib/examAssignmentsStore';
 import { Users } from 'lucide-react';
 import ClassroomClient from './ClassroomClient';
-import { getTeacherDisplayName, filterSubjectsForStudentClass } from '@/lib/schoolUtils';
+import { getTeacherDisplayName, filterSubjectsForStudentClass, compareVietnameseStudentNames } from '@/lib/schoolUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -64,7 +64,9 @@ export default async function ClassroomPage() {
     supabase.from('exam_results').select('*').eq('student_id', studentId)
   ]);
 
-  const classmates = classmatesRes.data || [];
+  const classmates = [...(classmatesRes.data || [])].sort((a: any, b: any) =>
+    compareVietnameseStudentNames(a.full_name, b.full_name)
+  );
   const rawTeacherAssignments = rawTeacherAssignmentsRes.data || [];
   const announcements = (announcementsRes.data || []).filter((a: any) => a?.title !== META_STORE_TITLE);
   const subjects = filterSubjectsForStudentClass(subjectsRes.data || [], classInfo.name, groupType);

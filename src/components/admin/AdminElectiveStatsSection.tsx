@@ -9,7 +9,7 @@ import {
   Sparkles, Layers, ChevronLeft, ChevronRight, X, TrendingUp
 } from 'lucide-react';
 import SubjectIcon from '@/components/student/SubjectIcon';
-import { sortClassesNaturally, getSubjectColorTheme } from '@/lib/schoolUtils';
+import { sortClassesNaturally, getSubjectColorTheme, compareVietnameseStudentNames } from '@/lib/schoolUtils';
 import {
   buildElectiveCatalog,
   ElectiveSubjectOption,
@@ -427,7 +427,7 @@ export default function AdminElectiveStatsSection({
       const oa = classOrderMap.get(a.classId) ?? 999;
       const ob = classOrderMap.get(b.classId) ?? 999;
       if (oa !== ob) return oa - ob;
-      return a.fullName.localeCompare(b.fullName, 'vi');
+      return compareVietnameseStudentNames(a.fullName, b.fullName);
     });
 
     return {
