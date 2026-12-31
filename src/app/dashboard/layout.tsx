@@ -267,11 +267,20 @@ export default function DashboardLayout({
     router.push('/');
   };
 
+  const redirectingRef = useRef(false);
+
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !user && !redirectingRef.current) {
+      redirectingRef.current = true;
       const currentPath = `${window.location.pathname}${window.location.search || ''}`;
       const safeNext = sanitizeNextPath(currentPath);
-      window.location.replace(safeNext ? `/?next=${encodeURIComponent(safeNext)}` : '/');
+      const targetUrl = safeNext ? `/?next=${encodeURIComponent(safeNext)}` : '/';
+      // Xóa cookie cũ/lỗi trước khi quay về trang chủ để tránh bị proxy chuyển hướng lặp lại vào dashboard
+      fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+        .catch(() => {})
+        .finally(() => {
+          window.location.replace(targetUrl);
+        });
     }
   }, [loading, user]);
 

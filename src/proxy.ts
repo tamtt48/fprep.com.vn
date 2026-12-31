@@ -1,30 +1,70 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { sanitizeNextPath } from '@/lib/authRedirect';
 
-// Giải mã JWT payload thuần để chạy được trên cả Edge Runtime
+const FALLBACK_JWT_SECRET = 'fprep-lms-jwt-secret-secure-2026';
+
+function base64UrlToUint8Array(base64Url: string): Uint8Array {
+  const padded = base64Url.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (base64Url.length % 4)) % 4);
+  const raw = atob(padded);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) {
+    bytes[i] = raw.charCodeAt(i);
+  }
+  return bytes;
+}
+
+// Giải mã JWT payload thuần (có padding Base64Url) để chạy được trên cả Edge & Node Runtime
 function decodeJwtPayload(token: string) {
   try {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
     const payload = parts[1];
-    
-    // Base64Url sang Base64
-    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+
+    // Base64Url sang Base64 kèm padding
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (payload.length % 4)) % 4);
     const rawData = atob(base64);
-    
+
     // Xử lý ký tự Unicode tiếng Việt
     const utf8Data = rawData
       .split('')
       .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
       .join('');
-      
+
     return JSON.parse(decodeURIComponent(utf8Data));
-  } catch (error) {
+  } catch {
     return null;
   }
 }
 
-export function proxy(request: NextRequest) {
+// Xác thực chữ ký HS256 bằng Web Crypto để tránh redirect lặp khi cookie cũ sai khoá JWT_SECRET
+async function verifyJwtSignatureAndDecode(token: string) {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const [headerB64, payloadB64, signatureB64] = parts;
+
+    const secret = process.env.SUPABASE_JWT_SECRET || FALLBACK_JWT_SECRET;
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(secret),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+
+    const data = encoder.encode(`${headerB64}.${payloadB64}`);
+    const signature = base64UrlToUint8Array(signatureB64);
+    const isValid = await crypto.subtle.verify('HMAC', key, signature as BufferSource, data);
+    if (!isValid) return null;
+
+    return decodeJwtPayload(token);
+  } catch {
+    return null;
+  }
+}
+
+export async function proxy(request: NextRequest) {
   const tokenCookie = request.cookies.get('supabase-jwt');
   const token = tokenCookie?.value;
   
@@ -48,17 +88,19 @@ export function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // 2. Nếu đã có token
-  const payload = decodeJwtPayload(token);
+  // 2. Nếu đã có token, xác thực cả chữ ký HS256 lẫn thời hạn
+  const payload = await verifyJwtSignatureAndDecode(token);
   
-  // Token không hợp lệ hoặc đã hết hạn
-  if (!payload || !payload.role || (payload.exp && Date.now() >= payload.exp * 1000)) {
+  // Token không hợp lệ, sai chữ ký hoặc đã hết hạn -> luôn xóa cookie ở cả / và /dashboard để tránh vòng lặp redirect
+  if (!payload || !payload.sub || !payload.role || (payload.exp && Date.now() >= payload.exp * 1000)) {
     if (pathname.startsWith('/dashboard')) {
       const response = NextResponse.redirect(buildLoginRedirectUrl());
       response.cookies.delete('supabase-jwt');
       return response;
     }
-    return NextResponse.next();
+    const response = NextResponse.next();
+    response.cookies.delete('supabase-jwt');
+    return response;
   }
 
   const role = payload.role as 'student' | 'teacher' | 'admin' | 'head_of_department';

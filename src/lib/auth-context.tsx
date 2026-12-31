@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import {
   auth,
   googleProvider,
@@ -41,13 +41,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const cookieUserRef = useRef<AuthUser | null>(null);
+  const isLoggingInRef = useRef(false);
 
   const clearAuthError = () => setAuthError(null);
 
   // Đồng bộ hóa Firebase ID Token sang Custom Supabase JWT
-  const syncSession = async (firebaseUser: FirebaseUser): Promise<AuthUser | null> => {
+  const syncSession = async (
+    firebaseUser: FirebaseUser,
+    options?: { preserveExistingUser?: boolean }
+  ): Promise<AuthUser | null> => {
     try {
-      const idToken = await firebaseUser.getIdToken(true);
+      const idToken = await firebaseUser.getIdToken(!options?.preserveExistingUser);
       const res = await fetch('/api/auth/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -61,26 +66,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (res && res.ok) {
         const data = await res.json();
         setAuthError(null);
+        cookieUserRef.current = data.user;
         setUser(data.user);
         return data.user;
       } else {
         const errData = res ? await res.json().catch(() => ({})) : {};
         const errMsg = errData?.error || 'Không thể đồng bộ phiên làm việc với máy chủ.';
         console.warn('[AUTH SYNC] Lỗi:', errMsg);
-        setAuthError(errMsg);
-        setUser(null);
-        return null;
+        if (!options?.preserveExistingUser || !cookieUserRef.current) {
+          setAuthError(errMsg);
+          cookieUserRef.current = null;
+          setUser(null);
+        }
+        return cookieUserRef.current;
       }
     } catch (err: any) {
       console.warn('[AUTH SYNC] Ngoại lệ xác thực:', err);
-      setAuthError(err?.message || 'Lỗi xác thực không xác định.');
-      setUser(null);
-      return null;
+      if (!options?.preserveExistingUser || !cookieUserRef.current) {
+        setAuthError(err?.message || 'Lỗi xác thực không xác định.');
+        cookieUserRef.current = null;
+        setUser(null);
+      }
+      return cookieUserRef.current;
     }
   };
 
   useEffect(() => {
     let isMounted = true;
+    let bootstrapDone = false;
 
     const bootstrapAuth = async () => {
       // 1. Kiểm tra phiên từ HttpOnly Cookie trước để vào ngay không bị kẹt iframe Safari
@@ -90,9 +103,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (res.ok) {
           const data = await res.json();
           if (data.user && isMounted) {
+            cookieUserRef.current = data.user;
             setUser(data.user);
             hasCookieUser = true;
             setLoading(false);
+          } else {
+            cookieUserRef.current = null;
           }
         }
       } catch (err) {
@@ -115,6 +131,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
+      bootstrapDone = true;
       if (isMounted) {
         setLoading(false);
       }
@@ -122,16 +139,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     bootstrapAuth();
 
-    // 3. Lắng nghe trạng thái đăng nhập Firebase (chỉ đồng bộ khi có firebaseUser;
-    // không tự xóa cookie session khi firebaseUser === null để tránh Safari ITP làm mất phiên)
+    // 3. Lắng nghe trạng thái đăng nhập Firebase:
+    // - Không tự xóa cookie session khi firebaseUser === null để tránh Safari ITP làm mất phiên.
+    // - Nếu đã có cookie session hợp lệ cùng email, không force-refresh ghi đè gây logout khi mạng chập chờn.
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!firebaseUser || !isMounted) return;
+      if (isLoggingInRef.current) return;
+
+      const existing = cookieUserRef.current;
+      const fbEmail = firebaseUser.email?.trim().toLowerCase();
+      if (existing && fbEmail && existing.email?.trim().toLowerCase() === fbEmail) {
+        return;
+      }
+
       try {
-        await syncSession(firebaseUser);
+        await syncSession(firebaseUser, { preserveExistingUser: Boolean(existing) });
       } catch (err) {
         console.warn('onAuthStateChanged error:', err);
       } finally {
-        if (isMounted) {
+        if (isMounted && bootstrapDone) {
           setLoading(false);
         }
       }
@@ -146,6 +172,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginWithGoogle = async () => {
     setAuthError(null);
     setLoading(true);
+    isLoggingInRef.current = true;
     try {
       // Ưu tiên signInWithPopup trước cho tất cả trình duyệt Desktop (kể cả Safari trên MacBook!)
       // vì Safari macOS chặn third-party storage khi signInWithRedirect nhưng cho phép Popup từ thao tác click trực tiếp.
@@ -187,6 +214,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const errMsg = 'Không thể hoàn tất đăng nhập Google: ' + (err?.message || 'Lỗi kết nối');
       setAuthError(errMsg);
     } finally {
+      isLoggingInRef.current = false;
       setLoading(false);
     }
   };
@@ -196,6 +224,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await firebaseSignOut(auth).catch(() => {});
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+      cookieUserRef.current = null;
       setUser(null);
       setAuthError(null);
       window.location.href = '/';

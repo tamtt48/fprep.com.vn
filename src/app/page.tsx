@@ -19,6 +19,7 @@ export default function LandingPage() {
   const [isMaintenance, setIsMaintenance] = useState(false);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [pendingRedirectPath, setPendingRedirectPath] = useState<string | null>(null);
+  const [loopDetected, setLoopDetected] = useState(false);
 
   // Đọc & lưu tạm đường dẫn đích (?next=...) để không bị mất sau khi đăng nhập Google (popup hoặc redirect)
   useEffect(() => {
@@ -63,10 +64,28 @@ export default function LandingPage() {
 
   // Tự động chuyển hướng tới đúng đề thi (?next=...) hoặc Dashboard nếu người dùng đã đăng nhập
   useEffect(() => {
-    if (user && !loading) {
+    if (user && !loading && !loopDetected) {
       if (isMaintenance && user.role === 'student') {
         return;
       }
+      // Ngăn vòng lặp chuyển hướng nếu trình duyệt chặn cookie phiên làm việc
+      try {
+        const LOOP_KEY = 'fprep_login_redirect_guard';
+        const now = Date.now();
+        const raw = sessionStorage.getItem(LOOP_KEY);
+        const parsed = raw ? (JSON.parse(raw) as { count?: number; ts?: number }) : null;
+        const withinWindow = parsed && typeof parsed.ts === 'number' && now - parsed.ts < 10000;
+        const nextCount = withinWindow ? (parsed.count || 0) + 1 : 1;
+        if (nextCount > 2) {
+          sessionStorage.removeItem(LOOP_KEY);
+          setLoopDetected(true);
+          return;
+        }
+        sessionStorage.setItem(LOOP_KEY, JSON.stringify({ count: nextCount, ts: now }));
+      } catch {
+        // ignore storage access errors
+      }
+
       let nextPath: string | null = null;
       try {
         const params = new URLSearchParams(window.location.search);
@@ -84,7 +103,7 @@ export default function LandingPage() {
       const targetRole = user.role === 'head_of_department' ? 'teacher' : user.role;
       window.location.replace(`/dashboard/${targetRole}`);
     }
-  }, [user, loading, isMaintenance]);
+  }, [user, loading, isMaintenance, loopDetected]);
 
   if (isMaintenance && (!user || user.role === 'student')) {
     return <MaintenanceScreen />;
@@ -103,6 +122,7 @@ export default function LandingPage() {
   };
 
   const handleLogin = async () => {
+    setLoopDetected(false);
     if (user) {
       let nextPath: string | null = pendingRedirectPath;
       try {
@@ -236,6 +256,18 @@ export default function LandingPage() {
                       ? 'Bạn đang mở link đề thi được giao. Đăng nhập xong hệ thống sẽ tự động chuyển thẳng vào làm bài ngay!'
                       : 'Đăng nhập xong hệ thống sẽ tự động chuyển bạn đến đúng trang đang mở.'}
                   </span>
+                </div>
+              )}
+
+              {/* Thông báo nếu phát hiện vòng lặp đăng nhập (cookie bị chặn hoặc hết hạn liên tục) */}
+              {loopDetected && (
+                <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs font-semibold space-y-1.5">
+                  <p>
+                    Không thể duy trì phiên đăng nhập (trình duyệt có thể đang chặn cookie hoặc phiên cũ không hợp lệ).
+                  </p>
+                  <p className="font-normal opacity-90">
+                    Vui lòng bật cookie cho trang web, xóa cookie cũ hoặc nhấn nút đăng nhập lại bên dưới.
+                  </p>
                 </div>
               )}
 

@@ -326,7 +326,15 @@ export async function GET(request: Request) {
 
     const decoded = verifySessionToken(token);
     if (!decoded || !decoded.sub) {
-      return NextResponse.json({ user: null }, { status: 200 });
+      const invalidRes = NextResponse.json({ user: null, invalidCookie: true }, { status: 200 });
+      invalidRes.cookies.set('supabase-jwt', '', {
+        httpOnly: true,
+        secure: isHttpsRequest(request),
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 0,
+      });
+      return invalidRes;
     }
 
     let currentId = decoded.sub;
