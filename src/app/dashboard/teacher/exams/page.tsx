@@ -70,9 +70,9 @@ export default async function TeacherExamsPage() {
     allChaptersRes,
     studentsRes
   ] = await Promise.all([
-    supabase.from('exams').select('*, subjects(*)').in('subject_id', subjectIds.length > 0 ? subjectIds : [crypto.randomUUID()]).order('created_at', { ascending: false }),
-    supabase.from('chapters').select('*, lessons(*)').in('subject_id', subjectIds.length > 0 ? subjectIds : [crypto.randomUUID()]),
-    supabase.from('student_details').select('*, classes(*)').in('class_id', teacherClassIds.length > 0 ? teacherClassIds : (isSystemAdmin && allClasses.length > 0 ? allClasses.map((c: any) => c.id) : [crypto.randomUUID()]))
+    supabase.from('exams').select('id, subject_id, lesson_id, title, duration_minutes, exam_type, created_at, subjects(name)').in('subject_id', subjectIds.length > 0 ? subjectIds : [crypto.randomUUID()]).order('created_at', { ascending: false }),
+    supabase.from('chapters').select('id, subject_id, title, order_index, lessons(id, chapter_id, title, order_index)').in('subject_id', subjectIds.length > 0 ? subjectIds : [crypto.randomUUID()]),
+    supabase.from('student_details').select('student_id, full_name, mshs, class_id, classes(id, name, group_type)').in('class_id', teacherClassIds.length > 0 ? teacherClassIds : (isSystemAdmin && allClasses.length > 0 ? allClasses.map((c: any) => c.id) : [crypto.randomUUID()]))
   ]);
 
   const exams = examsRes.data || [];
@@ -93,7 +93,7 @@ export default async function TeacherExamsPage() {
       (from, to) =>
         supabase
           .from('questions')
-          .select('*', { count: 'exact' })
+          .select('id, exam_id, content, question_type, options, correct_option_index, correct_answer, explanation, level, points, order_index', { count: 'exact' })
           .in('exam_id', safeExamIds)
           .order('id', { ascending: true })
           .range(from, to),
@@ -104,7 +104,7 @@ export default async function TeacherExamsPage() {
       (from, to) =>
         supabase
           .from('exam_results')
-          .select('*', { count: 'exact' })
+          .select('id, exam_id, student_id, score, correct_answers, total_questions, time_spent_seconds, answers, created_at', { count: 'exact' })
           .in('exam_id', safeExamIds)
           .order('created_at', { ascending: false })
           .order('id', { ascending: true })
@@ -213,9 +213,9 @@ export default async function TeacherExamsPage() {
         </div>
       ) : (
         <TeacherExamsClient
-          exams={exams}
-          questions={questionsData}
-          examResults={examResultsData}
+          exams={exams as any}
+          questions={questionsData as any}
+          examResults={examResultsData as any}
           examAssignments={finalExamAssignments}
           assignments={assignments}
           allSubjects={allowedSubjects}

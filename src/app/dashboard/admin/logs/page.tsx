@@ -33,11 +33,11 @@ export default async function AdminLogsPage() {
     subjectsRes,
     teacherClassesRes
   ] = await Promise.all([
-    supabase.from('profiles').select('*').order('created_at', { ascending: false }),
-    supabase.from('audit_logs').select('*, actor:profiles(email)').order('created_at', { ascending: false }),
-    supabase.from('classes').select('*').order('name', { ascending: true }),
-    supabase.from('subjects').select('*').order('name', { ascending: true }),
-    supabase.from('teacher_classes').select('*')
+    supabase.from('profiles').select('id, email, role, created_at').order('created_at', { ascending: false }),
+    supabase.from('audit_logs').select('id, actor_id, action, target_table, target_id, old_values, new_values, created_at, actor:profiles(email)').order('created_at', { ascending: false }).limit(200),
+    supabase.from('classes').select('id, name, group_type, academic_year').order('name', { ascending: true }),
+    supabase.from('subjects').select('id, name, group_type').order('name', { ascending: true }),
+    supabase.from('teacher_classes').select('id, teacher_id, class_id, subject_id')
   ]);
 
   return (
@@ -68,11 +68,11 @@ export default async function AdminLogsPage() {
       </div>
 
       <AdminDashboardClient
-        initialProfiles={profilesRes.data || []}
-        auditLogs={auditLogsRes.data || []}
-        initialClasses={classesRes.data || []}
-        subjects={subjectsRes.data || []}
-        initialTeacherClasses={teacherClassesRes.data || []}
+        initialProfiles={(profilesRes.data || []) as any}
+        auditLogs={(auditLogsRes.data || []) as any}
+        initialClasses={(classesRes.data || []) as any}
+        subjects={(subjectsRes.data || []) as any}
+        initialTeacherClasses={(teacherClassesRes.data || []) as any}
         token={token}
         currentUserId={currentUserId}
         viewMode="logs"

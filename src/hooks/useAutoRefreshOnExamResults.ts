@@ -19,8 +19,8 @@ interface UseAutoRefreshOptions {
  */
 export function useAutoRefreshOnExamResults(options: UseAutoRefreshOptions = {}) {
   const {
-    intervalMs = 20000,
-    minThrottleMs = 4000,
+    intervalMs = 60000,
+    minThrottleMs = 10000,
     enabled = true,
   } = options;
 

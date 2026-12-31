@@ -74,16 +74,16 @@ export default async function TeacherMaterialsPage() {
   const studentIds = students.map((s: any) => s.student_id);
   const examIds = exams.map((e: any) => e.id);
 
-  // 3. Lấy tiến độ, logs, kết quả thi và câu hỏi song song
+  // 3. Lấy tiến độ, logs, kết quả thi và câu hỏi song song (bỏ join lessons(*) nặng ở study_progress & study_logs)
   const [
     progressRes,
     logsRes,
     examResultsRes,
     questionsData
   ] = await Promise.all([
-    supabase.from('study_progress').select('*, lessons(*)').in('student_id', studentIds.length > 0 ? studentIds : [crypto.randomUUID()]),
-    supabase.from('study_logs').select('*, lessons(*)').in('student_id', studentIds.length > 0 ? studentIds : [crypto.randomUUID()]),
-    supabase.from('exam_results').select('*').in('student_id', studentIds.length > 0 ? studentIds : [crypto.randomUUID()]),
+    supabase.from('study_progress').select('id, student_id, lesson_id, completed, last_accessed_at').in('student_id', studentIds.length > 0 ? studentIds : [crypto.randomUUID()]),
+    supabase.from('study_logs').select('id, student_id, lesson_id, duration_seconds, created_at').in('student_id', studentIds.length > 0 ? studentIds : [crypto.randomUUID()]),
+    supabase.from('exam_results').select('id, student_id, exam_id, score, correct_answers, total_questions, time_spent_seconds, created_at').in('student_id', studentIds.length > 0 ? studentIds : [crypto.randomUUID()]),
     fetchAllRows(
       (from, to) =>
         supabase
